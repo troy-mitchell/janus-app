@@ -1,0 +1,545 @@
+{
+ "messages": [
+  {
+   "name": "Hello",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 0,
+   "method": 1,
+   "id": 1,
+   "type": "HelloRequest",
+   "payload": {
+    "major": 1,
+    "limits": {
+     "max_message": 4096,
+     "window": 16,
+     "max_requests": 4
+    },
+    "phone": {
+     "platform": "PLATFORM_ANDROID",
+     "name": "Pixel",
+     "app": "Janus",
+     "app_version": "1.0.0"
+    },
+    "services": [
+     {
+      "id": 5,
+      "version": 1
+     }
+    ]
+   },
+   "hex": "000000000100010008011a0708802010101804221708011205506978656c1a054a616e75732205312e302e302a0408051001"
+  },
+  {
+   "name": "Hello answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 0,
+   "method": 1,
+   "id": 1,
+   "type": "HelloResponse",
+   "payload": {
+    "major": 1,
+    "limits": {
+     "max_message": 2048,
+     "window": 8,
+     "max_requests": 4
+    },
+    "device": {
+     "model": "QEMU MPS2-AN521",
+     "firmware": "0.0.1-1a2b3c4",
+     "name": "Janus Watch"
+    },
+    "services": [
+     {
+      "id": 1,
+      "version": 1,
+      "features": 1
+     },
+     {
+      "id": 2,
+      "version": 1
+     },
+     {
+      "id": 3,
+      "version": 1
+     },
+     {
+      "id": 4,
+      "version": 1
+     }
+    ]
+   },
+   "hex": "010000000100010008011a0708801010081804222d0a0f51454d55204d5053322d414e353231120d302e302e312d31613262336334220b4a616e75732057617463682a060801100118012a04080210012a04080310012a0408041001"
+  },
+  {
+   "name": "Subscribe",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 0,
+   "method": 2,
+   "id": 2,
+   "type": "SubscribeRequest",
+   "payload": {
+    "subscriptions": [
+     {
+      "service": 1,
+      "min_interval_ms": 60000
+     },
+     {
+      "service": 3,
+      "min_interval_ms": 1000
+     }
+    ]
+   },
+   "hex": "00000000020002000a06080110e0d4030a05080310e807"
+  },
+  {
+   "name": "Subscribe answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 0,
+   "method": 2,
+   "id": 2,
+   "type": "SubscribeResponse",
+   "payload": {
+    "subscriptions": [
+     {
+      "service": 1,
+      "min_interval_ms": 60000
+     },
+     {
+      "service": 3,
+      "min_interval_ms": 1000
+     }
+    ]
+   },
+   "hex": "01000000020002000a06080110e0d4030a05080310e807"
+  },
+  {
+   "name": "Subscribe to nothing",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 0,
+   "method": 2,
+   "id": 3,
+   "type": "SubscribeRequest",
+   "payload": {},
+   "hex": "0000000002000300"
+  },
+  {
+   "name": "Ping",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 0,
+   "method": 3,
+   "id": 4,
+   "type": "Ping",
+   "payload": {
+    "data": "AAECAw=="
+   },
+   "hex": "00000000030004000a0400010203"
+  },
+  {
+   "name": "Forget",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 0,
+   "method": 4,
+   "id": 5,
+   "type": null,
+   "payload": {},
+   "hex": "0000000004000500"
+  },
+  {
+   "name": "GetBattery",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 1,
+   "method": 1,
+   "id": 6,
+   "type": null,
+   "payload": {},
+   "hex": "0000010001000600"
+  },
+  {
+   "name": "GetBattery answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 1,
+   "method": 1,
+   "id": 6,
+   "type": "Battery",
+   "payload": {
+    "percent": 100,
+    "state": "CHARGE_STATE_FULL",
+    "external_power": true
+   },
+   "hex": "0100010001000600086410031801"
+  },
+  {
+   "name": "GetBattery, an empty battery and no word of the charger",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 1,
+   "method": 1,
+   "id": 7,
+   "type": "Battery",
+   "payload": {},
+   "hex": "0100010001000700"
+  },
+  {
+   "name": "BatteryChanged",
+   "kind": "EVENT",
+   "status": "OK",
+   "service": 1,
+   "method": 32769,
+   "id": 0,
+   "type": "Battery",
+   "payload": {
+    "percent": 57,
+    "state": "CHARGE_STATE_NOT_CHARGING",
+    "external_power": false
+   },
+   "hex": "0200010001800000083910011800"
+  },
+  {
+   "name": "Locate",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 1,
+   "method": 2,
+   "id": 8,
+   "type": "LocateRequest",
+   "payload": {
+    "duration_s": 10
+   },
+   "hex": "0000010002000800080a"
+  },
+  {
+   "name": "SetTime",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 2,
+   "method": 1,
+   "id": 9,
+   "type": "SetTimeRequest",
+   "payload": {
+    "unix_ms": "1798094700123",
+    "zone": "Asia/Shanghai",
+    "utc_offset_min": 480
+   },
+   "hex": "000002000100090008dbfcaeb6aa34120d417369612f5368616e6768616918c007"
+  },
+  {
+   "name": "SetTime, west of Greenwich",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 2,
+   "method": 1,
+   "id": 10,
+   "type": "SetTimeRequest",
+   "payload": {
+    "unix_ms": "1798094700999",
+    "zone": "America/St_Johns",
+    "utc_offset_min": -210
+   },
+   "hex": "0000020001000a0008c783afb6aa341210416d65726963612f53745f4a6f686e7318a303"
+  },
+  {
+   "name": "SetTime answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 2,
+   "method": 1,
+   "id": 9,
+   "type": "SetTimeResponse",
+   "payload": {
+    "correction_ms": "-1250",
+    "zone_known": true
+   },
+   "hex": "010002000100090008c3131001"
+  },
+  {
+   "name": "GetTime answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 2,
+   "method": 2,
+   "id": 11,
+   "type": "Time",
+   "payload": {
+    "unix_ms": "1798094700000",
+    "zone": "Asia/Shanghai",
+    "utc_offset_min": 480
+   },
+   "hex": "0100020002000b0008e0fbaeb6aa34120d417369612f5368616e6768616918c007"
+  },
+  {
+   "name": "GetToday answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 3,
+   "method": 1,
+   "id": 12,
+   "type": "Today",
+   "payload": {
+    "day": 20261224,
+    "steps": 6420,
+    "step_goal": 8000,
+    "heart": {
+     "bpm": 72,
+     "measured_at": 1798094400
+    }
+   },
+   "hex": "0100030001000c0008e8d2d40910943218c03e3208084810c0fcb2d906"
+  },
+  {
+   "name": "TodayChanged, no step yet",
+   "kind": "EVENT",
+   "status": "OK",
+   "service": 3,
+   "method": 32769,
+   "id": 0,
+   "type": "Today",
+   "payload": {
+    "day": 20261224,
+    "steps": 0,
+    "step_goal": 8000
+   },
+   "hex": "020003000180000008e8d2d409100018c03e"
+  },
+  {
+   "name": "ReadHistory",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 3,
+   "method": 2,
+   "id": 13,
+   "type": "ReadHistoryRequest",
+   "payload": {
+    "from": 1798092000,
+    "limit": 100
+   },
+   "hex": "0000030002000d0008e0e9b2d9061064"
+  },
+  {
+   "name": "ReadHistory answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 3,
+   "method": 2,
+   "id": 13,
+   "type": "ReadHistoryResponse",
+   "payload": {
+    "history_id": 3405691582,
+    "bucket_s": 900,
+    "buckets": [
+     {
+      "start": 1798092000,
+      "steps": 412,
+      "utc_offset_min": 480
+     },
+     {
+      "start": 1798093800,
+      "steps": 96,
+      "utc_offset_min": -210
+     }
+    ],
+    "covered_until": 1798094700,
+    "next": 1798093800
+   },
+   "hex": "0100030002000d0008bef5fad70c1084071a0c08e0e9b2d906109c0318c0071a0b08e8f7b2d906106018a30320ecfeb2d90628e8f7b2d906"
+  },
+  {
+   "name": "ReadHistory, nothing there",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 3,
+   "method": 2,
+   "id": 14,
+   "type": "ReadHistoryResponse",
+   "payload": {
+    "history_id": 7,
+    "bucket_s": 900,
+    "covered_until": 1798094700,
+    "next": 1798094700
+   },
+   "hex": "0100030002000e00080710840720ecfeb2d90628ecfeb2d906"
+  },
+  {
+   "name": "GetSettings answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 4,
+   "method": 1,
+   "id": 15,
+   "type": "GetSettingsResponse",
+   "payload": {
+    "settings": {
+     "display": {
+      "brightness": 40,
+      "raise_to_wake": true,
+      "timeout_s": 10
+     },
+     "locale": {
+      "language": "zh",
+      "hour12": false
+     },
+     "device": {
+      "name": "Janus Watch"
+     },
+     "goals": {
+      "steps": 8000
+     }
+    },
+    "languages": [
+     {
+      "code": "en",
+      "name": "English"
+     },
+     {
+      "code": "zh",
+      "name": "简体中文"
+     }
+    ]
+   },
+   "hex": "0100040001000f000a240a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e120d0a02656e1207456e676c69736812120a027a68120ce7ae80e4bd93e4b8ade69687"
+  },
+  {
+   "name": "SetSettings, one value, and that one 0",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 4,
+   "method": 2,
+   "id": 16,
+   "type": "Settings",
+   "payload": {
+    "display": {
+     "timeout_s": 0
+    }
+   },
+   "hex": "00000400020010000a022000"
+  },
+  {
+   "name": "SettingsChanged",
+   "kind": "EVENT",
+   "status": "OK",
+   "service": 4,
+   "method": 32769,
+   "id": 0,
+   "type": "Settings",
+   "payload": {
+    "display": {
+     "brightness": 40,
+     "raise_to_wake": true,
+     "timeout_s": 10
+    },
+    "locale": {
+     "language": "zh",
+     "hour12": false
+    },
+    "device": {
+     "name": "Janus Watch"
+    },
+    "goals": {
+     "steps": 8000
+    }
+   },
+   "hex": "02000400018000000a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e"
+  },
+  {
+   "name": "Ring",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 5,
+   "method": 1,
+   "id": 1,
+   "type": "RingRequest",
+   "payload": {
+    "duration_s": 30
+   },
+   "hex": "0000050001000100081e"
+  },
+  {
+   "name": "Ring answered",
+   "kind": "RESPONSE",
+   "status": "OK",
+   "service": 5,
+   "method": 1,
+   "id": 1,
+   "type": null,
+   "payload": {},
+   "hex": "0100050001000100"
+  },
+  {
+   "name": "refused",
+   "kind": "RESPONSE",
+   "status": "INVALID",
+   "service": 2,
+   "method": 1,
+   "id": 17,
+   "type": "ErrorDetail",
+   "payload": {
+    "message": "year 1970"
+   },
+   "hex": "01020200010011000a09796561722031393730"
+  },
+  {
+   "name": "unknown method",
+   "kind": "RESPONSE",
+   "status": "UNKNOWN",
+   "service": 2,
+   "method": 99,
+   "id": 18,
+   "type": null,
+   "payload": {},
+   "hex": "0101020063001200"
+  }
+ ],
+ "odd_payloads": [
+  {
+   "name": "a field of a later version",
+   "type": "LocateRequest",
+   "hex": "080a9a060568656c6c6f",
+   "payload": {
+    "duration_s": 10
+   }
+  },
+  {
+   "name": "an enum value of a later version",
+   "type": "Battery",
+   "hex": "08321063",
+   "payload": {
+    "percent": 50
+   }
+  },
+  {
+   "name": "fields out of order, one of them twice",
+   "type": "ReadHistoryRequest",
+   "hex": "106408010802",
+   "payload": {
+    "from": 2,
+    "limit": 100
+   }
+  },
+  {
+   "name": "a field cut short",
+   "type": "SetTimeRequest",
+   "hex": "0880",
+   "payload": null
+  },
+  {
+   "name": "a text longer than its bytes",
+   "type": "SetTimeRequest",
+   "hex": "12054142",
+   "payload": null
+  },
+  {
+   "name": "a zone of 32 bytes",
+   "type": "SetTimeRequest",
+   "hex": "12204141414141414141414141414141414141414141414141414141414141414141",
+   "payload": null
+  }
+ ]
+}

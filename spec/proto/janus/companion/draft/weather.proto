@@ -1,0 +1,53 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// DRAFT, not in any release. Service weather (0x0012).
+// Phone to watch: SetReport (1). Watch to phone: Refresh (2).
+syntax = "proto3";
+
+package janus.companion.draft;
+
+enum Sky {
+  SKY_UNKNOWN = 0;
+  SKY_CLEAR = 1;
+  SKY_PARTLY_CLOUDY = 2;
+  SKY_CLOUDY = 3;
+  SKY_FOG = 4;
+  SKY_DRIZZLE = 5;
+  SKY_RAIN = 6;
+  SKY_SLEET = 7;
+  SKY_SNOW = 8;
+  SKY_THUNDERSTORM = 9;
+}
+
+message Hour {
+  uint32 time = 1;
+  // In 0.1 degrees Celsius.
+  sint32 temperature = 2;
+  Sky sky = 3;
+  // 0 to 100.
+  uint32 rain_chance = 4;
+}
+
+message Day {
+  // Year * 10000 + month * 100 + day.
+  uint32 day = 1;
+  sint32 low = 2;
+  sint32 high = 3;
+  Sky sky = 4;
+  uint32 rain_chance = 5;
+  uint32 sunrise = 6;
+  uint32 sunset = 7;
+}
+
+message WeatherReport {
+  // At most 47.
+  string place = 1;
+  // When the report was made, Unix time in seconds.
+  uint32 made_at = 2;
+  Hour now = 3;
+  // At most 24.
+  repeated Hour hours = 4;
+  // At most 10.
+  repeated Day days = 5;
+}

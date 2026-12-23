@@ -1,0 +1,42 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// DRAFT, not in any release. Service media (0x0011).
+// Phone to watch: SetState (1). Watch to phone: Command (2).
+syntax = "proto3";
+
+package janus.companion.draft;
+
+message MediaState {
+  // Nothing plays and nothing can be started if false.
+  bool available = 1;
+  bool playing = 2;
+  // At most 95.
+  string title = 3;
+  // At most 63.
+  string artist = 4;
+  // At most 63.
+  string album = 5;
+  // At most 31.
+  string player = 6;
+  uint32 position_ms = 7;
+  uint32 duration_ms = 8;
+  // 0 to 100.
+  optional uint32 volume = 9;
+}
+
+enum MediaAction {
+  MEDIA_ACTION_UNSPECIFIED = 0;
+  MEDIA_ACTION_PLAY = 1;
+  MEDIA_ACTION_PAUSE = 2;
+  MEDIA_ACTION_NEXT = 3;
+  MEDIA_ACTION_PREVIOUS = 4;
+  MEDIA_ACTION_SEEK = 5;
+  MEDIA_ACTION_VOLUME = 6;
+}
+
+message MediaCommand {
+  MediaAction action = 1;
+  // SEEK in ms, VOLUME in percent.
+  uint32 value = 2;
+}

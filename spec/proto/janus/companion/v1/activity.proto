@@ -1,0 +1,55 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// Service activity (0x0003): today's totals and the history the phone copies.
+syntax = "proto3";
+
+package janus.companion.v1;
+
+message HeartRate {
+  uint32 bpm = 1;
+  // When it was measured, Unix time in seconds.
+  uint32 measured_at = 2;
+}
+
+// The watch's local day. What the watch cannot measure is absent.
+message Today {
+  // Year * 10000 + month * 100 + day, such as 20261224.
+  uint32 day = 1;
+  optional uint32 steps = 2;
+  // Steps a day. Set with the settings service.
+  optional uint32 step_goal = 3;
+  optional uint32 distance_m = 4;
+  optional uint32 active_kcal = 5;
+  // The last one measured, of any day.
+  HeartRate heart = 6;
+}
+
+message ReadHistoryRequest {
+  // Unix time in seconds. Buckets that start at or after it are returned.
+  uint32 from = 1;
+  // Most buckets to return, 0 for as many as fit.
+  uint32 limit = 2;
+}
+
+message Bucket {
+  // Unix time in seconds, a multiple of bucket_s.
+  uint32 start = 1;
+  uint32 steps = 2;
+  // The watch's local time less UTC when it was counted.
+  sint32 utc_offset_min = 3;
+}
+
+message ReadHistoryResponse {
+  // Another number than before: the watch has lost its history.
+  uint32 history_id = 1;
+  // Length of a bucket. 900 in version 1.
+  uint32 bucket_s = 2;
+  // The oldest first. One without steps is left out.
+  repeated Bucket buckets = 3;
+  // The answer is complete up to here, Unix time in seconds.
+  uint32 covered_until = 4;
+  // The next request's from, now if there is more, else the next time.
+  uint32 next = 5;
+  bool more = 6;
+}

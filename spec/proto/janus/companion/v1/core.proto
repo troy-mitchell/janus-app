@@ -1,0 +1,90 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// Service core (0x0000): the session. Meaning: docs/architecture/companion-protocol.md.
+// "At most N" is a length in bytes of UTF-8 for a text and in entries for a list.
+syntax = "proto3";
+
+package janus.companion.v1;
+
+import "janus/companion/v1/device.proto";
+
+enum Platform {
+  PLATFORM_UNSPECIFIED = 0;
+  PLATFORM_ANDROID = 1;
+  PLATFORM_IOS = 2;
+  PLATFORM_DESKTOP = 3;
+}
+
+// What one side takes. The other side keeps to it once Hello is answered.
+message Limits {
+  // Longest message, its header included. At least 1024.
+  uint32 max_message = 1;
+  // DATA packets that may be on their way, 1 to 127.
+  uint32 window = 2;
+  // Requests that may wait for their response, at least 1.
+  uint32 max_requests = 3;
+}
+
+// A service this side answers requests for.
+message ServiceInfo {
+  uint32 id = 1;
+  uint32 version = 2;
+  // The optional parts that are there, by the bits of the service's table.
+  uint32 features = 3;
+}
+
+message PhoneInfo {
+  Platform platform = 1;
+  // What the watch shows for this phone. At most 31.
+  string name = 2;
+  // The app, such as "Janus". At most 23.
+  string app = 3;
+  // At most 23.
+  string app_version = 4;
+}
+
+message HelloRequest {
+  uint32 major = 1;
+  uint32 minor = 2;
+  Limits limits = 3;
+  PhoneInfo phone = 4;
+  // At most 16.
+  repeated ServiceInfo services = 5;
+}
+
+message HelloResponse {
+  uint32 major = 1;
+  uint32 minor = 2;
+  Limits limits = 3;
+  DeviceInfo device = 4;
+  // At most 16.
+  repeated ServiceInfo services = 5;
+}
+
+message Subscription {
+  uint32 service = 1;
+  // Shortest time between two events of the same number. The response has the one in use.
+  uint32 min_interval_ms = 2;
+}
+
+message SubscribeRequest {
+  // Replaces the list before it. At most 16.
+  repeated Subscription subscriptions = 1;
+}
+
+message SubscribeResponse {
+  // Those accepted. A service that is not served or has no events is left out.
+  repeated Subscription subscriptions = 1;
+}
+
+message Ping {
+  // Returned as it is. At most 64.
+  bytes data = 1;
+}
+
+// The payload of a response with a status other than OK, if it has one.
+message ErrorDetail {
+  // For a log, in English. At most 63.
+  string message = 1;
+}

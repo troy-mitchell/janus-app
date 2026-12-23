@@ -1,0 +1,903 @@
+{
+ "receive": [
+  {
+   "name": "one packet, no payload",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "3000080000000000010001000100"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100"
+    }
+   ],
+   "credits": [],
+   "close": null
+  },
+  {
+   "name": "fills a packet of 20 exactly",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "30000e0000000000010001000100000102030405"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405"
+    }
+   ],
+   "credits": [],
+   "close": null
+  },
+  {
+   "name": "eleven or more packets of 20",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000c80000000000010001000100000102030405",
+    "0001060708090a0b0c0d0e0f1011121314151617",
+    "000218191a1b1c1d1e1f20212223242526272829",
+    "00032a2b2c2d2e2f303132333435363738393a3b",
+    "00043c3d3e3f404142434445464748494a4b4c4d",
+    "00054e4f505152535455565758595a5b5c5d5e5f",
+    "0006606162636465666768696a6b6c6d6e6f7071",
+    "000772737475767778797a7b7c7d7e7f80818283",
+    "00088485868788898a8b8c8d8e8f909192939495",
+    "0009969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7",
+    "000aa8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9",
+    "100bbabbbcbdbebf"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "credits": [
+    {
+     "after": 1,
+     "hex": "400104"
+    },
+    {
+     "after": 3,
+     "hex": "400304"
+    },
+    {
+     "after": 5,
+     "hex": "400504"
+    },
+    {
+     "after": 7,
+     "hex": "400704"
+    },
+    {
+     "after": 9,
+     "hex": "400904"
+    },
+    {
+     "after": 11,
+     "hex": "400b04"
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "one packet of 244",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "3000c80000000000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "credits": [],
+   "close": null
+  },
+  {
+   "name": "two channels alternate",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2100280000000000010001000100000102030405",
+    "3001080000000000010001000100",
+    "1102060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100"
+    },
+    {
+     "channel": 1,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f"
+    }
+   ],
+   "credits": [
+    {
+     "after": 1,
+     "hex": "400104"
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "START without message bytes",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "200008000000",
+    "10010000010001000100"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100"
+    }
+   ],
+   "credits": [
+    {
+     "after": 1,
+     "hex": "400104"
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "the number wraps",
+   "window": 4,
+   "max_message": 1024,
+   "next": 250,
+   "packets": [
+    "20fac80000000000010001000100000102030405",
+    "00fb060708090a0b0c0d0e0f1011121314151617",
+    "00fc18191a1b1c1d1e1f20212223242526272829",
+    "00fd2a2b2c2d2e2f303132333435363738393a3b",
+    "00fe3c3d3e3f404142434445464748494a4b4c4d",
+    "00ff4e4f505152535455565758595a5b5c5d5e5f",
+    "0000606162636465666768696a6b6c6d6e6f7071",
+    "000172737475767778797a7b7c7d7e7f80818283",
+    "00028485868788898a8b8c8d8e8f909192939495",
+    "0003969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7",
+    "0004a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9",
+    "1005babbbcbdbebf"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "credits": [
+    {
+     "after": 1,
+     "hex": "40fb04"
+    },
+    {
+     "after": 3,
+     "hex": "40fd04"
+    },
+    {
+     "after": 5,
+     "hex": "40ff04"
+    },
+    {
+     "after": 7,
+     "hex": "400104"
+    },
+    {
+     "after": 9,
+     "hex": "400304"
+    },
+    {
+     "after": 11,
+     "hex": "400504"
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "a window of 1 credits every packet",
+   "window": 1,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "20001e0000000000010001000100000102030405",
+    "1001060708090a0b0c0d0e0f101112131415"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415"
+    }
+   ],
+   "credits": [
+    {
+     "after": 0,
+     "hex": "400001"
+    },
+    {
+     "after": 1,
+     "hex": "400101"
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "a window of 5 credits every third",
+   "window": 5,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000c80000000000010001000100000102030405",
+    "0001060708090a0b0c0d0e0f1011121314151617",
+    "000218191a1b1c1d1e1f20212223242526272829",
+    "00032a2b2c2d2e2f303132333435363738393a3b",
+    "00043c3d3e3f404142434445464748494a4b4c4d",
+    "00054e4f505152535455565758595a5b5c5d5e5f",
+    "0006606162636465666768696a6b6c6d6e6f7071",
+    "000772737475767778797a7b7c7d7e7f80818283",
+    "00088485868788898a8b8c8d8e8f909192939495",
+    "0009969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7",
+    "000aa8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9",
+    "100bbabbbcbdbebf"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "credits": [
+    {
+     "after": 2,
+     "hex": "400205"
+    },
+    {
+     "after": 5,
+     "hex": "400505"
+    },
+    {
+     "after": 8,
+     "hex": "400805"
+    },
+    {
+     "after": 11,
+     "hex": "400b05"
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "the longest message",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000000400000000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5",
+    "0001e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7",
+    "0002d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9",
+    "0003cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babb",
+    "1004bcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7"
+    }
+   ],
+   "credits": [
+    {
+     "after": 1,
+     "hex": "400104"
+    },
+    {
+     "after": 3,
+     "hex": "400304"
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "one byte longer than the longest",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000010400000000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "TOO_LONG"
+  },
+  {
+   "name": "END one byte short",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "3000090000000000010001000100"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "one byte more than the length",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "3000070000000000010001000100"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "more than the length before END",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000070000000000010001000100"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "a packet is missing",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000c80000000000010001000100000102030405",
+    "000218191a1b1c1d1e1f20212223242526272829"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "SEQUENCE"
+  },
+  {
+   "name": "a packet comes twice",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000c80000000000010001000100000102030405",
+    "2000c80000000000010001000100000102030405"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "SEQUENCE"
+  },
+  {
+   "name": "the first number is not 0",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "3001080000000000010001000100"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "SEQUENCE"
+  },
+  {
+   "name": "START inside a message",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "2000280000000000010001000100000102030405",
+    "3001080000000000010001000100"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "no START",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "10000000010001000100"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "an empty fragment",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "200008000000",
+    "0001"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "a length cut short",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "3000080000"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "channel 2",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "3200080000000000010001000100"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "kind 3",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "c00000"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "one byte",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "30"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "CREDIT without a window",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "4000"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "CREDIT with a window of 0",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "40ff00"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "CREDIT with a channel",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "41ff04"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "PROTOCOL"
+  },
+  {
+   "name": "CREDIT for nothing sent yet",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "400004"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "SEQUENCE"
+  },
+  {
+   "name": "CREDIT that covers nothing new, with bytes of a later version",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "40ff040909",
+    "3000080000000000010001000100"
+   ],
+   "messages": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100"
+    }
+   ],
+   "credits": [],
+   "close": null
+  },
+  {
+   "name": "CLOSE",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "800008"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "received RESTART"
+  },
+  {
+   "name": "CLOSE with a reason of a later version",
+   "window": 4,
+   "max_message": 1024,
+   "next": 0,
+   "packets": [
+    "8000c801"
+   ],
+   "messages": [],
+   "credits": [],
+   "close": "received DONE"
+  }
+ ],
+ "send": [
+  {
+   "name": "one packet, no payload",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "3000080000000000010001000100"
+     ]
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "fills a packet of 20 exactly",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "30000e0000000000010001000100000102030405"
+     ]
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "stops at the window and goes on",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "2000c80000000000010001000100000102030405",
+      "0001060708090a0b0c0d0e0f1011121314151617",
+      "000218191a1b1c1d1e1f20212223242526272829",
+      "00032a2b2c2d2e2f303132333435363738393a3b"
+     ]
+    },
+    {
+     "credit": "400104",
+     "packets": [
+      "00043c3d3e3f404142434445464748494a4b4c4d",
+      "00054e4f505152535455565758595a5b5c5d5e5f"
+     ]
+    },
+    {
+     "credit": "400304",
+     "packets": [
+      "0006606162636465666768696a6b6c6d6e6f7071",
+      "000772737475767778797a7b7c7d7e7f80818283"
+     ]
+    },
+    {
+     "credit": "400704",
+     "packets": [
+      "00088485868788898a8b8c8d8e8f909192939495",
+      "0009969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7",
+      "000aa8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9",
+      "100bbabbbcbdbebf"
+     ]
+    },
+    {
+     "credit": "400b04",
+     "packets": []
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "channel 0 passes channel 1",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 1,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f30313233"
+    },
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "30000e0000000000010001000100000102030405",
+      "21013c0000000000010001000100000102030405",
+      "0102060708090a0b0c0d0e0f1011121314151617",
+      "010318191a1b1c1d1e1f20212223242526272829"
+     ]
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "messages of a channel keep their order",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415"
+    },
+    {
+     "channel": 0,
+     "hex": "0000010001000100"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "20001e0000000000010001000100000102030405",
+      "1001060708090a0b0c0d0e0f101112131415",
+      "3002080000000000010001000100"
+     ]
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "a wider window",
+   "packet_size": 64,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "2000000400000000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f3031",
+      "000132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f",
+      "0002707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacad",
+      "0003aeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaeb"
+     ]
+    },
+    {
+     "credit": "400308",
+     "packets": [
+      "0004ecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f20212223242526272829",
+      "00052a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f6061626364656667",
+      "000668696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5",
+      "0007a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadbdcdddedfe0e1e2e3",
+      "0008e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f2021",
+      "000922232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f",
+      "000a606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d",
+      "000b9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3d4d5d6d7d8d9dadb"
+     ]
+    },
+    {
+     "credit": "400b10",
+     "packets": [
+      "000cdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7f8f9fafbfcfdfeff000102030405060708090a0b0c0d0e0f10111213141516171819",
+      "000d1a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f5051525354555657",
+      "000e58595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495",
+      "000f969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebfc0c1c2c3c4c5c6c7c8c9cacbcccdcecfd0d1d2d3",
+      "1010d4d5d6d7d8d9dadbdcdddedfe0e1e2e3e4e5e6e7e8e9eaebecedeeeff0f1f2f3f4f5f6f7"
+     ]
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "a narrower window",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "2000c80000000000010001000100000102030405",
+      "0001060708090a0b0c0d0e0f1011121314151617",
+      "000218191a1b1c1d1e1f20212223242526272829",
+      "00032a2b2c2d2e2f303132333435363738393a3b"
+     ]
+    },
+    {
+     "credit": "400301",
+     "packets": [
+      "00043c3d3e3f404142434445464748494a4b4c4d"
+     ]
+    },
+    {
+     "credit": "400401",
+     "packets": [
+      "00054e4f505152535455565758595a5b5c5d5e5f"
+     ]
+    },
+    {
+     "credit": "400502",
+     "packets": [
+      "0006606162636465666768696a6b6c6d6e6f7071",
+      "000772737475767778797a7b7c7d7e7f80818283"
+     ]
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "a credit that covers nothing new",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "2000c80000000000010001000100000102030405",
+      "0001060708090a0b0c0d0e0f1011121314151617",
+      "000218191a1b1c1d1e1f20212223242526272829",
+      "00032a2b2c2d2e2f303132333435363738393a3b"
+     ]
+    },
+    {
+     "credit": "400104",
+     "packets": [
+      "00043c3d3e3f404142434445464748494a4b4c4d",
+      "00054e4f505152535455565758595a5b5c5d5e5f"
+     ]
+    },
+    {
+     "credit": "400104",
+     "packets": []
+    }
+   ],
+   "close": null
+  },
+  {
+   "name": "a credit for the future",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "2000c80000000000010001000100000102030405",
+      "0001060708090a0b0c0d0e0f1011121314151617",
+      "000218191a1b1c1d1e1f20212223242526272829",
+      "00032a2b2c2d2e2f303132333435363738393a3b"
+     ]
+    },
+    {
+     "credit": "400404"
+    }
+   ],
+   "close": "SEQUENCE"
+  },
+  {
+   "name": "a credit for the past",
+   "packet_size": 20,
+   "window": 4,
+   "max_message": 4096,
+   "queue": [
+    {
+     "channel": 0,
+     "hex": "0000010001000100000102030405060708090a0b0c0d0e0f101112131415161718191a1b1c1d1e1f202122232425262728292a2b2c2d2e2f303132333435363738393a3b3c3d3e3f404142434445464748494a4b4c4d4e4f505152535455565758595a5b5c5d5e5f606162636465666768696a6b6c6d6e6f707172737475767778797a7b7c7d7e7f808182838485868788898a8b8c8d8e8f909192939495969798999a9b9c9d9e9fa0a1a2a3a4a5a6a7a8a9aaabacadaeafb0b1b2b3b4b5b6b7b8b9babbbcbdbebf"
+    }
+   ],
+   "steps": [
+    {
+     "packets": [
+      "2000c80000000000010001000100000102030405",
+      "0001060708090a0b0c0d0e0f1011121314151617",
+      "000218191a1b1c1d1e1f20212223242526272829",
+      "00032a2b2c2d2e2f303132333435363738393a3b"
+     ]
+    },
+    {
+     "credit": "400204",
+     "packets": [
+      "00043c3d3e3f404142434445464748494a4b4c4d",
+      "00054e4f505152535455565758595a5b5c5d5e5f",
+      "0006606162636465666768696a6b6c6d6e6f7071"
+     ]
+    },
+    {
+     "credit": "400104"
+    }
+   ],
+   "close": "SEQUENCE"
+  }
+ ]
+}

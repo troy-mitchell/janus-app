@@ -1,0 +1,38 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// Service device (0x0001): what the watch is, its battery, and finding it.
+syntax = "proto3";
+
+package janus.companion.v1;
+
+message DeviceInfo {
+  // As the watch shows it, such as "HK10 Pro Max+". At most 31.
+  string model = 1;
+  // JanusOS's version, such as "0.0.1-1a2b3c4". At most 31.
+  string firmware = 2;
+  // Absent if the watch has none. At most 23.
+  optional string serial = 3;
+  // The name its user gave it. At most 31.
+  string name = 4;
+}
+
+enum ChargeState {
+  CHARGE_STATE_UNKNOWN = 0;
+  CHARGE_STATE_NOT_CHARGING = 1;
+  CHARGE_STATE_CHARGING = 2;
+  CHARGE_STATE_FULL = 3;
+}
+
+message Battery {
+  // 0 to 100.
+  uint32 percent = 1;
+  ChargeState state = 2;
+  // Absent if the watch cannot tell.
+  optional bool external_power = 3;
+}
+
+message LocateRequest {
+  // 1 to 30, 0 to stop.
+  uint32 duration_s = 1;
+}

@@ -1,0 +1,54 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// Service settings (0x0004): a tree of optional values. Absent in Set: unchanged. Absent
+// in an answer or an event: this watch does not have it.
+syntax = "proto3";
+
+package janus.companion.v1;
+
+message DisplaySettings {
+  reserved 3;
+  reserved "always_on";
+  // 1 to 100.
+  optional uint32 brightness = 1;
+  optional bool raise_to_wake = 2;
+  // Until the screen turns off. 0 for the watch's own choice.
+  optional uint32 timeout_s = 4;
+}
+
+message LocaleSettings {
+  // A language of GetSettingsResponse.languages, such as "zh". At most 7.
+  optional string language = 1;
+  optional bool hour12 = 2;
+}
+
+message DeviceSettings {
+  // Not empty, no control characters. At most 31.
+  optional string name = 1;
+}
+
+message GoalSettings {
+  // Steps a day, 100 to 100000.
+  optional uint32 steps = 1;
+}
+
+message Settings {
+  DisplaySettings display = 1;
+  LocaleSettings locale = 2;
+  DeviceSettings device = 3;
+  GoalSettings goals = 4;
+}
+
+message Language {
+  // At most 7.
+  string code = 1;
+  // In the language itself. At most 31.
+  string name = 2;
+}
+
+message GetSettingsResponse {
+  Settings settings = 1;
+  // Those installed. At most 16.
+  repeated Language languages = 2;
+}

@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// DRAFT, not in any release. Service notifications (0x0010).
+// Phone to watch: Post (1), Remove (2), Clear (3). Watch to phone: Act (4), Dismiss (5).
+syntax = "proto3";
+
+package janus.companion.draft;
+
+enum Category {
+  CATEGORY_OTHER = 0;
+  CATEGORY_MESSAGE = 1;
+  CATEGORY_CALL = 2;
+  CATEGORY_MISSED_CALL = 3;
+  CATEGORY_EMAIL = 4;
+  CATEGORY_EVENT = 5;
+  CATEGORY_REMINDER = 6;
+  CATEGORY_SOCIAL = 7;
+  CATEGORY_NAVIGATION = 8;
+  CATEGORY_ALARM = 9;
+}
+
+message Action {
+  uint32 id = 1;
+  // At most 31.
+  string title = 2;
+  // The watch may send a text with it.
+  bool takes_text = 3;
+}
+
+message Notification {
+  // The phone's own number for it. Posting it again replaces it.
+  uint32 key = 1;
+  // Package or bundle name. At most 63.
+  string app_id = 2;
+  // At most 31.
+  string app_name = 3;
+  // At most 95.
+  string title = 4;
+  // At most 1023.
+  string body = 5;
+  // Unix time in seconds.
+  uint32 time = 6;
+  Category category = 7;
+  // At most 4.
+  repeated Action actions = 8;
+  // Show it without a vibration.
+  bool silent = 9;
+}
+
+message RemoveNotification {
+  uint32 key = 1;
+}
+
+message ActOnNotification {
+  uint32 key = 1;
+  uint32 action = 2;
+  // At most 255.
+  string text = 3;
+}

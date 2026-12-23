@@ -1,0 +1,12 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// Service phone (0x0005): what the watch asks of the phone.
+syntax = "proto3";
+
+package janus.companion.v1;
+
+message RingRequest {
+  // 1 to 60, 0 to stop.
+  uint32 duration_s = 1;
+}

@@ -1,0 +1,30 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// Service time (0x0002): the watch's clock and zone.
+syntax = "proto3";
+
+package janus.companion.v1;
+
+message SetTimeRequest {
+  // UTC, in ms since 1970, taken just before the message is sent.
+  uint64 unix_ms = 1;
+  // IANA name, such as "Europe/London". At most 31.
+  string zone = 2;
+  // Local time less UTC at unix_ms. -840 to 840.
+  sint32 utc_offset_min = 3;
+}
+
+message SetTimeResponse {
+  // How far the clock was moved, positive if it was behind.
+  sint64 correction_ms = 1;
+  // False: the watch uses the offset and does not know when it changes.
+  bool zone_known = 2;
+}
+
+message Time {
+  uint64 unix_ms = 1;
+  // Empty if the watch only has an offset. At most 31.
+  string zone = 2;
+  sint32 utc_offset_min = 3;
+}

@@ -1,0 +1,59 @@
+// SPDX-License-Identifier: GPL-3.0-only
+// Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+//
+// DRAFT, not in any release. Service transfer (0x0020), on channel 1.
+// The side that has the object sends Offer (1). The other reads it with Read (2) as fast as it
+// can store it, and ends it with Finish (3). Nothing depends on the connection: after a new
+// Hello, the same object is offered again and read from where it stopped.
+syntax = "proto3";
+
+package janus.companion.draft;
+
+enum ObjectKind {
+  OBJECT_KIND_UNSPECIFIED = 0;
+  OBJECT_KIND_FIRMWARE = 1;
+  OBJECT_KIND_PACKAGE = 2;
+  OBJECT_KIND_IMAGE = 3;
+  OBJECT_KIND_LANGUAGE = 4;
+  OBJECT_KIND_LOG = 5;
+}
+
+message OfferRequest {
+  uint32 id = 1;
+  ObjectKind kind = 2;
+  uint64 size = 3;
+  // 32 bytes. Names the object: the same hash is the same object.
+  bytes sha256 = 4;
+  // At most 63.
+  string name = 5;
+}
+
+message OfferResponse {
+  // Where the receiver goes on, its size if it has it all.
+  uint64 have = 1;
+}
+
+message ReadRequest {
+  uint32 id = 1;
+  uint64 offset = 2;
+  uint32 size = 3;
+}
+
+message ReadResponse {
+  uint64 offset = 1;
+  bytes data = 2;
+}
+
+enum TransferResult {
+  TRANSFER_RESULT_UNSPECIFIED = 0;
+  TRANSFER_RESULT_STORED = 1;
+  TRANSFER_RESULT_REFUSED = 2;
+  TRANSFER_RESULT_NO_SPACE = 3;
+  TRANSFER_RESULT_BAD_HASH = 4;
+  TRANSFER_RESULT_CANCELLED = 5;
+}
+
+message FinishRequest {
+  uint32 id = 1;
+  TransferResult result = 2;
+}
