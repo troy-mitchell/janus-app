@@ -32,6 +32,10 @@ The screens, the way between them, and every text of the app. It sees `core:mode
 - What floats and fades does so in a `shadowLayer`, as the capsule and the bar in `JanusApp`. `fadeIn` is for pages,
   which fill the window.
 - What takes something away asks first and says what is lost, in one sentence.
+- On the pages before there is a watch the main button is `BEGIN`, and each word that is not on glass
+  has `Modifier.inSky()`. `BeginTest` finds one without it.
+- The launcher icon in `res/mipmap-*`, its version in one color and `janus_mark` come from
+  [`art/icon`](../../art/icon/). Change them there.
 
 ## Verify
 

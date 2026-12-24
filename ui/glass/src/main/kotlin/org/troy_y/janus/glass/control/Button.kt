@@ -37,12 +37,16 @@ enum class ButtonKind {
     /** What this screen is for. One per screen. */
     MAIN,
 
+    /** [MAIN] on the way to a watch. The green of steps and goals comes with the watch. */
+    BEGIN,
+
     /** Takes something away. Only as the answer to a question. */
     GRAVE,
 }
 
 /** How much of its color a glass button has: enough for its text, and still light comes through. */
 internal const val MAIN_TINT = .86f
+internal const val BEGIN_TINT = .95f
 internal const val GRAVE_TINT = .95f
 
 /** What is left of the color of a control that cannot be used now. Its text stays readable. */
@@ -68,6 +72,7 @@ fun GlassButton(
     val tint = when (kind) {
         ButtonKind.PLAIN -> Color.Transparent
         ButtonKind.MAIN -> colors.motion.copy(alpha = MAIN_TINT * strength)
+        ButtonKind.BEGIN -> colors.begin.accent.copy(alpha = BEGIN_TINT * strength)
         ButtonKind.GRAVE -> colors.grave.copy(alpha = GRAVE_TINT * strength)
     }
     Label(
@@ -96,6 +101,7 @@ fun SolidButton(
     val fill = when (kind) {
         ButtonKind.PLAIN -> colors.well
         ButtonKind.MAIN -> colors.motion
+        ButtonKind.BEGIN -> colors.begin.accent
         ButtonKind.GRAVE -> colors.grave
     }
     Label(
@@ -132,6 +138,7 @@ fun RoundButton(
 private fun ButtonKind.ink(): Color = when (this) {
     ButtonKind.PLAIN -> Janus.colors.ink
     ButtonKind.MAIN -> Janus.colors.onMotion
+    ButtonKind.BEGIN -> Janus.colors.begin.onAccent
     ButtonKind.GRAVE -> Janus.colors.onGrave
 }
 

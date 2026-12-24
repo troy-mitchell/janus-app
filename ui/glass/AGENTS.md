@@ -10,7 +10,7 @@ how things should look and why.
 | `theme` | Tokens: read them through `Janus`, never write a color or a spring elsewhere |
 | `material` | The glass. `GlassSource` is what lies behind, `Modifier.glass` the piece above |
 | `control` | What a finger uses |
-| `figure` | What is only looked at: ring, chart, rolling number, sky |
+| `figure` | What is only looked at: ring, chart, rolling number, the sky of the day and that of the first steps |
 
 ## Rules
 
@@ -28,6 +28,13 @@ how things should look and why.
   half transparent is cut at its own size, and the shadow ends in a dark box. `ShadowTest` looks for the edge.
 - A gesture is never taken out of the tree while it can move something: its animations run in it and end
   with it. Give it a condition to ask instead, as `Modifier.pulls` has.
+- `Janus.colors.begin`, `BeginSky` and `ButtonKind.BEGIN` are the colors of the launcher icon and
+  belong to the pages before there is a watch. All other pages have `LivingBackground` and `MAIN`.
+- Words that stand in `BeginSky` without glass between get `Modifier.inSky()`: no star is drawn
+  behind them. `ContrastTest` counts on it and proves the colors of the sky alone.
+- The places of its stars are in `res/raw/stars_*.bin`, as a phone would need half a second to find
+  them. `StarMaker` in the tests makes them. After a change to it `BeginSkyTest` fails, writes the
+  new files and says where they are.
 - Read animated values while drawing or placing, not in the composition. Nothing may ask
   for a frame at rest.
 - Each control has a role, a state and a value for TalkBack, works with a keyboard, right

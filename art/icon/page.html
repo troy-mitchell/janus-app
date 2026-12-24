@@ -1,0 +1,123 @@
+<!doctype html>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- Draws the icon and sends it back to render.py. ?size= is in pixels, ?frames= how many rays each pixel gets -->
+<meta charset="utf-8">
+<canvas id="canvas"></canvas>
+<script src="stars.js"></script>
+<script>
+const query = new URLSearchParams(location.search), N = +query.get('size'), FRAMES = +query.get('frames');
+const canvas = document.getElementById('canvas');
+canvas.width = canvas.height = N;
+const gl = canvas.getContext('webgl2', { preserveDrawingBuffer: true });
+for (const name of ['EXT_color_buffer_float', 'EXT_float_blend', 'OES_texture_float_linear'])
+  if (!gl.getExtension(name)) throw new Error(name + ' is missing');
+
+const WHOLE = `#version 300 es
+void main() { vec2 p = vec2((gl_VertexID << 1) & 2, gl_VertexID & 2); gl_Position = vec4(p * 2. - 1., 0, 1); }`;
+
+// A star is a soft dot. One that is smaller than a pixel gets darker instead
+const STAR = `#version 300 es
+layout(location = 0) in vec3 star; layout(location = 1) in vec3 light;
+uniform float size; out vec3 color; out float reach;
+void main() {
+  float s = star.z * size / 3., m = max(s, .62), d = ceil(m * 7.) + 1.;
+  color = light * (s * s / (m * m)); reach = d / m;
+  gl_PointSize = d; gl_Position = vec4(star.xy / 1.5, 0, 1);
+}`;
+const DOT = `#version 300 es
+precision highp float; in vec3 color; in float reach; out vec4 o;
+void main() { vec2 p = (gl_PointCoord - .5) * reach; o = vec4(color * exp(-.5 * dot(p, p)), 1.); }`;
+
+// The mean of the frames with the stars in front, and what is too bright for a screen made soft
+const DEVELOP = `#version 300 es
+precision highp float; uniform sampler2D sum, front; uniform float frames; out vec4 o;
+void main() {
+  ivec2 at = ivec2(gl_FragCoord.xy);
+  vec3 c = texelFetch(sum, at, 0).rgb / frames + texelFetch(front, at, 0).rgb;
+  float m = max(c.r, max(c.g, c.b));
+  if (m > .8) {
+    float k = .8 + .2 * (1. - exp(-(m - .8) / .5));
+    c = mix(c * k / m, vec3(k), clamp((m - 1.) * .35, 0., .9));
+  }
+  o = vec4(pow(clamp(c, 0., 1.), vec3(1. / 2.2)), 1.);
+}`;
+
+function program(vertex, fragment) {
+  const made = gl.createProgram();
+  for (const [type, source] of [[gl.VERTEX_SHADER, vertex], [gl.FRAGMENT_SHADER, fragment]]) {
+    const shader = gl.createShader(type);
+    gl.shaderSource(shader, source);
+    gl.compileShader(shader);
+    if (!gl.getShaderParameter(shader, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(shader));
+    gl.attachShader(made, shader);
+  }
+  gl.linkProgram(made);
+  return made;
+}
+
+/** Makes an empty picture the target of what is drawn next, and leaves it bound to the texture [unit]. */
+function target(size, unit, filter) {
+  gl.activeTexture(gl.TEXTURE0 + unit);
+  const texture = gl.createTexture();
+  gl.bindTexture(gl.TEXTURE_2D, texture);
+  gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, size, size);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, filter);
+  gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, filter);
+  gl.bindFramebuffer(gl.FRAMEBUFFER, gl.createFramebuffer());
+  gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, texture, 0);
+  gl.viewport(0, 0, size, size);
+  gl.clearColor(0, 0, 0, 0);
+  gl.clear(gl.COLOR_BUFFER_BIT);
+}
+
+function drawStars(stars, size, unit) {
+  target(size, unit, gl.LINEAR);
+  const dots = program(STAR, DOT);
+  gl.useProgram(dots);
+  gl.uniform1f(gl.getUniformLocation(dots, 'size'), size);
+  gl.bindVertexArray(gl.createVertexArray());
+  gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer());
+  gl.bufferData(gl.ARRAY_BUFFER, new Float32Array(stars.flat()), gl.STATIC_DRAW);
+  for (const index of [0, 1]) {
+    gl.enableVertexAttribArray(index);
+    gl.vertexAttribPointer(index, 3, gl.FLOAT, false, 24, index * 12);
+  }
+  gl.drawArrays(gl.POINTS, 0, stars.length);
+  gl.bindVertexArray(null);
+}
+
+(async () => {
+  const [front, behind] = layers();
+  gl.enable(gl.BLEND);
+  gl.blendFunc(gl.ONE, gl.ONE);
+  drawStars(behind, 2048, 1);
+  drawStars(front, N, 2);
+
+  const ring = program(WHOLE, '#version 300 es\n' + await (await fetch('ring.frag')).text());
+  target(N, 0, gl.NEAREST);
+  gl.useProgram(ring);
+  gl.uniform2f(gl.getUniformLocation(ring, 'res'), N, N);
+  gl.uniform1i(gl.getUniformLocation(ring, 'behind'), 1);
+  // In tiles, so that no single draw is long enough for the driver to give up on it
+  gl.enable(gl.SCISSOR_TEST);
+  for (let frame = 0; frame < FRAMES; frame++) {
+    gl.uniform1i(gl.getUniformLocation(ring, 'frame'), frame);
+    for (let y = 0; y < N; y += 256) for (let x = 0; x < N; x += 256) {
+      gl.scissor(x, y, 256, 256);
+      gl.drawArrays(gl.TRIANGLES, 0, 3);
+    }
+    gl.readPixels(0, 0, 1, 1, gl.RGBA, gl.FLOAT, new Float32Array(4));
+    await new Promise(next => setTimeout(next));
+  }
+  gl.disable(gl.SCISSOR_TEST);
+  gl.disable(gl.BLEND);
+
+  gl.bindFramebuffer(gl.FRAMEBUFFER, null);
+  const develop = program(WHOLE, DEVELOP);
+  gl.useProgram(develop);
+  gl.uniform1f(gl.getUniformLocation(develop, 'frames'), FRAMES);
+  gl.uniform1i(gl.getUniformLocation(develop, 'front'), 2);
+  gl.drawArrays(gl.TRIANGLES, 0, 3);
+  await fetch('done', { method: 'POST', body: await new Promise(ready => canvas.toBlob(ready)) });
+})().catch(error => fetch('failed', { method: 'POST', body: String(error) }));
+</script>

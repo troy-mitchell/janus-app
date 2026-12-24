@@ -10,6 +10,7 @@ import kotlin.math.sqrt
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.troy_y.janus.glass.control.BEGIN_TINT
 import org.troy_y.janus.glass.control.GRAVE_TINT
 import org.troy_y.janus.glass.control.MAIN_TINT
 import org.troy_y.janus.glass.control.OFF
@@ -78,6 +79,42 @@ class ContrastTest {
         assertTrue(contrast(colors.quiet, colors.well.compositeOver(colors.ground)) >= 4.5f)
         assertTrue(contrast(colors.onMotion, colors.motion) >= 4.5f)
         assertTrue(contrast(colors.onGrave, colors.grave) >= 4.5f)
+        assertTrue(contrast(colors.begin.onAccent, colors.begin.accent) >= 4.5f)
+    }
+
+    /** That no star is behind a word is in BeginSkyTest and, for the words of each page, in BeginTest of ui:screens. */
+    @Test
+    fun `words in the sky of the first steps are readable at any height`() = both.forEach { (colors, _) ->
+        val (warm, cool) = colors.begin.glow
+        for (height in 0..200) {
+            val sky = at(colors.begin.sky, height / 200f)
+            // Where a glow is strongest. No place has more than both
+            val grounds = listOf(sky, warm.compositeOver(sky), cool.compositeOver(warm.compositeOver(sky)))
+            grounds.forEach { ground ->
+                assertTrue("ink at $height", contrast(colors.ink, ground) >= 4.5f)
+                assertTrue(
+                    "quiet at $height: ${contrast(colors.quiet, ground)}",
+                    contrast(colors.quiet, ground) >= 4.5f,
+                )
+            }
+        }
+    }
+
+    @Test
+    fun `the mark can be told from the sun it stands on`() = both.forEach { (colors, _) ->
+        // The words beside it say the same, so that it may be less towards the warm side
+        assertTrue(contrast(colors.begin.onSun, at(colors.begin.sun, .5f)) >= 3f)
+    }
+
+    /** The color of a gradient, mixed as a brush does it: channel by channel. */
+    private fun at(stops: List<Pair<Float, Color>>, share: Float): Color {
+        val after = stops.indexOfFirst { it.first >= share }
+        if (after <= 0) return if (after == 0) stops.first().second else stops.last().second
+        val (from, a) = stops[after - 1]
+        val (to, b) = stops[after]
+        val part = (share - from) / (to - from)
+        fun mix(one: Float, other: Float) = one + (other - one) * part
+        return Color(mix(a.red, b.red), mix(a.green, b.green), mix(a.blue, b.blue))
     }
 
     @Test
@@ -86,6 +123,8 @@ class ContrastTest {
             fun button(color: Color, alpha: Float) = color.copy(alpha = alpha).compositeOver(tone.over(content))
             assertTrue("main over $content", contrast(colors.onMotion, button(colors.motion, MAIN_TINT)) >= 4.5f)
             assertTrue("grave over $content", contrast(colors.onGrave, button(colors.grave, GRAVE_TINT)) >= 4.5f)
+            val begin = button(colors.begin.accent, BEGIN_TINT)
+            assertTrue("begin over $content", contrast(colors.begin.onAccent, begin) >= 4.5f)
         }
     }
 
@@ -105,6 +144,7 @@ class ContrastTest {
         val labels = listOf(
             Triple("main", colors.onMotion, colors.motion.copy(alpha = MAIN_TINT)),
             Triple("grave", colors.onGrave, colors.grave.copy(alpha = GRAVE_TINT)),
+            Triple("begin", colors.begin.onAccent, colors.begin.accent.copy(alpha = BEGIN_TINT)),
             Triple("plain", colors.ink, Color.Transparent),
         )
         labels.forEach { (name, text, tint) ->
@@ -136,7 +176,7 @@ class ContrastTest {
     @Test
     fun `what cannot be used now can still be read`() = both.forEach { (colors, tone) ->
         fun Color.off() = copy(alpha = alpha * OFF)
-        listOf(colors.motion, colors.grave, colors.well).forEach { fill ->
+        listOf(colors.motion, colors.grave, colors.begin.accent, colors.well).forEach { fill ->
             listOf(colors.ground, colors.surface).forEach {
                 assertTrue(
                     "$fill",
@@ -144,7 +184,12 @@ class ContrastTest {
                 )
             }
         }
-        listOf(colors.motion.copy(alpha = MAIN_TINT), colors.grave.copy(alpha = GRAVE_TINT)).forEach { tint ->
+        val tints = listOf(
+            colors.motion.copy(alpha = MAIN_TINT),
+            colors.grave.copy(alpha = GRAVE_TINT),
+            colors.begin.accent.copy(alpha = BEGIN_TINT),
+        )
+        tints.forEach { tint ->
             contents.forEach {
                 assertTrue(
                     "$tint over $it",

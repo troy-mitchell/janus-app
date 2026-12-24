@@ -60,7 +60,10 @@ import org.troy_y.janus.glass.control.Status
 import org.troy_y.janus.glass.control.StatusCapsule
 import org.troy_y.janus.glass.control.Symbols
 import org.troy_y.janus.glass.control.rememberPull
+import org.troy_y.janus.glass.figure.BeginSky
 import org.troy_y.janus.glass.figure.LivingBackground
+import org.troy_y.janus.glass.figure.LocalSkyWords
+import org.troy_y.janus.glass.figure.SkyWords
 import org.troy_y.janus.glass.material.GlassSource
 import org.troy_y.janus.glass.material.GlassStyle
 import org.troy_y.janus.glass.material.LocalGlassSource
@@ -121,6 +124,7 @@ internal fun JanusContent(
     val pull = rememberPull()
     val sky = rememberGlassSource(null)
     val page = rememberGlassSource(null)
+    val words = remember { SkyWords() }
     val formats = rememberFormats(time.zone)
     val ringing = ringUntil?.isAfter(time.toInstant()) == true
 
@@ -147,13 +151,15 @@ internal fun JanusContent(
                         day.stepGoal?.takeIf { it > 0 }?.let { (day.steps ?: 0) / it.toFloat() }
                     }
                         ?: 0f
-                LivingBackground(
-                    time.hour + time.minute / 60f,
-                    if (home) (share - .5f) * 2 else 0f,
-                    Modifier.glassSource(sky),
-                    strength = if (home && place != Route.TODAY) .7f else 1f,
-                )
-                CompositionLocalProvider(LocalGlassSource provides sky) {
+                Box(Modifier.glassSource(sky)) {
+                    LivingBackground(
+                        time.hour + time.minute / 60f,
+                        if (home) (share - .5f) * 2 else 0f,
+                        strength = if (home && place != Route.TODAY) .7f else 1f,
+                    )
+                    BeginSky(shown = !home, words)
+                }
+                CompositionLocalProvider(LocalGlassSource provides sky, LocalSkyWords provides words) {
                     Pages(model, routes(pairing, place, detail), access, time, formats, pull, actions, {
                         detail = it
                     }) {

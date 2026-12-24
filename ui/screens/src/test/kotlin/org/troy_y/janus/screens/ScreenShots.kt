@@ -50,6 +50,8 @@ private val Chinese = Look("zh", language = "zh-rCN")
 private val Large = Look("large", font = 2f)
 private val Small = Look("small", size = "w360dp-h640dp")
 private val Solid = Look("solid", quality = GlassQuality.SOLID)
+private val SolidDark = Look("solid-dark", dark = true, quality = GlassQuality.SOLID)
+private val FrostDark = Look("frost-dark", dark = true, quality = GlassQuality.FROST)
 private val Rtl = Look("rtl", rtl = true)
 
 /** Each screen as a user finds it, by the way a user takes. */
@@ -304,6 +306,10 @@ class ScreenShots {
 
     @Test fun welcomeSmall() = welcome(Small)
 
+    @Test fun welcomeSolid() = welcome(SolidDark)
+
+    @Test fun welcomeFrost() = welcome(FrostDark)
+
     private fun find(look: Look) = shot(
         "find",
         look,
@@ -328,13 +334,19 @@ class ScreenShots {
 
     @Test fun findChinese() = find(Chinese)
 
+    @Test fun findLarge() = find(Large)
+
+    @Test fun findSmall() = find(Small)
+
+    @Test fun findRtl() = find(Rtl)
+
     @Test fun lookingAround() = shot("find-empty", Dark, PlayCenter()) {
         tap("Find my watch")
         rule.mainClock.autoAdvance = false
         rule.mainClock.advanceTimeBy(2200)
     }
 
-    private fun pairing(name: String, step: PairingStep, look: Look = Dark) = shot(
+    private fun pairing(name: String, step: PairingStep, look: Look) = shot(
         name,
         look,
         PlayCenter().apply {
@@ -345,22 +357,48 @@ class ScreenShots {
             }
         },
     ) {
-        tap("Find my watch")
+        tap(if (look.language == "en") "Find my watch" else "查找我的手表")
         // It may never come to rest
         rule.mainClock.autoAdvance = false
         rule.onNodeWithText("Ada's watch").performClick()
         rule.mainClock.advanceTimeBy(1_700)
     }
 
-    @Test fun comparing() = pairing("compare", PairingStep.Comparing)
+    private fun comparing(look: Look) = pairing("compare", PairingStep.Comparing, look)
 
-    @Test fun comparingLight() = pairing("compare", PairingStep.Comparing, Light)
+    @Test fun comparingLight() = comparing(Light)
 
-    @Test fun paired() = pairing("paired", PairingStep.Paired(Identity), Light)
+    @Test fun comparingDark() = comparing(Dark)
 
-    @Test fun settingUp() = pairing("setting-up", PairingStep.SettingUp)
+    @Test fun comparingChinese() = comparing(Chinese)
 
-    @Test fun failed() = pairing("failed", PairingStep.Failed(Problem.PAIRING_REFUSED), Light)
+    @Test fun comparingLarge() = comparing(Large)
+
+    @Test fun comparingSmall() = comparing(Small)
+
+    private fun settingUp(look: Look) = pairing("setting-up", PairingStep.SettingUp, look)
+
+    @Test fun settingUpLight() = settingUp(Light)
+
+    @Test fun settingUpDark() = settingUp(Dark)
+
+    private fun paired(look: Look) = pairing("paired", PairingStep.Paired(Identity), look)
+
+    @Test fun pairedLight() = paired(Light)
+
+    @Test fun pairedDark() = paired(Dark)
+
+    @Test fun pairedChinese() = paired(Chinese)
+
+    private fun failed(look: Look) = pairing("failed", PairingStep.Failed(Problem.PAIRING_REFUSED), look)
+
+    @Test fun failedLight() = failed(Light)
+
+    @Test fun failedDark() = failed(Dark)
+
+    @Test fun failedLarge() = failed(Large)
+
+    @Test fun failedSmall() = failed(Small)
 
     @Test fun syncing() = shot("syncing", Dark, PlayCenter(Connected.copy(sync = SyncState.Running))) {
         rule.mainClock.autoAdvance = false

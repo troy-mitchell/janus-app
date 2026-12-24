@@ -34,6 +34,7 @@ import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
@@ -48,7 +49,10 @@ import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.CompositingStrategy
+import androidx.compose.ui.graphics.Paint
+import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.drawscope.drawIntoCanvas
 import androidx.compose.ui.graphics.drawscope.scale
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.Layout
@@ -67,6 +71,7 @@ import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import kotlin.math.roundToInt
+import kotlin.math.sqrt
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.delay
 import org.troy_y.janus.glass.control.ButtonKind
@@ -74,6 +79,7 @@ import org.troy_y.janus.glass.control.GlassButton
 import org.troy_y.janus.glass.control.Symbol
 import org.troy_y.janus.glass.control.Symbols
 import org.troy_y.janus.glass.control.Text
+import org.troy_y.janus.glass.figure.inSky
 import org.troy_y.janus.glass.material.GlassGroup
 import org.troy_y.janus.glass.material.GlassSource
 import org.troy_y.janus.glass.material.GlassStyle
@@ -152,8 +158,8 @@ internal fun WelcomeScreen(view: PairingView.Welcome, radio: RadioState, onBegin
         title,
         figure = { PairFigure(Together.TOUCHING) },
         words = {
-            Text(title, Modifier.semantics { heading() }, Janus.type.title)
-            Text(stringResource(R.string.welcome_text), color = Janus.colors.quiet)
+            Text(title, Modifier.semantics { heading() }.inSky(), Janus.type.title)
+            Text(stringResource(R.string.welcome_text), Modifier.inSky(), color = Janus.colors.quiet)
         },
         buttons = {
             // Why the system is about to ask, or what is missing: right above the button that leads there
@@ -169,7 +175,7 @@ internal fun WelcomeScreen(view: PairingView.Welcome, radio: RadioState, onBegin
                     stringResource(reason),
                     Modifier.fillMaxWidth().padding(bottom = Space.hair).semantics {
                         liveRegion = LiveRegionMode.Polite
-                    },
+                    }.inSky(),
                     Janus.type.label,
                     Janus.colors.quiet,
                 )
@@ -182,14 +188,14 @@ internal fun WelcomeScreen(view: PairingView.Welcome, radio: RadioState, onBegin
                         stringResource(R.string.welcome_settings),
                         onSettings,
                         Modifier.fillMaxWidth(),
-                        kind = ButtonKind.MAIN,
+                        kind = ButtonKind.BEGIN,
                     )
 
                 else -> GlassButton(
                     stringResource(if (radio == RadioState.OFF) R.string.welcome_turn_on else R.string.welcome_find),
                     onBegin,
                     Modifier.fillMaxWidth(),
-                    kind = ButtonKind.MAIN,
+                    kind = ButtonKind.BEGIN,
                 )
             }
         },
@@ -239,7 +245,9 @@ internal fun FindScreen(
             Column(
                 Modifier.widthIn(
                     max = Space.readable,
-                ).fillMaxWidth().padding(horizontal = 24.dp).padding(top = Space.card),
+                ).fillMaxWidth().padding(horizontal = 24.dp).padding(top = Space.card).onGloballyPositioned {
+                    sight.titled = it.boundsInRoot().bottom
+                },
                 verticalArrangement = Arrangement.spacedBy(Space.small),
             ) {
                 Text(
@@ -247,7 +255,7 @@ internal fun FindScreen(
                     Modifier.semantics {
                         heading()
                         liveRegion = LiveRegionMode.Polite
-                    },
+                    }.inSky(),
                     Janus.type.title,
                 )
                 val text = when {
@@ -255,7 +263,7 @@ internal fun FindScreen(
                     found.isEmpty() && long -> R.string.find_long
                     else -> R.string.find_text
                 }
-                Text(stringResource(text), color = Janus.colors.quiet)
+                Text(stringResource(text), Modifier.inSky(), color = Janus.colors.quiet)
             }
             Drops(
                 found.take(Berths.size),
@@ -273,7 +281,7 @@ internal fun FindScreen(
                         stringResource(R.string.welcome_turn_on),
                         onTurnOn,
                         Modifier.fillMaxWidth(),
-                        kind = ButtonKind.MAIN,
+                        kind = ButtonKind.BEGIN,
                         source = source,
                     )
                 }
@@ -296,6 +304,9 @@ private class Sight {
 
     /** Where the names stand: no line runs through them. */
     val words = mutableStateMapOf<WatchId, Rect>()
+
+    /** Where the words above the drops end. On a small phone and with large text the lines reach them. */
+    var titled by mutableFloatStateOf(0f)
 }
 
 /**
@@ -305,6 +316,7 @@ private class Sight {
 @Composable
 private fun Ripples(searching: Boolean, sight: Sight, modifier: Modifier) {
     val ink = Janus.colors.ink
+    val begin = Janus.colors.begin
     val pulse = remember { Animatable(0f) }
     val moves = searching && Janus.motion
     LaunchedEffect(moves) {
@@ -360,15 +372,51 @@ private fun Ripples(searching: Boolean, sight: Sight, modifier: Modifier) {
                     )
                 }
             }
+            drawRect(
+                Brush.verticalGradient(
+                    listOf(Color.Black, Color.Transparent),
+                    sight.titled,
+                    sight.titled + 24.dp.toPx(),
+                ),
+                blendMode = BlendMode.DstOut,
+            )
             if (risen > 0f) {
-                sun(
-                    at + Offset(34.dp.toPx(), (-30 + 40 * (1 - risen)).dp.toPx()),
-                    52.dp.toPx(),
-                    risen.coerceIn(0f, 1f),
-                )
+                val middle = at + Offset(34.dp.toPx(), (-30 + 40 * (1 - risen)).dp.toPx())
+                val sun = Rect(middle, 52.dp.toPx())
+                clearOf(sight.words.values.filter { it.overlaps(sun) }, sun) {
+                    sun(begin, middle, sun.width / 2, risen.coerceIn(0f, 1f))
+                }
             }
         },
     )
+}
+
+/**
+ * On a small phone the sun may reach the name of another watch. Its light fades there: the name would
+ * lose its contrast.
+ */
+private fun DrawScope.clearOf(words: List<Rect>, area: Rect, draw: DrawScope.() -> Unit) {
+    if (words.isEmpty()) return draw()
+    drawIntoCanvas { it.saveLayer(area, Paint()) }
+    draw()
+    words.forEach { place ->
+        // The ellipse is nothing up to the corners of the words, and from there to its edge it fades
+        val radius = place.width / 2 * sqrt(2f) * 1.4f
+        scale(1f, place.height / place.width, place.center) {
+            drawCircle(
+                Brush.radialGradient(
+                    1 / 1.4f to Color.Black,
+                    1f to Color.Transparent,
+                    center = place.center,
+                    radius = radius,
+                ),
+                radius,
+                place.center,
+                blendMode = BlendMode.DstOut,
+            )
+        }
+    }
+    drawIntoCanvas { it.restore() }
 }
 
 @Composable
@@ -454,7 +502,7 @@ private fun Drop(watch: FoundWatch, size: Dp, nearest: Boolean, sight: Sight, gr
             }
         }
         Column(
-            Modifier.onGloballyPositioned { sight.words[watch.id] = it.boundsInRoot() }.graphicsLayer {
+            Modifier.onGloballyPositioned { sight.words[watch.id] = it.boundsInRoot() }.inSky().graphicsLayer {
                 alpha = rise.value.coerceIn(0f, 1f)
             },
             horizontalAlignment = Alignment.CenterHorizontally,
@@ -493,7 +541,9 @@ private fun WhereToLook() {
     }, label = "where") {
         Text(
             stringResource(if (it) R.string.pair_compare_long else R.string.pair_compare_where),
-            Modifier.fillMaxWidth().padding(bottom = Space.small).semantics { liveRegion = LiveRegionMode.Polite },
+            Modifier.fillMaxWidth().padding(bottom = Space.small).semantics {
+                liveRegion = LiveRegionMode.Polite
+            }.inSky(),
             align = TextAlign.Center,
         )
     }
@@ -543,8 +593,8 @@ internal fun PairingScreen(view: PairingView.Running, onAgain: () -> Unit, onOth
                     },
                     verticalArrangement = Arrangement.spacedBy(Space.card),
                 ) {
-                    Text(title, Modifier.semantics { heading() }, Janus.type.title)
-                    if (text != null) Text(text, color = Janus.colors.quiet)
+                    Text(title, Modifier.semantics { heading() }.inSky(), Janus.type.title)
+                    if (text != null) Text(text, Modifier.inSky(), color = Janus.colors.quiet)
                 }
             }
         },
@@ -556,7 +606,7 @@ internal fun PairingScreen(view: PairingView.Running, onAgain: () -> Unit, onOth
                     stringResource(R.string.pair_again),
                     onAgain,
                     Modifier.fillMaxWidth(),
-                    kind = ButtonKind.MAIN,
+                    kind = ButtonKind.BEGIN,
                 )
             }
             if (!done) {

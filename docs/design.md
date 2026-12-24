@@ -49,7 +49,7 @@ The material behaves like a thick, clear lens lying on the content.
 
 ## Color
 
-The background is the only place where the app has much color, and it says
+The background is the only place where the main pages have much color, and it says
 something: a gradient that goes from the day's first light through noon to evening
 blue, and gets a glow of rose as the day's goal comes near. Rose rather than yellow,
 which turns to mud over blue. It is dim enough to read on, lies behind the upper half
@@ -70,6 +70,21 @@ only, and does not drift: when the minute changes it, it is drawn once.
 
 Color never carries a meaning alone. Every state also has a word or a symbol. Text on
 Motion is ink, on Grave white.
+
+**Before there is a watch** there are no steps and no goal, so there is no green and no hour
+of the day either. The pages from the welcome to "Ready" have the colors of the launcher icon.
+When the watch is there, their sky gives way to the background of the day.
+
+| Role | Light | Dark | Use |
+| --- | --- | --- | --- |
+| Sky | Dawn: `#B3C3FF`, `#D0CBFB`, `#F3DDE9`, `#F7EEF1`, `#F2F2F6` | Night: `#172150`, `#0F1534`, `#080A18`, `#05060C` | From the top down, nearly the ground of the other pages at the thumb |
+| Stars | White | White, warmer on the left and cooler on the right | The Milky Way, behind the upper half |
+| Sun | `#FFB077`, `#FF6F9C`, `#A45CFF`, `#4668FF` | The same | From its lower left, what was, to its upper right, what comes |
+| Begin | `#5548EA` | `#5548EA` | The one button that leads on. Its text is white |
+
+- The stars are always the same ones and do not twinkle: nothing moves without a cause.
+- No star is behind a word, and the lines and the sun fade before they reach one. So every word
+  keeps 4.5 to 1, wherever large text or a small phone puts it.
 
 ## Type
 
@@ -125,8 +140,10 @@ flowchart LR
 
 **The two and the sun.** Phone and watch are two pieces of glass in front of a rising
 sun. The further the pairing is, the closer they are and the higher the sun; in the end
-they are one drop with the whole sun in it. After a failure they stand apart again. The
-launcher icon says the same: two faces, a doorway between them, the sun in it.
+they are one drop with the whole sun in it. After a failure they stand apart again. It
+happens under the sky of the [icon](#the-icon), and the sun has the light of its ring: warm on
+the side of what was, cool on the side of what comes. The way to a watch is a door, and Janus
+stands in it.
 
 **Welcome and find.** One sentence, one button at the thumb. The permission is asked
 for when the button is pressed, with the reason above it. Watches nearby rise as drops
@@ -183,3 +200,24 @@ keeps the time of the phone: it is a picture of the watch, and nobody reads the 
 The navigation is one floating glass bar with three places at the lower edge, and beside
 it a drop with the one action of the place. Where there is no action, the drop flows back
 into the bar. On a page below a place, the bar draws together into the way back.
+
+## The icon
+
+<img src="../art/icon/icon.png" width="240" alt="A ring of glass, half warm and half cool, with the Milky Way running through it">
+
+Janus has two faces, one for what was and one for what comes. The icon is that god as a thing
+of glass: a band with a half turn in it, closed to a ring. It seems to have two sides, a warm
+one and a cool one. Follow it with a finger and you come from one to the other without ever
+crossing an edge: past and future are one side of the same time. The Milky Way runs through the
+ring as the river of time runs through the door.
+
+- Nothing stands in for a watch, a phone or a letter, and nothing is added for a season.
+- The whole canvas of 108 dp is one opaque picture. The ring fills the middle 66 dp, which every
+  mask shows; the sky goes on to the edge, so that no launcher finds an end when it moves the
+  icon. Ring and sky are not two layers, because the stars run through the ring and its glass
+  bends them.
+- In one color it is drawn anew, not traced: the two loops of the ring. A themed icon also has
+  the stars. The status bar has the ring alone, which is still clear at 16 pixels.
+- When the app starts, Android shows the icon in a circle on the ground of the theme.
+
+[`art/icon`](../art/icon/) has its source and says how it is made.

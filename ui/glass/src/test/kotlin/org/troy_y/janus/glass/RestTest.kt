@@ -4,9 +4,12 @@ package org.troy_y.janus.glass
 import android.view.View
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -15,6 +18,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -26,8 +30,13 @@ import org.troy_y.janus.glass.control.Place
 import org.troy_y.janus.glass.control.Status
 import org.troy_y.janus.glass.control.StatusCapsule
 import org.troy_y.janus.glass.control.Symbols
+import org.troy_y.janus.glass.control.Text
+import org.troy_y.janus.glass.figure.BeginSky
 import org.troy_y.janus.glass.figure.LivingBackground
+import org.troy_y.janus.glass.figure.LocalSkyWords
 import org.troy_y.janus.glass.figure.ProgressRing
+import org.troy_y.janus.glass.figure.SkyWords
+import org.troy_y.janus.glass.figure.inSky
 import org.troy_y.janus.glass.material.GlassGroup
 import org.troy_y.janus.glass.material.GlassStyle
 import org.troy_y.janus.glass.material.glass
@@ -96,5 +105,31 @@ class RestTest : Bench() {
         rule.waitForIdle()
         rule.mainClock.advanceTimeBy(100)
         assertTrue("the test sees when something moves", rule.runOnUiThread { view.isDirty })
+    }
+
+    @Test
+    fun `the sky of the first steps stands still, also after a word on it has moved`() {
+        lateinit var view: View
+        var down by mutableStateOf(300)
+        show {
+            view = LocalView.current
+            val words = remember { SkyWords() }
+            BeginSky(shown = true, words)
+            CompositionLocalProvider(LocalSkyWords provides words) {
+                Text("Word", Modifier.offset { IntOffset(100, down) }.inSky())
+            }
+        }
+        rule.waitForIdle()
+        frame()
+        rule.mainClock.autoAdvance = false
+        fun rests() = repeat(30) {
+            rule.mainClock.advanceTimeBy(100)
+            assertFalse("after ${it * 100} ms", rule.runOnUiThread { view.isDirty })
+        }
+        rests()
+        rule.runOnIdle { down = 500 }
+        rule.mainClock.advanceTimeBy(100)
+        frame()
+        rests()
     }
 }

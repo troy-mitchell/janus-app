@@ -26,7 +26,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.drawBehind
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
@@ -41,6 +40,7 @@ import org.troy_y.janus.glass.material.glassPiece
 import org.troy_y.janus.glass.material.glassSource
 import org.troy_y.janus.glass.material.rememberGlassGroup
 import org.troy_y.janus.glass.material.rememberGlassSource
+import org.troy_y.janus.glass.theme.BeginColors
 import org.troy_y.janus.glass.theme.Janus
 import org.troy_y.janus.glass.theme.Springs
 
@@ -121,7 +121,7 @@ internal fun PairFigure(
                         ),
                     )
                 }
-                sun(center + Offset(0f, low.toPx()), lerp(78.dp, 46.dp, one).toPx())
+                sun(colors.begin, center + Offset(0f, low.toPx()), lerp(78.dp, 46.dp, one).toPx())
             },
         )
         Row(
@@ -153,25 +153,21 @@ internal fun PairFigure(
                 scaleY = scaleX
             },
             size = 48.dp,
-            color = OnSun,
+            color = colors.begin.onSun,
         )
     }
 }
 
-/** The sun is behind the mark in the dark as well. */
-private val OnSun = Color(0xFF17121C)
-
-/** The morning the two meet in: warm above, violet towards the horizon. */
-internal fun DrawScope.sun(center: Offset, radius: Float, alpha: Float = 1f) = drawCircle(
-    Brush.verticalGradient(
-        listOf(Color(0xFFFFC078), Color(0xFFFF7F6E), Color(0xFFC06BE0)),
-        center.y - radius,
-        center.y + radius,
-    ),
-    radius,
-    center,
-    alpha,
-)
+/** The sun the two meet in, lit as the ring of the launcher icon is: from warm to cool, from past to future. */
+internal fun DrawScope.sun(colors: BeginColors, center: Offset, radius: Float, alpha: Float = 1f) {
+    val way = Offset(radius * .74f, -radius * .68f)
+    drawCircle(
+        Brush.linearGradient(*colors.sun.toTypedArray(), start = center - way, end = center + way),
+        radius,
+        center,
+        alpha,
+    )
+}
 
 /** Six dots, three and three: the shape of the number, not a number that would be wrong. */
 @Composable
