@@ -1,7 +1,10 @@
 // SPDX-License-Identifier: GPL-3.0-only
 package org.troy_y.janus
 
+import android.content.ComponentName
 import android.content.Intent
+import android.content.IntentFilter
+import android.provider.Settings
 import androidx.test.core.app.ActivityScenario
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
@@ -19,6 +22,7 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.troy_y.janus.model.RadioState
 import org.troy_y.janus.screens.BluetoothAccess.Answer
@@ -68,6 +72,48 @@ class PhoneTest {
         assertEquals("said no for good", Answer.NOT_ASKED, answer(after = 100))
         assertEquals("put aside without an answer", Answer.DENIED, answer(after = 4_000))
         assertEquals("the first no", Answer.DENIED, answer(explained = true, after = 4_000))
+    }
+
+    @Test
+    fun `the system's pages for the app are those of this app`() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                activity.questions.openNotifications()
+                val notifications = shadowOf(activity).nextStartedActivity
+                assertEquals(Settings.ACTION_APP_NOTIFICATION_SETTINGS, notifications.action)
+                assertEquals(app.packageName, notifications.getStringExtra(Settings.EXTRA_APP_PACKAGE))
+                activity.questions.openLanguage!!()
+                val language = shadowOf(activity).nextStartedActivity
+                assertEquals(Settings.ACTION_APP_LOCALE_SETTINGS, language.action)
+                assertEquals("package:${app.packageName}", language.dataString)
+            }
+        }
+    }
+
+    @Test
+    fun `a phone without such a page shows that of the whole app`() {
+        ActivityScenario.launch(MainActivity::class.java).use { scenario ->
+            scenario.onActivity { activity ->
+                val whole = ComponentName("com.android.settings", "Whole")
+                shadowOf(app.packageManager).apply {
+                    addActivityIfNotPresent(whole)
+                    addIntentFilterForActivity(
+                        whole,
+                        IntentFilter(Settings.ACTION_APPLICATION_DETAILS_SETTINGS).apply {
+                            addCategory(Intent.CATEGORY_DEFAULT)
+                            addDataScheme("package")
+                        },
+                    )
+                }
+                shadowOf(app).checkActivities(true)
+                activity.questions.openNotifications()
+                activity.questions.openLanguage!!()
+                repeat(2) {
+                    val action = shadowOf(activity).nextStartedActivity.action
+                    assertEquals(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, action)
+                }
+            }
+        }
     }
 
     @Test

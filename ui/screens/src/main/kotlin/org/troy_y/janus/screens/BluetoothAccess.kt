@@ -2,8 +2,9 @@
 package org.troy_y.janus.screens
 
 /**
- * What only an activity can ask the user for. The app implements it; whether it helped is in
- * `WatchCenter.radio`. Each function shows something of the system's and returns when that is gone.
+ * What only an activity can ask the user for, and the pages the system has for this app. The app
+ * implements it; whether a question helped is in `WatchCenter.radio`. A question returns when the
+ * system's dialog is gone, a page at once.
  */
 interface BluetoothAccess {
     /** Ask for the permission to use nearby devices. */
@@ -14,6 +15,12 @@ interface BluetoothAccess {
 
     /** This app's page in the system's settings, where a permission refused for good can be given. */
     fun openSettings()
+
+    /** The system's page for what this app may notify of. */
+    fun openNotifications()
+
+    /** The system's page for the language of this app. Null before Android 13, which has none. */
+    val openLanguage: (() -> Unit)?
 
     enum class Answer {
         ALLOWED,

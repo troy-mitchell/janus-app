@@ -12,7 +12,7 @@ import androidx.compose.animation.togetherWith
 import org.troy_y.janus.glass.theme.Springs
 
 /** Every screen there is. The three places stand in the order of the bar. */
-internal enum class Route { WELCOME, FIND, PAIRING, TODAY, ACTIVITY, WATCH, SETTINGS, ABOUT }
+internal enum class Route { WELCOME, FIND, PAIRING, TODAY, ACTIVITY, WATCH, SETTINGS, ABOUT, PRIVACY, LICENCES }
 
 internal val Places = listOf(Route.TODAY, Route.ACTIVITY, Route.WATCH)
 

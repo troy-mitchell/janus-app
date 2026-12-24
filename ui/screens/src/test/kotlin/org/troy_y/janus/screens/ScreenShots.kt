@@ -4,11 +4,11 @@ package org.troy_y.janus.screens
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.unit.Density
 import androidx.compose.ui.unit.LayoutDirection
 import java.time.ZonedDateTime
@@ -19,6 +19,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.troy_y.janus.glass.PHONE
 import org.troy_y.janus.glass.material.GlassQuality
@@ -68,6 +69,8 @@ class ScreenShots {
         },
     ) {
         RuntimeEnvironment.setQualifiers("+${look.language}-${look.size}")
+        val app = RuntimeEnvironment.getApplication()
+        shadowOf(app.packageManager).getInternalMutablePackageInfo(app.packageName).versionName = "1.0.0"
         rule.setContent {
             val density = LocalDensity.current
             CompositionLocalProvider(
@@ -89,6 +92,15 @@ class ScreenShots {
         rule.onNodeWithText(text).performClick()
         rule.waitForIdle()
     }
+
+    /** From today to the watch, and there on to the page behind [row]. */
+    private fun open(look: Look, row: Int) {
+        tap(if (look.language == "en") "Watch" else "手表")
+        rule.reach(hasText(text(row))).performClick()
+        rule.waitForIdle()
+    }
+
+    private fun text(id: Int) = RuntimeEnvironment.getApplication().getString(id)
 
     private fun today(look: Look) = shot("today", look, PlayCenter(Connected))
 
@@ -142,15 +154,55 @@ class ScreenShots {
 
     @Test fun watchSmall() = watch(Small)
 
+    /** The end of the watch's page. */
+    private fun groups(look: Look) = shot("watch-groups", look, PlayCenter(Connected)) {
+        tap(if (look.language == "en") "Watch" else "手表")
+        rule.reach(hasText(text(R.string.watch_unpair)))
+    }
+
+    @Test fun groupsLight() = groups(Light)
+
+    @Test fun groupsDark() = groups(Dark)
+
+    @Test fun groupsChinese() = groups(Chinese)
+
+    @Test fun groupsLarge() = groups(Large)
+
+    @Test fun groupsSmall() = groups(Small)
+
+    /** After a restart of the app, before the watch is connected. */
+    private fun away(look: Look) = shot(
+        "watch-away",
+        look,
+        PlayCenter(
+            Connected.copy(
+                link = LinkState.Searching(Now.minusMinutes(20).toInstant()),
+                abilities = emptySet(),
+                settings = null,
+            ),
+        ),
+    ) {
+        tap(if (look.language == "en") "Watch" else "手表")
+        rule.reach(hasText(text(R.string.watch_about)))
+    }
+
+    @Test fun awayLight() = away(Light)
+
+    @Test fun awayDark() = away(Dark)
+
+    @Test fun awayChinese() = away(Chinese)
+
+    @Test fun awayLarge() = away(Large)
+
     private fun settings(look: Look) = shot("settings", look, PlayCenter(Connected)) {
-        tap("Watch")
-        rule.onNodeWithText("Settings").performScrollTo()
-        tap("Settings")
+        open(look, R.string.watch_settings)
     }
 
     @Test fun settingsLight() = settings(Light)
 
     @Test fun settingsDark() = settings(Dark)
+
+    @Test fun settingsChinese() = settings(Chinese)
 
     @Test fun settingsLarge() = settings(Large)
 
@@ -173,10 +225,12 @@ class ScreenShots {
         rule.mainClock.autoAdvance = false
     }
 
-    @Test fun offline() = shot("offline", Chinese, PlayCenter(Connected, RadioState.OFF)) {
-        tap("手表")
-        rule.onNodeWithText("设置").performScrollTo()
-        tap("设置")
+    @Test fun offline() {
+        val center = PlayCenter(Connected)
+        shot("offline", Chinese, center) {
+            open(Chinese, R.string.watch_settings)
+            center.radio.value = RadioState.OFF
+        }
     }
 
     @Test fun timeout() = shot("timeout", Dark, PlayCenter(Connected)) {
@@ -185,16 +239,50 @@ class ScreenShots {
         tap("Turns off after")
     }
 
-    @Test fun about() = shot("about", Light, PlayCenter(Connected)) {
-        tap("Watch")
-        rule.onNodeWithText("About").performScrollTo()
-        tap("About")
+    private fun about(look: Look) = shot("about", look, PlayCenter(Connected)) {
+        open(look, R.string.watch_about)
     }
 
+    @Test fun aboutLight() = about(Light)
+
+    @Test fun aboutDark() = about(Dark)
+
+    @Test fun aboutChinese() = about(Chinese)
+
+    @Test fun aboutLarge() = about(Large)
+
+    @Test fun aboutSmall() = about(Small)
+
+    private fun privacy(look: Look) = shot("privacy", look, PlayCenter(Connected)) {
+        open(look, R.string.this_app_privacy)
+    }
+
+    @Test fun privacyLight() = privacy(Light)
+
+    @Test fun privacyDark() = privacy(Dark)
+
+    @Test fun privacyChinese() = privacy(Chinese)
+
+    @Test fun privacyLarge() = privacy(Large)
+
+    @Test fun privacySmall() = privacy(Small)
+
+    private fun licences(look: Look) = shot("licences", look, PlayCenter(Connected)) {
+        open(look, R.string.this_app_licences)
+    }
+
+    @Test fun licencesLight() = licences(Light)
+
+    @Test fun licencesDark() = licences(Dark)
+
+    @Test fun licencesChinese() = licences(Chinese)
+
+    @Test fun licencesLarge() = licences(Large)
+
+    @Test fun licencesSmall() = licences(Small)
+
     @Test fun unpair() = shot("unpair", Light, PlayCenter(Connected)) {
-        tap("Watch")
-        rule.onNodeWithText("Unpair").performScrollTo()
-        tap("Unpair")
+        open(Light, R.string.watch_unpair)
     }
 
     private fun welcome(look: Look) = shot("welcome", look, PlayCenter(radio = RadioState.NOT_ALLOWED))

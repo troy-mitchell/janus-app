@@ -4,6 +4,7 @@ package org.troy_y.janus
 import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
+import android.content.ActivityNotFoundException
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -63,9 +64,26 @@ internal class BluetoothQuestions(
         return turnedOn.receive()
     }
 
-    override fun openSettings() = activity.startActivity(
-        Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", activity.packageName, null)),
+    private val app get() = Uri.fromParts("package", activity.packageName, null)
+
+    override fun openSettings() = activity.startActivity(Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, app))
+
+    override fun openNotifications() = open(
+        Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS).putExtra(Settings.EXTRA_APP_PACKAGE, activity.packageName),
     )
+
+    override val openLanguage: (() -> Unit)? = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        { open(Intent(Settings.ACTION_APP_LOCALE_SETTINGS, app)) }
+    } else {
+        null
+    }
+
+    /** Android does not promise that every phone has [page]. That of the whole app leads on from there. */
+    private fun open(page: Intent) = try {
+        activity.startActivity(page)
+    } catch (_: ActivityNotFoundException) {
+        openSettings()
+    }
 
     /** For the state of the connection and for the way to stop the ringing. Nothing depends on it. */
     fun allowNotifications() {

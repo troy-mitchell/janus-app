@@ -161,6 +161,8 @@ internal class PlayHistory(
 internal class PlayAccess(
     var allows: BluetoothAccess.Answer = BluetoothAccess.Answer.ALLOWED,
     var turnsOn: Boolean = true,
+    /** The system has a language for each app. */
+    languages: Boolean = true,
     var then: () -> Unit = {
     },
 ) : BluetoothAccess {
@@ -180,4 +182,10 @@ internal class PlayAccess(
     override fun openSettings() {
         asked += "settings"
     }
+
+    override fun openNotifications() {
+        asked += "notifications"
+    }
+
+    override val openLanguage: (() -> Unit)? = if (languages) ({ asked += "language" }) else null
 }

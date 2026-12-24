@@ -260,6 +260,10 @@ private fun Screen(
             PairingScreen(running, model.pairing::again, model.pairing::back, known = watch != null)
         }
 
+        Route.PRIVACY -> PrivacyScreen()
+
+        Route.LICENCES -> LicencesScreen()
+
         else -> {
             val now by model.center.watch.collectAsStateWithLifecycle()
             val watch = kept(now) ?: return
@@ -284,9 +288,18 @@ private fun Screen(
                     )
                 }
 
-                Route.WATCH -> WatchScreen(watch, condition, face(watch, time, formats), today, formats, actions, {
-                    onDetail(Route.SETTINGS)
-                }, { onDetail(Route.ABOUT) }, model.watch::forget)
+                Route.WATCH -> WatchScreen(
+                    watch,
+                    condition,
+                    face(watch, time, formats),
+                    today,
+                    formats,
+                    actions,
+                    onDetail,
+                    access::openNotifications,
+                    access.openLanguage,
+                    model.watch::forget,
+                )
 
                 Route.SETTINGS -> {
                     val wishes by model.watch.wishes.collectAsStateWithLifecycle()

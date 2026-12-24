@@ -25,13 +25,13 @@ import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
-import androidx.compose.ui.test.performScrollTo
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Dp
@@ -59,6 +59,7 @@ import org.troy_y.janus.glass.material.GlassQuality
 import org.troy_y.janus.glass.theme.JanusTheme
 import org.troy_y.janus.model.Ability
 import org.troy_y.janus.model.FoundWatch
+import org.troy_y.janus.model.HeartRate
 import org.troy_y.janus.model.LinkState
 import org.troy_y.janus.model.Outcome
 import org.troy_y.janus.model.PairingStep
@@ -76,7 +77,7 @@ class ScreensTest {
     val rule = createComposeRule()
 
     private val context: Context = ApplicationProvider.getApplicationContext()
-    private val access = PlayAccess()
+    private var access = PlayAccess()
     private val back = DirectNavigationEventInput()
     private lateinit var view: View
 
@@ -103,7 +104,7 @@ class ScreensTest {
                 button and hasAnyAncestor(hasScrollAction()),
             ).fetchSemanticsNodes().isNotEmpty()
         ) {
-            rule.onNode(button).performScrollTo()
+            rule.reach(button)
         }
         rule.onNode(button).performClick()
         rule.waitForIdle()
@@ -165,15 +166,70 @@ class ScreensTest {
     }
 
     @Test
-    fun `back leads from the settings to the watch and to today`() {
+    fun `back leads from each page to the watch, and from there to today`() {
         start(PlayCenter(Connected))
         tap("Watch")
-        tap("Settings")
-        rule.onNodeWithText("Brightness").assertExists()
-        goBack()
-        rule.onNodeWithText("Unpair").assertExists()
+        val pages = mapOf(
+            "Settings" to "Brightness",
+            "About this watch" to "Serial number",
+            "Privacy" to "What is kept",
+            "Licences" to "Instrument Sans",
+        )
+        pages.forEach { (row, there) ->
+            tap(row)
+            rule.onNodeWithText(there).assertExists()
+            rule.onNodeWithText("Unpair").assertDoesNotExist()
+            goBack()
+            rule.onNodeWithText(there).assertDoesNotExist()
+            rule.onNodeWithText("Unpair").assertExists()
+        }
         goBack()
         rule.onNodeWithText("Through the day").assertExists()
+    }
+
+    @Test
+    fun `what is the watch's and what is the app's stand apart, and to unpair comes last`() {
+        shadowOf(context.packageManager).getInternalMutablePackageInfo(context.packageName).versionName = "1.2.3"
+        start(PlayCenter(Connected))
+        tap("Watch")
+        val page = hasAnyAncestor(hasScrollAction())
+        fun top(node: SemanticsMatcher) = rule.onNode(node and page).fetchSemanticsNode().positionInRoot.y
+        val rows = listOf(
+            isHeading() and hasText("Watch"),
+            hasText("Settings"),
+            hasText("About this watch"),
+            isHeading() and hasText("This app"),
+            hasText("Stay connected"),
+            hasText("Notifications"),
+            hasText("Language"),
+            hasText("Version") and hasText("1.2.3"),
+            hasText("Privacy"),
+            hasText("Licences"),
+            hasText("Unpair"),
+        )
+        val tops = rows.map(::top)
+        assertEquals(tops.sorted(), tops)
+        rows.filterIndexed { index, _ -> index != 0 && index != 3 }.forEach {
+            rule.onNode(it and page).assertHeightIsAtLeast(48.dp)
+        }
+    }
+
+    @Test
+    fun `what the system keeps for the app is one tap away`() {
+        start(PlayCenter(Connected))
+        tap("Watch")
+        tap("Notifications")
+        tap("Language")
+        assertEquals(listOf("notifications", "language"), access.asked)
+    }
+
+    @Test
+    fun `without a language for each app there is no row for it`() {
+        access = PlayAccess(languages = false)
+        start(PlayCenter(Connected))
+        tap("Watch")
+        rule.onNodeWithText("Notifications").assertExists()
+        rule.onNodeWithText("Language").assertDoesNotExist()
     }
 
     @Test
@@ -231,15 +287,63 @@ class ScreensTest {
     }
 
     @Test
-    fun `without the watch the settings can be read, not changed`() {
-        start(PlayCenter(Connected.copy(link = LinkState.Searching(Now.toInstant()))))
+    fun `when the watch goes the open settings can be read, not changed`() {
+        val center = PlayCenter(Connected)
+        start(center)
         tap("Watch")
         tap("Settings")
+        rule.runOnIdle { center.watch.value = Connected.copy(link = LinkState.Searching(Now.toInstant())) }
+        rule.waitForIdle()
         rule.onNodeWithText("Raise to wake").assertIsNotEnabled()
         rule.onNodeWithText("Daily goal").assertIsNotEnabled()
         rule.onNodeWithContentDescription(
             "Brightness",
         ).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
+    }
+
+    @Test
+    fun `after a restart the settings wait for the watch, and open when it is there`() {
+        // What the app remembers of a watch: neither its settings nor what it can do
+        val remembered = Connected.copy(
+            link = LinkState.Searching(Now.toInstant()),
+            abilities = emptySet(),
+            settings = null,
+        )
+        val center = PlayCenter(remembered)
+        start(center)
+        tap("Watch")
+        rule.reach(hasText("Settings")).assertIsNotEnabled().assertHeightIsAtLeast(48.dp)
+            .assert(hasText("Available once the watch is connected")).performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Unpair").assertExists()
+        rule.runOnIdle { center.watch.value = Connected }
+        rule.waitForIdle()
+        rule.onNodeWithText("Available once the watch is connected").assertDoesNotExist()
+        rule.onNodeWithText("Settings").assertIsEnabled()
+        tap("Settings")
+        rule.onNodeWithText("Brightness").assertExists()
+    }
+
+    @Test
+    fun `a watch that has said it has no settings has no row for them`() {
+        start(PlayCenter(Connected.copy(abilities = setOf(Ability.LOCATE), settings = null)))
+        tap("Watch")
+        rule.onNodeWithText("About this watch").assertExists()
+        rule.onNodeWithText("Settings").assertDoesNotExist()
+    }
+
+    @Test
+    fun `a heart rate is there once a watch has sent one`() {
+        val center = PlayCenter(Connected)
+        start(center)
+        rule.onNodeWithText("Distance").assertExists()
+        rule.onNodeWithText("Heart rate").assertDoesNotExist()
+        rule.runOnIdle {
+            val heart = HeartRate(72, Now.minusMinutes(4).toInstant())
+            center.watch.value = Connected.copy(today = Connected.today?.copy(heart = heart))
+        }
+        rule.waitForIdle()
+        rule.onNodeWithText("Heart rate").assertExists()
     }
 
     @Test
@@ -474,7 +578,7 @@ class ScreensTest {
         start(PlayCenter(Connected))
         place("Watch").performClick()
         rule.waitForIdle()
-        rule.onNodeWithText("Unpair").performScrollTo()
+        rule.reach(hasText("Unpair"))
         // The place begins 4 dp inside the bar
         val box = place("Today").fetchSemanticsNode().boundsInRoot.inflate(with(rule.density) { 4.dp.toPx() })
         rule.mainClock.autoAdvance = false

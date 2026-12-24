@@ -64,10 +64,17 @@ class QuestionsTest {
             // For good, which Android does not say
             assertEquals(Answer.NOT_ASKED, activity.ask(null) { allow() })
 
-            activity.ask(null) { openSettings() }
-            assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT))
-            device.pressBack()
-            assertTrue(device.wait(Until.hasObject(By.pkg(context.packageName)), WAIT))
+            val pages = listOf<BluetoothQuestions.() -> Unit>(
+                { openSettings() },
+                { openNotifications() },
+                { openLanguage?.invoke() ?: openSettings() },
+            )
+            for (page in pages) {
+                activity.ask(null) { page() }
+                assertTrue(device.wait(Until.hasObject(By.pkg("com.android.settings")), WAIT))
+                device.pressBack()
+                assertTrue(device.wait(Until.hasObject(By.pkg(context.packageName)), WAIT))
+            }
 
             for (permission in AndroidRadio.PERMISSIONS) {
                 device.executeShellCommand(

@@ -122,8 +122,18 @@
     <string name="watch_picture_steps">Your watch, %1$s, %2$s</string>
     <string name="watch_keep">Stay connected</string>
     <string name="watch_keep_note">Turn off to free the watch for other devices</string>
+    <!-- The heading over what belongs to the watch, and over what belongs to the app -->
+    <string name="watch_group">Watch</string>
     <string name="watch_settings">Settings</string>
-    <string name="watch_about">About</string>
+    <!-- Below "Settings", while they cannot be opened -->
+    <string name="watch_settings_away">Available once the watch is connected</string>
+    <string name="watch_about">About this watch</string>
+    <string name="this_app">This app</string>
+    <string name="this_app_notifications">Notifications</string>
+    <string name="this_app_language">Language</string>
+    <string name="this_app_version">Version</string>
+    <string name="this_app_privacy">Privacy</string>
+    <string name="this_app_licences">Licences</string>
     <string name="watch_unpair">Unpair</string>
     <string name="watch_unpair_title">Unpair %1$s?</string>
     <string name="watch_unpair_text">Phone and watch forget each other, and the watch sends no more steps. Those on this phone stay. You can pair again at any time.</string>
@@ -153,17 +163,28 @@
     <string name="settings_name_note">Other devices see the watch by this name</string>
     <string name="settings_set">Set</string>
 
-    <!-- About -->
+    <!-- About this watch -->
     <string name="about_model">Model</string>
     <string name="about_firmware">JanusOS</string>
     <string name="about_serial">Serial number</string>
     <string name="about_synced">Last sync</string>
     <string name="about_never">Not yet</string>
-    <string name="about_app">This app</string>
-    <string name="about_version">Janus</string>
-    <string name="about_private">Everything stays on this phone. Janus has no access to the network.</string>
-    <string name="about_licence">Free software under the GNU General Public License, version 3.</string>
-    <string name="about_font">Typeface: Instrument Sans</string>
+
+    <!-- Privacy. Each sentence is a promise: change the app and the text together -->
+    <string name="privacy_here">Only on this phone</string>
+    <string name="privacy_here_text">Everything stays on this phone. Janus has no access to the network, and your data goes into no backup.</string>
+    <string name="privacy_kept">What is kept</string>
+    <string name="privacy_kept_text">Your steps, the last values from the watch, and what identifies it: name, model, serial number, Bluetooth address.</string>
+    <string name="privacy_gone">How to delete it</string>
+    <string name="privacy_gone_text">Uninstall Janus, and all of it is gone. Unpairing the watch keeps your steps.</string>
+
+    <!-- Licences. The libraries are those of a release: `:app:dependencies` lists them -->
+    <string name="licence_janus" translatable="false">Janus</string>
+    <string name="licence_janus_text">Free software under the GNU General Public License, version 3.</string>
+    <string name="licence_font" translatable="false">Instrument Sans</string>
+    <string name="licence_font_text">The typeface of the numbers and titles. SIL Open Font License, version 1.1.</string>
+    <string name="licence_libraries">Libraries</string>
+    <string name="licence_libraries_text">AndroidX, Kotlin, Wire, Okio and others under the Apache License, version 2.0. Protocol Buffers under the BSD 3-Clause License.</string>
 
     <!-- The watch looks for the phone -->
     <string name="ring_title">Here I am</string>

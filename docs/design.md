@@ -118,6 +118,9 @@ flowchart LR
     Today <--> Activity
     Today <--> Watch
     Watch --> Settings
+    Watch --> About["About this watch"]
+    Watch --> Privacy
+    Watch --> Licences
 ```
 
 **The two and the sun.** Phone and watch are two pieces of glass in front of a rising
@@ -146,10 +149,30 @@ below. The switch between week and month is below the chart, where the thumb is.
 average and the best day in words. A day or an hour that has not come yet is empty; one
 without steps has a dot.
 
-**Watch.** The watch itself, drawn, with its name and battery. Find it, disconnect,
-settings in groups, about, and last and apart: unpair. A question comes as a sheet of
-glass at the thumb, not as a dialog in the middle. A number is set on a ruler that moves
-under the finger. While the watch rings, the whole screen is the button that stops it.
+**Watch.** The watch itself, drawn, with its name and battery. The main action is to find
+it. Below are two groups, and their headings say whose the thing is that one changes:
+
+| Group | Rows |
+| --- | --- |
+| Watch | Settings, About this watch |
+| This app | Stay connected, Notifications, Language, Version, Privacy, Licences |
+
+Last and apart, without a heading: unpair.
+
+- The settings are always in their place. Without a connection the row cannot be opened,
+  steps back like all that cannot be used now, and its second line says what is missing. Only
+  a watch that has said it has no settings has no such row.
+- The notifications and the language of the app belong to the system, and these rows lead to its
+  pages. Android 12 has no language for a single app: there the row is absent.
+- About this watch has what the watch says of itself. What is about the app is in the app's group:
+  its version in the row, its privacy and its licences on a page each.
+
+**Settings.** What this watch lets one change, in groups: the screen, time and language, you and
+your watch. If the connection goes while the page is open, the last known values can still be
+read. A question comes as a sheet of glass at the thumb, not as a dialog in the middle. A
+number is set on a ruler that moves under the finger.
+
+**Ringing.** While the watch looks for the phone, the whole screen is the button that stops it.
 
 The navigation is one floating glass bar with three places at the lower edge, and beside
 it a drop with the one action of the place. Where there is no action, the drop flows back

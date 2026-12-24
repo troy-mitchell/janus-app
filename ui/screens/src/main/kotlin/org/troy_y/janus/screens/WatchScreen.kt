@@ -13,6 +13,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.heading
@@ -22,6 +23,7 @@ import androidx.compose.ui.unit.dp
 import java.time.LocalDate
 import org.troy_y.janus.glass.control.BarAction
 import org.troy_y.janus.glass.control.ConfirmSheet
+import org.troy_y.janus.glass.control.FactRow
 import org.troy_y.janus.glass.control.Group
 import org.troy_y.janus.glass.control.LinkRow
 import org.troy_y.janus.glass.control.SwitchRow
@@ -40,8 +42,9 @@ internal fun WatchScreen(
     today: LocalDate,
     formats: Formats,
     actions: Actions,
-    onSettings: () -> Unit,
-    onAbout: () -> Unit,
+    onDetail: (Route) -> Unit,
+    onNotifications: () -> Unit,
+    onLanguage: (() -> Unit)?,
     onUnpair: () -> Unit,
 ) {
     val connected = condition == Condition.Connected || condition == Condition.Syncing
@@ -80,20 +83,22 @@ internal fun WatchScreen(
             }
         }
         if (condition.needsUser) Notice(condition, actions)
-        Group {
-            SwitchRow(
-                stringResource(R.string.watch_keep),
-                condition != Condition.Off,
-                actions.connect,
-                note = stringResource(R.string.watch_keep_note),
-            )
-            if (watch.settings != null || Ability.SETTINGS in watch.abilities) {
-                LinkRow(stringResource(R.string.watch_settings), onSettings)
+        Column(Modifier.padding(top = Space.small), verticalArrangement = Arrangement.spacedBy(Space.large)) {
+            Group(title = stringResource(R.string.watch_group)) {
+                if (mayHaveSettings(watch, connected)) {
+                    LinkRow(
+                        stringResource(R.string.watch_settings),
+                        { onDetail(Route.SETTINGS) },
+                        note = if (connected) null else stringResource(R.string.watch_settings_away),
+                        enabled = connected,
+                    )
+                }
+                LinkRow(stringResource(R.string.watch_about), { onDetail(Route.ABOUT) })
             }
-            LinkRow(stringResource(R.string.watch_about), onAbout)
-        }
-        Group(Modifier.padding(top = Space.margin)) {
-            LinkRow(stringResource(R.string.watch_unpair), { asking = true })
+            ThisApp(condition != Condition.Off, actions.connect, onNotifications, onLanguage, onDetail)
+            Group {
+                LinkRow(stringResource(R.string.watch_unpair), { asking = true })
+            }
         }
     }
     ConfirmSheet(
@@ -109,6 +114,32 @@ internal fun WatchScreen(
         onClose = { asking = false },
     )
 }
+
+/** What belongs to the app and would be the same with another watch. */
+@Composable
+private fun ThisApp(
+    keep: Boolean,
+    onKeep: (Boolean) -> Unit,
+    onNotifications: () -> Unit,
+    onLanguage: (() -> Unit)?,
+    onDetail: (Route) -> Unit,
+) = Group(title = stringResource(R.string.this_app)) {
+    val context = LocalContext.current
+    val version = remember(context) { context.packageManager.getPackageInfo(context.packageName, 0).versionName }
+    SwitchRow(stringResource(R.string.watch_keep), keep, onKeep, note = stringResource(R.string.watch_keep_note))
+    LinkRow(stringResource(R.string.this_app_notifications), onNotifications)
+    if (onLanguage != null) LinkRow(stringResource(R.string.this_app_language), onLanguage)
+    if (version != null) FactRow(stringResource(R.string.this_app_version), version)
+    LinkRow(stringResource(R.string.this_app_privacy), { onDetail(Route.PRIVACY) })
+    LinkRow(stringResource(R.string.this_app_licences), { onDetail(Route.LICENCES) })
+}
+
+/**
+ * Whether the settings have their place on the page. After a restart the app does not know what the watch
+ * can do until it is connected: only the watch's own word that it has none takes them away.
+ */
+internal fun mayHaveSettings(watch: WatchSnapshot, connected: Boolean): Boolean =
+    watch.settings != null || Ability.SETTINGS in watch.abilities || (!connected && watch.abilities.isEmpty())
 
 /** The main action of this place. Only a connected watch can be asked to make itself heard. */
 @Composable

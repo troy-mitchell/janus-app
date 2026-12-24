@@ -12,7 +12,7 @@ and what there is has its own small class.
 | `Ringer.kt`, `AndroidAlarm.kt` | Find my phone: may it make a sound, and the sound |
 | `Receivers.kt` | After a restart of the phone or an update; the buttons in notifications |
 | `MainActivity.kt` | The window for `JanusApp` of `ui:screens`, or for the demo mode |
-| `BluetoothQuestions.kt`, `ActivityDialogs.kt` | Permissions and system dialogs, over the open activity. The first is the `BluetoothAccess` of the screens |
+| `BluetoothQuestions.kt`, `ActivityDialogs.kt` | Permissions, system dialogs and the system's pages for the app, over the open activity. The first is the `BluetoothAccess` of the screens |
 | `Visibility.kt` | Whether the user looks, which decides how much the watch tells |
 | `src/debug/` | The demo mode and `DebugProvider`, for scripts over adb |
 

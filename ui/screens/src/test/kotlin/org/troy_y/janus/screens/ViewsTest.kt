@@ -6,6 +6,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
+import org.troy_y.janus.model.Ability
 import org.troy_y.janus.model.HeartRate
 import org.troy_y.janus.model.HourSteps
 import org.troy_y.janus.model.LinkState
@@ -88,6 +89,18 @@ class ViewsTest {
         assertEquals(0, HourSteps(10, 0).until(10))
         assertNull(HourSteps(11, 0).until(10))
         assertEquals(40, HourSteps(11, 40).until(10))
+    }
+
+    @Test
+    fun `the settings keep their place until the watch says it has none`() {
+        val none = Connected.copy(abilities = emptySet(), settings = null)
+        assertTrue("connected", mayHaveSettings(Connected, connected = true))
+        assertTrue("not read yet", mayHaveSettings(Connected.copy(settings = null), connected = true))
+        assertTrue("not heard since the start of the app", mayHaveSettings(none, connected = false))
+        assertFalse("it can do nothing more", mayHaveSettings(none, connected = true))
+        val other = none.copy(abilities = setOf(Ability.LOCATE))
+        assertFalse(mayHaveSettings(other, connected = true))
+        assertFalse("known from before it went", mayHaveSettings(other, connected = false))
     }
 
     @Test
