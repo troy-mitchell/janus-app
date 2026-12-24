@@ -80,6 +80,8 @@ class ScreensTest {
     private val back = DirectNavigationEventInput()
     private lateinit var view: View
 
+    private var now = Now
+
     private fun start(
         center: PlayCenter,
         history: PlayHistory = PlayHistory(),
@@ -91,7 +93,7 @@ class ScreensTest {
             onDispose { dispatcher.removeInput(back) }
         }
         view = LocalView.current
-        JanusTheme(dark, GlassQuality.LENS, motion = true) { JanusContent(center, history, access) { Now } }
+        JanusTheme(dark, GlassQuality.LENS, motion = true) { JanusContent(center, history, access) { now } }
     }
 
     private fun tap(text: String) {
@@ -150,6 +152,16 @@ class ScreensTest {
         tap("Stop")
         rule.onNodeWithText("Find").assertExists()
         assertEquals(listOf("locate true", "locate true", "locate false"), center.asked)
+    }
+
+    @Test
+    fun `an open page goes with the time`() {
+        start(PlayCenter(Connected))
+        tap("Watch")
+        rule.onNodeWithContentDescription("10:09", substring = true).assertExists()
+        now = Now.plusMinutes(1)
+        rule.mainClock.advanceTimeBy(60_000)
+        rule.onNodeWithContentDescription("10:10", substring = true).assertExists()
     }
 
     @Test

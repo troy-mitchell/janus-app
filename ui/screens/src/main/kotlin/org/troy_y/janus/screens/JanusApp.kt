@@ -24,6 +24,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -208,6 +209,9 @@ private fun Pages(
 ) {
     val mirrored = LocalLayoutDirection.current == LayoutDirection.Rtl
     fun route(key: Any) = Route.valueOf(key.toString())
+    // The display keeps an open page as it was first made. A page sees only what it reads as state
+    val timeNow by rememberUpdatedState(time)
+    val formatsNow by rememberUpdatedState(formats)
     NavDisplay(
         backStack = routes,
         modifier = Modifier.fillMaxSize(),
@@ -217,7 +221,7 @@ private fun Pages(
         predictivePopTransitionSpec = { move(route(initialState.key), route(targetState.key), back = true, mirrored) },
         entryProvider = { route ->
             NavEntry(route, contentKey = route.name) {
-                Screen(route, model, access, time, formats, pull, actions, onDetail)
+                Screen(route, model, access, timeNow, formatsNow, pull, actions, onDetail)
             }
         },
     )

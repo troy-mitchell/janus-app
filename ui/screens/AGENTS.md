@@ -9,6 +9,8 @@ The screens, the way between them, and every text of the app. It sees `core:mode
   effects. A screen gets a view and callbacks, nothing else.
 - `Condition` is the one place that turns radio, link and sync into what the user is
   told, and `Problem.words` the one that gives a problem its words and its way out.
+- The display of the pages keeps an open page as it was first made. What changes meanwhile,
+  such as the time, comes to a page as state: a plain value from outside stands still.
 - `Formats` writes every number, date and unit. Do not put a unit or a number format into
   a text.
 - `src/play` is a played watch for the tests and for the gallery in `src/androidTest`. Its
