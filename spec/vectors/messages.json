@@ -415,6 +415,9 @@
      },
      "goals": {
       "steps": 8000
+     },
+     "time": {
+      "automatic": true
      }
     },
     "languages": [
@@ -428,7 +431,7 @@
      }
     ]
    },
-   "hex": "0100040001000f000a240a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e120d0a02656e1207456e676c69736812120a027a68120ce7ae80e4bd93e4b8ade69687"
+   "hex": "0100040001000f000a280a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e2a020801120d0a02656e1207456e676c69736812120a027a68120ce7ae80e4bd93e4b8ade69687"
   },
   {
    "name": "SetSettings, one value, and that one 0",
@@ -444,6 +447,21 @@
     }
    },
    "hex": "00000400020010000a022000"
+  },
+  {
+   "name": "SetSettings, the user sets the clock",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 4,
+   "method": 2,
+   "id": 19,
+   "type": "Settings",
+   "payload": {
+    "time": {
+     "automatic": false
+    }
+   },
+   "hex": "00000400020013002a020800"
   },
   {
    "name": "SettingsChanged",
@@ -468,9 +486,12 @@
     },
     "goals": {
      "steps": 8000
+    },
+    "time": {
+     "automatic": true
     }
    },
-   "hex": "02000400018000000a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e"
+   "hex": "02000400018000000a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e2a020801"
   },
   {
    "name": "Ring",
@@ -508,6 +529,17 @@
     "message": "year 1970"
    },
    "hex": "01020200010011000a09796561722031393730"
+  },
+  {
+   "name": "SetTime while the user does",
+   "kind": "RESPONSE",
+   "status": "DENIED",
+   "service": 2,
+   "method": 1,
+   "id": 20,
+   "type": null,
+   "payload": {},
+   "hex": "0106020001001400"
   },
   {
    "name": "unknown method",

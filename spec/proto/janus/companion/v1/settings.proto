@@ -33,11 +33,17 @@ message GoalSettings {
   optional uint32 steps = 1;
 }
 
+message TimeSettings {
+  // The phone sets the watch's clock and zone. False: the user of the watch does.
+  optional bool automatic = 1;
+}
+
 message Settings {
   DisplaySettings display = 1;
   LocaleSettings locale = 2;
   DeviceSettings device = 3;
   GoalSettings goals = 4;
+  TimeSettings time = 5;
 }
 
 message Language {

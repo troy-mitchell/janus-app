@@ -432,6 +432,13 @@ The phone should set the time after each Hello, when its zone or clock changes,
 and once a day in a longer session. It takes the time just before it hands the
 message to Bluetooth. No correction is made for the way: it is well under 100 ms.
 
+The user decides whether the phone sets the time: `Settings.time.automatic`. While
+it is off, `Set` changes neither clock nor zone and answers `DENIED`, also when it
+is turned off while the watch works on an answer. The phone does not ask while it
+knows that it is off, and asks at once when it hears that it is on again. It
+need not read the settings before it asks after a Hello. A watch without the
+setting always takes the time.
+
 `unix_ms` is UTC. `zone` is the IANA name, such as `Asia/Shanghai`, so that the
 watch changes to summer time by itself later. A watch that does not know the name
 uses `utc_offset_min`, answers `zone_known = false`, and depends on the phone for
@@ -488,7 +495,7 @@ go on channel 1.
 | --- | --- | --- | --- | --- |
 | 1 | `Get` | P→W | Empty | `GetSettingsResponse` |
 | 2 | `Set` | P→W | `Settings` | `Settings` |
-| 0x8001 | `Changed` | Event, state | `Settings` | |
+| 0x8001 | `Changed` | Event, state, at once | `Settings` | |
 
 `Settings` is a tree of optional values. In `Set` only the values present change.
 The watch checks them all first. If one is out of range, nothing changes and the
@@ -498,6 +505,9 @@ offer it.
 
 The watch is the owner. Both sides can change a setting, and the last change
 wins. The app shows what the watch says, not what it has asked for.
+
+`time.automatic` is on for a phone that has just been paired. The watch turns it
+on again when it forgets its phone, as nothing would set the clock otherwise.
 
 ### `phone` (0x0005)
 
