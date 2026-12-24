@@ -129,6 +129,16 @@ class Phone:
     def dialog_is_open(self):
         return any(node.get('resource-id', '').endswith(':id/pairing_subhead') for node in self.nodes())
 
+    def halve(self, on):
+        """The same screen in a quarter of the pixels. An emulator that draws by software takes about
+        a second for a whole one, and then uiautomator often finds nothing on it."""
+        if not on:
+            self.shell('wm size reset; wm density reset')
+            return
+        width, height = map(int, re.search(r'Physical size: (\d+)x(\d+)', self.shell('wm size')).groups())
+        density = int(re.search(r'Physical density: (\d+)', self.shell('wm density'))[1])
+        self.shell(f'wm size {width // 2}x{height // 2}; wm density {density // 2}')
+
     def open_app(self):
         self.shell(f'am start -W -n {APP}/.MainActivity')
 
@@ -509,6 +519,7 @@ def main():
     if options.reboot:
         steps.append(('the phone restarts', lambda: reboot(test)))
     try:
+        phone.halve(True)
         watch.start()
         for name, step in steps:
             begun = time.monotonic()
@@ -521,6 +532,7 @@ def main():
         return 1
     finally:
         watch.stop()
+        phone.halve(False)
     print(f'{len(steps)} steps, all good')
     return 0
 
