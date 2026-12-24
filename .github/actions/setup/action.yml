@@ -1,0 +1,31 @@
+# SPDX-License-Identifier: GPL-3.0-only
+name: Set up
+description: Java, the Android SDK, and what Gradle has fetched before
+inputs:
+  sdk:
+    description: What the Android SDK is for, "build" or "emulator" (tools/sdk.sh)
+    default: build
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+      with:
+        distribution: temurin
+        java-version: '21'
+    # Only what comes from the network. Results of a build are not kept: a check starts from the source
+    - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      with:
+        path: |
+          ~/.gradle/caches/modules-2
+          ~/.gradle/wrapper
+          ~/.m2/repository/org/robolectric
+        key: gradle-${{ hashFiles('gradle/libs.versions.toml', 'gradle/wrapper/gradle-wrapper.properties', '**/build.gradle.kts') }}
+        restore-keys: gradle-
+    - name: Android SDK
+      shell: bash
+      run: |
+        # GitHub's machines have one, and say where
+        export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
+        echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
+        echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+        tools/sdk.sh '${{ inputs.sdk }}'
