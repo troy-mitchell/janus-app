@@ -139,6 +139,8 @@ internal class Attendance(
                 show(event.settings)
             }
 
+            is WatchEvent.LocateChanged -> snapshot.update { it?.copy(locating = !event.left.isZero) }
+
             is WatchEvent.RingPhone -> onRing(event.duration)
         }
         snapshot.update { it?.copy(heardAt = now) }

@@ -17,6 +17,7 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -386,10 +387,50 @@ class ConnectedTest {
     @Test
     fun `the watch draws attention and stops`() = runTest {
         val world = World(this).paired()
+        assertFalse(world.snapshot.locating)
         assertEquals(Outcome.Done, world.center.locate(true))
-        assertEquals(30, world.watch.locatingFor)
+        runCurrent()
+        assertEquals(30, world.watch.locating.value)
+        assertTrue(world.snapshot.locating)
         assertEquals(Outcome.Done, world.center.locate(false))
-        assertEquals(0, world.watch.locatingFor)
+        runCurrent()
+        assertEquals(0, world.watch.locating.value)
+        assertFalse(world.snapshot.locating)
+    }
+
+    @Test
+    fun `the phone hears at once that the watch was found, in the background as well`() = runTest {
+        val world = World(this).paired()
+        for (visible in listOf(true, false)) {
+            world.visible.value = visible
+            world.pass(5.seconds)
+            assertEquals(Outcome.Done, world.center.locate(true))
+            world.pass(4.seconds)
+            assertTrue("visible: $visible", world.snapshot.locating)
+            world.watch.find()
+            runCurrent()
+            assertFalse("visible: $visible", world.snapshot.locating)
+        }
+    }
+
+    @Test
+    fun `nobody finds the watch, or it is lost meanwhile`() = runTest {
+        val world = World(this).paired()
+        world.center.locate(true)
+        world.pass(29.seconds)
+        assertTrue(world.snapshot.locating)
+        world.pass(1.seconds)
+        assertFalse(world.snapshot.locating)
+
+        world.center.locate(true)
+        runCurrent()
+        world.watch.lose()
+        runCurrent()
+        assertFalse("nobody knows", world.snapshot.locating)
+        // It still does so when the phone is back
+        world.pass(5.seconds)
+        world.assertConnected()
+        assertTrue(world.snapshot.locating)
     }
 
     @Test

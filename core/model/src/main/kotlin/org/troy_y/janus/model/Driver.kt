@@ -72,6 +72,9 @@ sealed interface WatchEvent {
 
     data class SettingsChanged(val settings: WatchSettings) : WatchEvent
 
+    /** How much longer the watch draws attention. Zero: somebody has found it, or gave up. */
+    data class LocateChanged(val left: Duration) : WatchEvent
+
     /** Zero: stop ringing. */
     data class RingPhone(val duration: Duration) : WatchEvent
 }

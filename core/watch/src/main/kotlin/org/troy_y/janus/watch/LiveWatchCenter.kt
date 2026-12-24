@@ -359,7 +359,7 @@ class LiveWatchCenter(
             }
         } finally {
             attendance.value = null
-            snapshot.update { it?.copy(sync = SyncState.Idle) }
+            snapshot.update { it?.copy(sync = SyncState.Idle, locating = false) }
             onReady()
             withContext(NonCancellable) { leave(session) }
         }

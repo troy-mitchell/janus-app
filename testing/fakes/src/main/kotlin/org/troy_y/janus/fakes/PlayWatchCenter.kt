@@ -145,7 +145,7 @@ class PlayWatchCenter private constructor(
     }
 
     override fun keepConnected(on: Boolean) = watch.update {
-        it?.copy(link = if (on) connected.link else LinkState.Off)
+        it?.copy(link = if (on) connected.link else LinkState.Off, locating = false)
     }
 
     override suspend fun sync(): Outcome = whenConnected {
@@ -154,7 +154,9 @@ class PlayWatchCenter private constructor(
         watch.update { it?.copy(sync = SyncState.Idle, syncedAt = now, heardAt = now) }
     }
 
-    override suspend fun locate(on: Boolean): Outcome = whenConnected { }
+    override suspend fun locate(on: Boolean): Outcome = whenConnected {
+        watch.update { it?.copy(locating = on) }
+    }
 
     override suspend fun change(change: SettingsChange): Outcome = whenConnected {
         watch.update { snapshot ->

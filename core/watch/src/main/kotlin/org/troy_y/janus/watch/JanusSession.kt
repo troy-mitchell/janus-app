@@ -60,6 +60,9 @@ internal class Hearing {
         val heard = event.read(DeviceService.BATTERY_CHANGED)?.let { WatchEvent.BatteryChanged(it.toModel()) }
             ?: event.read(ActivityService.TODAY_CHANGED)?.toModel()?.let(WatchEvent::TodayChanged)
             ?: event.read(SettingsService.CHANGED)?.let { WatchEvent.SettingsChanged(it.toModel(languages)) }
+            ?: event.read(DeviceService.LOCATE_CHANGED)?.let {
+                WatchEvent.LocateChanged(Duration.ofSeconds(it.remaining_s.toUInt().toLong()))
+            }
             ?: return
         told.send(heard)
     }

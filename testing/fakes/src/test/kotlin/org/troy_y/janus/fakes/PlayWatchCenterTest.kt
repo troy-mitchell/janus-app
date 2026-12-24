@@ -115,6 +115,18 @@ class PlayWatchCenterTest {
     }
 
     @Test
+    fun `it draws attention until the user stops it or lets it go`() = runTest {
+        val play = PlayWatchCenter()
+        play.locate(true)
+        assertEquals(true, play.watch.value?.locating)
+        play.locate(false)
+        assertEquals(false, play.watch.value?.locating)
+        play.locate(true)
+        play.keepConnected(false)
+        assertEquals(false, play.watch.value?.locating)
+    }
+
+    @Test
     fun `nothing can be asked of a watch that is away`() = runTest {
         val play = PlayWatchCenter("searching")
         val failed = Outcome.Failed(Problem.NOT_CONNECTED)

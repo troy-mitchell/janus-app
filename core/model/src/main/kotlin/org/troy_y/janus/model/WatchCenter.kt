@@ -21,6 +21,8 @@ data class WatchSnapshot(
     val syncedAt: Instant? = null,
     /** When the watch last said anything. */
     val heardAt: Instant? = null,
+    /** The watch draws attention, by its own word. Never without a connection. */
+    val locating: Boolean = false,
 )
 
 /**
@@ -54,7 +56,10 @@ interface WatchCenter {
     /** Copy the time and the settings, and the history to its end. */
     suspend fun sync(): Outcome
 
-    /** Have the watch draw attention, or stop it. Needs [Ability.LOCATE]. */
+    /**
+     * Have the watch draw attention, or stop it. Needs [Ability.LOCATE]. [WatchSnapshot.locating] follows,
+     * also when the time is up or somebody has found the watch and touches it.
+     */
     suspend fun locate(on: Boolean): Outcome
 
     /** Change settings on the watch. [WatchSnapshot.settings] follows when the watch has done it. */

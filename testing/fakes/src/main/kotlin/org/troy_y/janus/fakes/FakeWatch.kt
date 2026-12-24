@@ -14,6 +14,7 @@ import janus.companion.v1.HelloResponse
 import janus.companion.v1.Language
 import janus.companion.v1.Limits
 import janus.companion.v1.LocaleSettings
+import janus.companion.v1.Locating
 import janus.companion.v1.ReadHistoryRequest
 import janus.companion.v1.ReadHistoryResponse
 import janus.companion.v1.RingRequest
@@ -30,6 +31,7 @@ import java.time.Instant
 import java.time.ZoneId
 import java.time.ZoneOffset
 import java.util.TreeMap
+import kotlin.time.Duration
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.CoroutineScope
@@ -41,6 +43,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.filterNot
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.job
 import kotlinx.coroutines.launch
 import org.troy_y.janus.model.PacketPipe
@@ -125,9 +128,21 @@ class FakeWatch(
     private val buckets = TreeMap<Long, Bucket>()
     val today = MutableStateFlow(emptyToday())
 
-    /** Asked to draw attention until then. */
-    var locatingFor = 0
-        private set
+    /** For how many seconds it was asked to draw attention, 0 once that is over. */
+    val locating = MutableStateFlow(0)
+    private var locatingEnds: Job? = null
+
+    private fun locate(seconds: Int) {
+        locatingEnds?.cancel()
+        locating.value = seconds
+        locatingEnds = scope.launch {
+            delay(seconds.seconds)
+            locating.value = 0
+        }
+    }
+
+    /** Somebody has found the watch and touches it. */
+    fun find() = locate(0)
 
     /** Every request that was answered, by the method's name, in order. */
     val asked = mutableListOf<String>()
@@ -324,7 +339,7 @@ class FakeWatch(
                 }
             }
             answer(DeviceService.GET_BATTERY, "GetBattery") { battery.value }
-            answer(DeviceService.LOCATE, "Locate") { locatingFor = it.duration_s }
+            answer(DeviceService.LOCATE, "Locate") { locate(it.duration_s) }
             answer(TimeService.SET, "SetTime", ::setTime)
             answer(TimeService.GET, "GetTime") {
                 val offset = zone.rules.getOffset(time()).totalSeconds / 60
@@ -360,16 +375,21 @@ class FakeWatch(
             subscriptions.coroutineContext.cancelChildren()
             val accepted = request.subscriptions.filter { it.service in services }
             for (subscription in accepted) {
-                val gap = subscription.min_interval_ms.milliseconds
-                fun <T : Any> tell(event: Event<T>, state: Flow<T>) = subscriptions.launch {
+                val longest = subscription.min_interval_ms.milliseconds
+                fun <T : Any> tell(event: Event<T>, state: Flow<T>, gap: Duration = longest) = subscriptions.launch {
                     state.collect {
                         connection.tell(event, it)
                         delay(gap)
                     }
                 }
                 when (subscription.service) {
-                    DeviceService.ID -> tell(DeviceService.BATTERY_CHANGED, battery)
+                    DeviceService.ID -> {
+                        tell(DeviceService.BATTERY_CHANGED, battery)
+                        tell(DeviceService.LOCATE_CHANGED, locating.map { Locating(it) }, Duration.ZERO)
+                    }
+
                     ActivityService.ID -> tell(ActivityService.TODAY_CHANGED, today)
+
                     SettingsService.ID -> tell(SettingsService.CHANGED, settings)
                 }
             }
