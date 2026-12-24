@@ -1,0 +1,318 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package org.troy_y.janus.screens
+
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.unit.Density
+import androidx.compose.ui.unit.LayoutDirection
+import java.time.ZonedDateTime
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.flow
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
+import org.robolectric.annotation.Config
+import org.troy_y.janus.glass.PHONE
+import org.troy_y.janus.glass.material.GlassQuality
+import org.troy_y.janus.glass.picture
+import org.troy_y.janus.glass.theme.JanusTheme
+import org.troy_y.janus.model.FoundWatch
+import org.troy_y.janus.model.LinkState
+import org.troy_y.janus.model.PairingStep
+import org.troy_y.janus.model.Problem
+import org.troy_y.janus.model.RadioState
+import org.troy_y.janus.model.SyncState
+import org.troy_y.janus.model.WatchId
+
+/** What is different between two pictures of the same screen. */
+internal data class Look(
+    val name: String,
+    val dark: Boolean = false,
+    val language: String = "en",
+    val font: Float = 1f,
+    val size: String = "w411dp-h914dp",
+    val quality: GlassQuality = GlassQuality.LENS,
+    val rtl: Boolean = false,
+)
+
+private val Light = Look("light")
+private val Dark = Look("dark", dark = true)
+private val Chinese = Look("zh", language = "zh-rCN")
+private val Large = Look("large", font = 2f)
+private val Small = Look("small", size = "w360dp-h640dp")
+private val Solid = Look("solid", quality = GlassQuality.SOLID)
+private val Rtl = Look("rtl", rtl = true)
+
+/** Each screen as a user finds it, by the way a user takes. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = PHONE)
+class ScreenShots {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private fun shot(
+        name: String,
+        look: Look,
+        center: PlayCenter,
+        history: PlayHistory = PlayHistory(),
+        now: ZonedDateTime = Now,
+        act: () -> Unit = {
+        },
+    ) {
+        RuntimeEnvironment.setQualifiers("+${look.language}-${look.size}")
+        rule.setContent {
+            val density = LocalDensity.current
+            CompositionLocalProvider(
+                LocalDensity provides Density(density.density, look.font),
+                LocalLayoutDirection provides if (look.rtl) LayoutDirection.Rtl else LayoutDirection.Ltr,
+            ) {
+                JanusTheme(look.dark, look.quality, motion = true) {
+                    JanusContent(center, history, PlayAccess()) { now }
+                }
+            }
+        }
+        rule.waitForIdle()
+        act()
+        rule.waitForIdle()
+        rule.onRoot().picture("$name-${look.name}")
+    }
+
+    private fun tap(text: String) {
+        rule.onNodeWithText(text).performClick()
+        rule.waitForIdle()
+    }
+
+    private fun today(look: Look) = shot("today", look, PlayCenter(Connected))
+
+    @Test fun todayLight() = today(Light)
+
+    @Test fun todayDark() = today(Dark)
+
+    @Test fun todayChinese() = today(Chinese)
+
+    @Test fun todayLarge() = today(Large)
+
+    @Test fun todaySmall() = today(Small)
+
+    @Test fun todaySolid() = today(Solid)
+
+    @Test fun todayRtl() = today(Rtl)
+
+    private fun activity(
+        look: Look,
+        name: String = if (look.language == "en") "Activity" else "活动",
+    ) = shot("activity", look, PlayCenter(Connected)) { tap(name) }
+
+    @Test fun activityLight() = activity(Light)
+
+    @Test fun activityDark() = activity(Dark)
+
+    @Test fun activityChinese() = activity(Chinese)
+
+    @Test fun activityLarge() = activity(Large)
+
+    @Test fun activitySmall() = activity(Small)
+
+    @Test fun activityMonth() = shot("month", Dark, PlayCenter(Connected)) {
+        tap("Activity")
+        tap("Month")
+    }
+
+    private fun watch(look: Look) = shot("watch", look, PlayCenter(Connected)) {
+        tap(
+            if (look.language == "en") "Watch" else "手表",
+        )
+    }
+
+    @Test fun watchLight() = watch(Light)
+
+    @Test fun watchDark() = watch(Dark)
+
+    @Test fun watchChinese() = watch(Chinese)
+
+    @Test fun watchLarge() = watch(Large)
+
+    @Test fun watchSmall() = watch(Small)
+
+    private fun settings(look: Look) = shot("settings", look, PlayCenter(Connected)) {
+        tap("Watch")
+        rule.onNodeWithText("Settings").performScrollTo()
+        tap("Settings")
+    }
+
+    @Test fun settingsLight() = settings(Light)
+
+    @Test fun settingsDark() = settings(Dark)
+
+    @Test fun settingsLarge() = settings(Large)
+
+    @Test fun goal() = shot("goal", Light, PlayCenter(Connected)) {
+        tap("Watch")
+        tap("Settings")
+        tap("Daily goal")
+    }
+
+    @Test fun goalDark() = shot("goal", Dark, PlayCenter(Connected)) {
+        tap("Watch")
+        tap("Settings")
+        tap("Daily goal")
+    }
+
+    @Test fun name() = shot("name", Light, PlayCenter(Connected)) {
+        tap("Watch")
+        tap("Settings")
+        tap("Name")
+        rule.mainClock.autoAdvance = false
+    }
+
+    @Test fun offline() = shot("offline", Chinese, PlayCenter(Connected, RadioState.OFF)) {
+        tap("手表")
+        rule.onNodeWithText("设置").performScrollTo()
+        tap("设置")
+    }
+
+    @Test fun timeout() = shot("timeout", Dark, PlayCenter(Connected)) {
+        tap("Watch")
+        tap("Settings")
+        tap("Turns off after")
+    }
+
+    @Test fun about() = shot("about", Light, PlayCenter(Connected)) {
+        tap("Watch")
+        rule.onNodeWithText("About").performScrollTo()
+        tap("About")
+    }
+
+    @Test fun unpair() = shot("unpair", Light, PlayCenter(Connected)) {
+        tap("Watch")
+        rule.onNodeWithText("Unpair").performScrollTo()
+        tap("Unpair")
+    }
+
+    private fun welcome(look: Look) = shot("welcome", look, PlayCenter(radio = RadioState.NOT_ALLOWED))
+
+    @Test fun welcomeLight() = welcome(Light)
+
+    @Test fun welcomeDark() = welcome(Dark)
+
+    @Test fun welcomeChinese() = welcome(Chinese)
+
+    @Test fun welcomeLarge() = welcome(Large)
+
+    @Test fun welcomeSmall() = welcome(Small)
+
+    private fun find(look: Look) = shot(
+        "find",
+        look,
+        PlayCenter().apply {
+            found.value = listOf(
+                FoundWatch(WatchId("1"), "Ada's watch", -48, false),
+                FoundWatch(WatchId("2"), "HK10 Pro Max+", -66, false),
+                FoundWatch(WatchId("3"), "Janus 4F2A", -79, true),
+            )
+        },
+    ) {
+        tap(
+            if (look.language == "en") "Find my watch" else "查找我的手表",
+        )
+        rule.mainClock.autoAdvance = false
+        rule.mainClock.advanceTimeBy(2200)
+    }
+
+    @Test fun findLight() = find(Light)
+
+    @Test fun findDark() = find(Dark)
+
+    @Test fun findChinese() = find(Chinese)
+
+    @Test fun lookingAround() = shot("find-empty", Dark, PlayCenter()) {
+        tap("Find my watch")
+        rule.mainClock.autoAdvance = false
+        rule.mainClock.advanceTimeBy(2200)
+    }
+
+    private fun pairing(name: String, step: PairingStep, look: Look = Dark) = shot(
+        name,
+        look,
+        PlayCenter().apply {
+            found.value = listOf(FoundWatch(WatchId("1"), "Ada's watch", -48, false))
+            steps = flow {
+                emit(step)
+                awaitCancellation()
+            }
+        },
+    ) {
+        tap("Find my watch")
+        // It may never come to rest
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Ada's watch").performClick()
+        rule.mainClock.advanceTimeBy(1_700)
+    }
+
+    @Test fun comparing() = pairing("compare", PairingStep.Comparing)
+
+    @Test fun comparingLight() = pairing("compare", PairingStep.Comparing, Light)
+
+    @Test fun paired() = pairing("paired", PairingStep.Paired(Identity), Light)
+
+    @Test fun settingUp() = pairing("setting-up", PairingStep.SettingUp)
+
+    @Test fun failed() = pairing("failed", PairingStep.Failed(Problem.PAIRING_REFUSED), Light)
+
+    @Test fun syncing() = shot("syncing", Dark, PlayCenter(Connected.copy(sync = SyncState.Running))) {
+        rule.mainClock.autoAdvance = false
+    }
+
+    @Test fun reached() = shot(
+        "reached",
+        Light,
+        PlayCenter(Connected.copy(today = Connected.today!!.copy(steps = 10480))),
+    )
+
+    @Test fun off() = shot(
+        "off",
+        Light,
+        PlayCenter(Connected.copy(link = LinkState.Off, heardAt = Now.minusHours(3).toInstant())),
+    )
+
+    @Test fun searching() = shot(
+        "searching",
+        Dark,
+        PlayCenter(
+            Connected.copy(
+                link = LinkState.Searching(Now.minusMinutes(20).toInstant()),
+                heardAt = Now.minusMinutes(20).toInstant(),
+            ),
+        ),
+    )
+
+    @Test fun blocked() = shot(
+        "blocked",
+        Light,
+        PlayCenter(
+            Connected.copy(link = LinkState.Blocked(Problem.KEY_REFUSED), heardAt = Now.minusDays(1).toInstant()),
+        ),
+    )
+
+    @Test fun bluetoothOff() = shot("bluetooth-off", Chinese, PlayCenter(Connected, RadioState.OFF))
+
+    @Test fun activityEmpty() = shot("activity-empty", Dark, PlayCenter(Connected), PlayHistory(first = null)) {
+        tap("Activity")
+    }
+
+    @Test fun empty() = shot("empty", Light, PlayCenter(Connected.copy(today = null)), PlayHistory(first = null))
+
+    @Test fun ringing() = shot(
+        "ring",
+        Dark,
+        PlayCenter(Connected).apply { ringUntil.value = Now.plusSeconds(30).toInstant() },
+    ) { rule.mainClock.autoAdvance = false }
+}

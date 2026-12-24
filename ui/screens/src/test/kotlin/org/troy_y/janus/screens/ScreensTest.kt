@@ -1,0 +1,461 @@
+// SPDX-License-Identifier: GPL-3.0-only
+package org.troy_y.janus.screens
+
+import android.content.Context
+import android.os.Looper
+import android.view.View
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.graphics.PixelMap
+import androidx.compose.ui.graphics.toPixelMap
+import androidx.compose.ui.platform.LocalView
+import androidx.compose.ui.semantics.Role
+import androidx.compose.ui.semantics.SemanticsActions
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.test.SemanticsMatcher
+import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertHeightIsAtLeast
+import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertIsEnabled
+import androidx.compose.ui.test.assertIsNotEnabled
+import androidx.compose.ui.test.assertIsOff
+import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.captureToImage
+import androidx.compose.ui.test.hasAnyAncestor
+import androidx.compose.ui.test.hasClickAction
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
+import androidx.compose.ui.test.junit4.v2.createComposeRule
+import androidx.compose.ui.test.onAllNodesWithText
+import androidx.compose.ui.test.onNodeWithContentDescription
+import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.onRoot
+import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollTo
+import androidx.compose.ui.test.performSemanticsAction
+import androidx.compose.ui.test.performTouchInput
+import androidx.compose.ui.unit.Dp
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.round
+import androidx.navigationevent.DirectNavigationEventInput
+import androidx.navigationevent.compose.LocalNavigationEventDispatcherOwner
+import androidx.test.core.app.ApplicationProvider
+import java.time.Duration
+import kotlin.math.abs
+import kotlinx.coroutines.awaitCancellation
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.flow
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
+import org.robolectric.annotation.Config
+import org.troy_y.janus.glass.material.GlassQuality
+import org.troy_y.janus.glass.theme.JanusTheme
+import org.troy_y.janus.model.Ability
+import org.troy_y.janus.model.FoundWatch
+import org.troy_y.janus.model.LinkState
+import org.troy_y.janus.model.Outcome
+import org.troy_y.janus.model.PairingStep
+import org.troy_y.janus.model.Problem
+import org.troy_y.janus.model.RadioState
+import org.troy_y.janus.model.SettingsChange
+import org.troy_y.janus.model.WatchId
+import org.troy_y.janus.model.WatchSettings
+
+/** The whole interface over a played watch, used as a person uses it. */
+@RunWith(RobolectricTestRunner::class)
+@Config(qualifiers = "w411dp-h914dp-420dpi")
+class ScreensTest {
+    @get:Rule
+    val rule = createComposeRule()
+
+    private val context: Context = ApplicationProvider.getApplicationContext()
+    private val access = PlayAccess()
+    private val back = DirectNavigationEventInput()
+    private lateinit var view: View
+
+    private fun start(
+        center: PlayCenter,
+        history: PlayHistory = PlayHistory(),
+        dark: Boolean = false,
+    ) = rule.setContent {
+        val dispatcher = LocalNavigationEventDispatcherOwner.current!!.navigationEventDispatcher
+        DisposableEffect(dispatcher) {
+            dispatcher.addInput(back)
+            onDispose { dispatcher.removeInput(back) }
+        }
+        view = LocalView.current
+        JanusTheme(dark, GlassQuality.LENS, motion = true) { JanusContent(center, history, access) { Now } }
+    }
+
+    private fun tap(text: String) {
+        val button = hasText(text) and hasClickAction()
+        // What floats has nothing to scroll
+        if (rule.onAllNodes(
+                button and hasAnyAncestor(hasScrollAction()),
+            ).fetchSemanticsNodes().isNotEmpty()
+        ) {
+            rule.onNode(button).performScrollTo()
+        }
+        rule.onNode(button).performClick()
+        rule.waitForIdle()
+    }
+
+    private fun goBack() {
+        rule.runOnUiThread { back.backCompleted() }
+        rule.waitForIdle()
+    }
+
+    @Test
+    fun `from the first start to the day`() {
+        val center = PlayCenter(radio = RadioState.NOT_ALLOWED)
+        center.steps = flow {
+            center.watch.value = Connected
+            emit(PairingStep.Paired(Identity))
+        }
+        access.then = { center.radio.value = RadioState.READY }
+        start(center)
+        rule.onNodeWithText("Find my watch").assertHeightIsAtLeast(56.dp)
+        center.found.value = listOf(FoundWatch(WatchId("1"), "Ada's watch", -48, false))
+        tap("Find my watch")
+        assertEquals(listOf("allow"), access.asked)
+        tap("Ada's watch")
+        assertEquals(listOf("pair 1"), center.asked)
+        rule.onNodeWithText("Ready").assertExists()
+        // The model waits in the time of the main looper, which stands still in a test
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(2))
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("6,240 steps, of 8,000 steps").assertIsDisplayed()
+    }
+
+    @Test
+    fun `back leads from the settings to the watch and to today`() {
+        start(PlayCenter(Connected))
+        tap("Watch")
+        tap("Settings")
+        rule.onNodeWithText("Brightness").assertExists()
+        goBack()
+        rule.onNodeWithText("Unpair").assertExists()
+        goBack()
+        rule.onNodeWithText("Through the day").assertExists()
+    }
+
+    @Test
+    fun `a watch is unpaired only after a second question`() {
+        val center = PlayCenter(Connected)
+        start(center)
+        tap("Watch")
+        tap("Unpair")
+        rule.onNodeWithText("Unpair Ada's watch?").assertExists()
+        assertEquals(emptyList<String>(), center.asked)
+        tap("Keep it")
+        assertEquals(emptyList<String>(), center.asked)
+        tap("Unpair")
+        tap("Unpair")
+        assertEquals(listOf("forget"), center.asked)
+        rule.onNodeWithText("Find my watch").assertExists()
+    }
+
+    @Test
+    fun `a setting shows the old value until the watch has confirmed`() {
+        val center = PlayCenter(Connected).apply { answer = null }
+        start(center)
+        tap("Watch")
+        tap("Settings")
+        val row = rule.onNodeWithText("Raise to wake")
+        row.assertIsOn().performClick()
+        assertEquals(listOf("change ${SettingsChange(raiseToWake = false)}"), center.asked)
+        rule.waitForIdle()
+        row.assertIsOn().assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Waiting for the watch"),
+        )
+        rule.runOnIdle {
+            center.watch.value = Connected.copy(settings = Settings.copy(raiseToWake = false))
+            center.release(Outcome.Done)
+        }
+        rule.waitForIdle()
+        row.assertIsOff().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+    }
+
+    @Test
+    fun `only the settings the watch has are there`() {
+        start(PlayCenter(Connected.copy(settings = WatchSettings(brightness = 60))))
+        tap("Watch")
+        tap("Settings")
+        rule.onNodeWithText("Brightness").assertExists()
+        listOf(
+            "Raise to wake",
+            "Turns off after",
+            "24-hour clock",
+            "Language",
+            "Daily goal",
+            "Name",
+            "Time and language",
+        ).forEach { rule.onNodeWithText(it).assertDoesNotExist() }
+    }
+
+    @Test
+    fun `without the watch the settings can be read, not changed`() {
+        start(PlayCenter(Connected.copy(link = LinkState.Searching(Now.toInstant()))))
+        tap("Watch")
+        tap("Settings")
+        rule.onNodeWithText("Raise to wake").assertIsNotEnabled()
+        rule.onNodeWithText("Daily goal").assertIsNotEnabled()
+        rule.onNodeWithContentDescription(
+            "Brightness",
+        ).assert(SemanticsMatcher.keyNotDefined(SemanticsActions.SetProgress))
+    }
+
+    @Test
+    fun `a goal is sent when it is set`() {
+        val center = PlayCenter(Connected)
+        start(center)
+        tap("Watch")
+        tap("Settings")
+        tap("Daily goal")
+        rule.onNodeWithContentDescription("More").performClick()
+        assertEquals(emptyList<String>(), center.asked)
+        tap("Set")
+        assertEquals(listOf("change ${SettingsChange(stepGoal = 8500)}"), center.asked)
+    }
+
+    @Test
+    fun `what the user can do about each state is one tap away`() {
+        val center = PlayCenter(Connected.copy(link = LinkState.Off))
+        start(center)
+        rule.onNodeWithText("Disconnected by you").assertIsDisplayed()
+        rule.onNodeWithContentDescription("Connect").performClick()
+        assertEquals("keep true", center.asked.last())
+
+        rule.runOnIdle { center.radio.value = RadioState.OFF }
+        rule.waitForIdle()
+        tap("Turn on Bluetooth")
+        assertEquals("turn on", access.asked.last())
+
+        rule.runOnIdle { center.radio.value = RadioState.NOT_ALLOWED }
+        rule.waitForIdle()
+        access.allows = BluetoothAccess.Answer.NOT_ASKED
+        tap("Allow")
+        assertEquals(
+            "a question Android does not show leads to the settings",
+            listOf("allow", "settings"),
+            access.asked.takeLast(2),
+        )
+
+        rule.runOnIdle {
+            center.radio.value = RadioState.READY
+            center.watch.value = Connected.copy(link = LinkState.Blocked(Problem.KEY_REFUSED))
+        }
+        rule.waitForIdle()
+        center.steps = flow { awaitCancellation() }
+        tap("Pair")
+        assertEquals("pair play", center.asked.last())
+    }
+
+    @Test
+    fun `while the numbers are compared it says where, and where else when nothing shows up`() {
+        val center = PlayCenter()
+        center.found.value = listOf(FoundWatch(WatchId("1"), "Ada's watch", -48, false))
+        center.steps = flow {
+            emit(PairingStep.Comparing)
+            awaitCancellation()
+        }
+        start(center)
+        tap("Find my watch")
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Ada's watch").performClick()
+        rule.mainClock.advanceTimeBy(2_000)
+        rule.onNodeWithText("Confirm in the pop-up here and on the watch.").assertIsDisplayed()
+        rule.mainClock.advanceTimeBy(8_000)
+        rule.onNodeWithText("No pop-up here? Look in the notifications.").assertIsDisplayed()
+        rule.onNodeWithText("Cancel").assertIsDisplayed()
+    }
+
+    @Test
+    fun `the figure glides when there is more for the thumb`() {
+        val center = PlayCenter()
+        val steps = MutableStateFlow<PairingStep>(PairingStep.Connecting)
+        center.found.value = listOf(FoundWatch(WatchId("1"), "Ada's watch", -48, false))
+        center.steps = steps
+        start(center)
+        tap("Find my watch")
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Ada's watch").performClick()
+        rule.mainClock.advanceTimeBy(2_000)
+        fun top(text: String) = rule.onNodeWithText(text, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot.top
+        val before = top("Reaching Ada's watch")
+        rule.runOnIdle { steps.value = PairingStep.Comparing }
+        repeat(3) { rule.mainClock.advanceTimeByFrame() }
+        assertEquals("no jump", before, top("Same number on both?"), 12f)
+        rule.mainClock.advanceTimeBy(2_000)
+        assertTrue("room for the line", top("Same number on both?") < before - 12f)
+    }
+
+    @Test
+    fun `every problem has its words, and a way on if there is one`() {
+        val center = PlayCenter(Connected)
+        start(center)
+        Problem.entries.forEach { problem ->
+            rule.runOnIdle { center.watch.value = Connected.copy(link = LinkState.Blocked(problem)) }
+            rule.waitForIdle()
+            rule.onNodeWithText(context.getString(problem.words.title)).assertIsDisplayed()
+            rule.onNodeWithText(context.getString(problem.words.text)).assertIsDisplayed()
+            val ways =
+                rule.onAllNodesWithText("Pair").fetchSemanticsNodes().size +
+                    rule.onAllNodesWithText("Try again").fetchSemanticsNodes().size
+            assertEquals("$problem", if (problem.canRetry) 1 else 0, ways)
+        }
+    }
+
+    @Test
+    fun `what failed is told where the state is, and goes away`() {
+        val center = PlayCenter(Connected).apply { answer = Outcome.Failed(Problem.NOT_REACHED) }
+        start(center)
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithContentDescription("Sync").performClick()
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.onNodeWithContentDescription("The watch did not answer").assertIsDisplayed()
+        rule.mainClock.advanceTimeBy(6_000)
+        rule.onNodeWithContentDescription("The watch did not answer").assertDoesNotExist()
+        rule.onNodeWithContentDescription("Connected, battery 82%").assertIsDisplayed()
+    }
+
+    @Test
+    fun `one pull on the day is one sync, and the day goes back to its place`() {
+        val center = PlayCenter(Connected).apply { answer = null }
+        start(center)
+        val day = rule.onNodeWithContentDescription("6,240 steps, of 8,000 steps")
+        fun top() = day.fetchSemanticsNode().boundsInRoot.top
+        fun pull(by: Dp) {
+            day.performTouchInput {
+                down(this.center)
+                repeat(10) { moveBy(Offset(0f, by.toPx() / 10)) }
+                advanceEventTime(500)
+                up()
+            }
+            rule.waitForIdle()
+        }
+        val rest = top()
+        pull(200.dp)
+        rule.onNodeWithContentDescription("Syncing", substring = true).assertIsDisplayed()
+        assertEquals(rest, top(), 0f)
+        pull(200.dp)
+        rule.runOnIdle { center.release(Outcome.Done) }
+        rule.waitForIdle()
+        rule.onNodeWithContentDescription("Connected, battery 82%").assertIsDisplayed()
+        pull(20.dp)
+        pull((-20).dp)
+        assertEquals(listOf("sync"), center.asked)
+        pull(200.dp)
+        assertEquals("a new pull is a new sync", listOf("sync", "sync"), center.asked)
+    }
+
+    @Test
+    fun `a watch that cannot be found does not offer it`() {
+        start(PlayCenter(Connected.copy(abilities = setOf(Ability.SETTINGS))))
+        tap("Watch")
+        rule.onNodeWithContentDescription("Find").assertDoesNotExist()
+    }
+
+    @Test
+    fun `the days speak for themselves and one is chosen by a tap`() {
+        start(PlayCenter(Connected))
+        tap("Activity")
+        val yesterday = PlayHistory().stepsOf(Day.minusDays(1))
+        rule.onNodeWithContentDescription(
+            "Yesterday, %,d steps".format(yesterday),
+        ).performSemanticsAction(SemanticsActions.OnClick) { assertTrue(it()) }
+        rule.waitForIdle()
+        rule.onNode(hasText("Yesterday") and hasText("%,d".format(yesterday))).assertIsDisplayed()
+    }
+
+    @Test
+    fun `whatever is pressed first stops the ringing`() {
+        val center = PlayCenter(Connected).apply { ringUntil.value = Now.plusSeconds(30).toInstant() }
+        rule.mainClock.autoAdvance = false
+        start(center)
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.onNodeWithText("Found it").assertIsEnabled().performClick()
+        assertNull(center.ringUntil.value)
+        rule.runOnIdle { center.ringUntil.value = Now.plusSeconds(30).toInstant() }
+        rule.waitForIdle()
+        rule.mainClock.advanceTimeBy(1_000)
+        rule.runOnUiThread { back.backCompleted() }
+        assertNull(center.ringUntil.value)
+    }
+
+    @Test
+    fun `at rest no place asks for a frame`() {
+        start(PlayCenter(Connected))
+        listOf("Today", "Activity", "Watch").forEach { place ->
+            rule.mainClock.autoAdvance = true
+            tap(place)
+            rule.mainClock.autoAdvance = false
+            rule.mainClock.advanceTimeBy(3_000)
+            rule.onRoot().captureToImage()
+            repeat(50) {
+                rule.mainClock.advanceTimeBy(100)
+                assertFalse("$place after ${it * 100} ms", rule.runOnUiThread { view.isDirty })
+            }
+        }
+    }
+
+    /** The largest step of a color, of 256, between neighbors in [row] of the picture. A shadow alone has none. */
+    private fun PixelMap.step(columns: IntRange, row: Int): Float = columns.maxOf { x ->
+        val (one, next) = this[x, row] to this[x + 1, row]
+        maxOf(abs(one.red - next.red), abs(one.green - next.green), abs(one.blue - next.blue)) * 255
+    }
+
+    private fun place(name: String) =
+        rule.onNode(hasText(name) and SemanticsMatcher.expectValue(SemanticsProperties.Role, Role.Tab))
+
+    @Test
+    fun `the shadow of the capsule is whole all the time it comes`() {
+        start(PlayCenter(Connected), dark = true)
+        listOf("Activity", "Watch").forEach { from ->
+            rule.mainClock.autoAdvance = true
+            place(from).performClick()
+            rule.waitForIdle()
+            rule.mainClock.autoAdvance = false
+            place("Today").performClick()
+            repeat(5) { rule.mainClock.advanceTimeByFrame() }
+            repeat(10) {
+                rule.mainClock.advanceTimeByFrame()
+                rule.mainClock.advanceTimeByFrame()
+                val capsule = rule.onNodeWithContentDescription("Connected, battery 82%").fetchSemanticsNode()
+                val corner = capsule.boundsInRoot.bottomRight.round()
+                // The glass is round: at the corner of its box, and right of it, there is only shadow
+                val step = rule.onRoot().captureToImage().toPixelMap().step(corner.x - 6..corner.x + 90, corner.y - 4)
+                assertTrue("a step of $step at $corner, coming from $from", step <= 5f)
+            }
+        }
+    }
+
+    /** Where the bar is narrower than the window, there is nothing beside it but its shadow. */
+    @Test
+    @Config(qualifiers = "w800dp-h914dp-420dpi")
+    fun `the shadow of the bar is whole while a sheet takes its place`() {
+        start(PlayCenter(Connected))
+        place("Watch").performClick()
+        rule.waitForIdle()
+        rule.onNodeWithText("Unpair").performScrollTo()
+        // The place begins 4 dp inside the bar
+        val box = place("Today").fetchSemanticsNode().boundsInRoot.inflate(with(rule.density) { 4.dp.toPx() })
+        rule.mainClock.autoAdvance = false
+        rule.onNodeWithText("Unpair").performClick()
+        repeat(4) { rule.mainClock.advanceTimeByFrame() }
+        val pixels = rule.onRoot().captureToImage().toPixelMap()
+        val (left, top) = box.topLeft.round()
+        val rows = top..top + with(rule.density) { 24.dp.roundToPx() }
+        val step = rows.maxOf { pixels.step(left - 130..left, it) }
+        val dark = rows.maxOf { (pixels[left - 130, it].green - pixels[left - 6, it].green) * 255 }
+        assertTrue("a step of $step", step <= 3f)
+        assertTrue("there is a shadow", dark > 5f)
+    }
+}

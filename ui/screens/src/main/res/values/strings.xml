@@ -1,0 +1,176 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Places and their actions. As short as possible: they stand below a symbol -->
+    <string name="place_today">Today</string>
+    <string name="place_activity">Activity</string>
+    <string name="place_watch">Watch</string>
+    <string name="action_sync">Sync</string>
+    <string name="action_connect">Connect</string>
+    <string name="action_find">Find</string>
+    <string name="action_stop">Stop</string>
+    <string name="action_pair">Pair</string>
+
+    <!-- Welcome and find -->
+    <string name="welcome_title">Your watch and your phone, side by side.</string>
+    <string name="welcome_text">Janus keeps the clock right and your steps safe. Everything stays on this phone.</string>
+    <string name="welcome_find">Find my watch</string>
+    <string name="welcome_permission">Next, Android asks about nearby devices. Janus needs that to find your watch, and for nothing else.</string>
+    <string name="welcome_refused">Without that permission Janus cannot find a watch. You can allow it in the settings.</string>
+    <string name="welcome_settings">Open settings</string>
+    <string name="welcome_off">Bluetooth is off.</string>
+    <string name="welcome_turn_on">Turn on Bluetooth</string>
+    <string name="welcome_missing">This phone has no Bluetooth Low Energy, so it cannot reach a watch.</string>
+    <string name="find_title">Looking around</string>
+    <string name="find_title_found">Tap your watch</string>
+    <string name="find_text">Hold the watch close, with its screen on.</string>
+    <string name="find_long">Nothing yet. Is the watch on, and not connected to another phone?</string>
+    <string name="find_near">very near</string>
+    <string name="find_far">further away</string>
+    <string name="find_known">paired before</string>
+
+    <!-- Pairing -->
+    <string name="pair_connecting">Reaching %1$s</string>
+    <string name="pair_connecting_text">Keep it close.</string>
+    <string name="pair_compare">Same number on both?</string>
+    <string name="pair_compare_where">Confirm in the pop-up here and on the watch.</string>
+    <string name="pair_compare_long">No pop-up here? Look in the notifications.</string>
+    <string name="pair_setting_up">Getting to know each other</string>
+    <string name="pair_setting_up_text">Setting the clock and reading your steps.</string>
+    <string name="pair_done">Ready</string>
+    <string name="pair_cancel">Cancel</string>
+    <string name="pair_again">Try again</string>
+    <string name="pair_other">Look for another</string>
+
+    <!-- Problems: what happened, and what to do -->
+    <string name="problem_key_title">Your watch does not know this phone</string>
+    <string name="problem_key_text">It may have been reset. Pair the two again. Your steps on this phone stay.</string>
+    <string name="problem_app_old_title">Janus is too old for this watch</string>
+    <string name="problem_app_old_text">Update Janus, then they understand each other again.</string>
+    <string name="problem_watch_old_title">The watch needs an update</string>
+    <string name="problem_watch_old_text">It runs an older JanusOS than this app can talk to. Update the watch first.</string>
+    <string name="problem_refused_title">Not paired</string>
+    <string name="problem_refused_text">The number was not confirmed on both. Compare again, and confirm within half a minute.</string>
+    <string name="problem_not_reached_title">The watch did not answer</string>
+    <string name="problem_not_reached_text">Bring it closer and turn its screen on.</string>
+    <string name="problem_not_connected_title">Not connected</string>
+    <string name="problem_not_connected_text">This works once the watch is connected.</string>
+    <string name="problem_watch_no_title">The watch said no</string>
+    <string name="problem_watch_no_text">Unlock it, or finish what is open on it, and try again.</string>
+    <string name="problem_failed_title">That did not work</string>
+    <string name="problem_failed_text">Try again. If it keeps failing, turn Bluetooth off and on.</string>
+
+    <!-- The connection -->
+    <string name="link_connected">Connected</string>
+    <string name="link_syncing">Syncing</string>
+    <string name="link_connecting">Connecting</string>
+    <string name="link_searching">Looking for the watch</string>
+    <string name="link_off">Disconnected</string>
+    <string name="link_blocked">Needs you</string>
+    <string name="link_bluetooth_off">Bluetooth is off</string>
+    <string name="link_not_allowed">Bluetooth not allowed</string>
+    <string name="link_battery">%1$s, battery %2$s</string>
+    <string name="link_searching_note">Since %1$s. It connects by itself when it is near.</string>
+    <string name="link_off_title">Disconnected by you</string>
+    <string name="link_off_text">The watch keeps counting. Connect to bring it all over.</string>
+    <string name="link_bluetooth_off_text">Turn it on, and the watch comes back by itself.</string>
+    <string name="link_not_allowed_text">Janus may no longer use nearby devices. Allow it to reach your watch.</string>
+    <string name="link_allow">Allow</string>
+
+    <!-- Today -->
+    <plurals name="today_steps">
+        <item quantity="one">%1$s step</item>
+        <item quantity="other">%1$s steps</item>
+    </plurals>
+    <plurals name="today_of">
+        <item quantity="one">of %1$s step</item>
+        <item quantity="other">of %1$s steps</item>
+    </plurals>
+    <string name="today_reached">Goal reached</string>
+    <string name="today_as_of">As of %1$s</string>
+    <string name="today_hours">Through the day</string>
+    <string name="today_heart">Heart rate</string>
+    <string name="today_heart_unit">bpm</string>
+    <string name="today_distance">Distance</string>
+    <string name="today_energy">Active energy</string>
+    <string name="today_none_title">No steps yet</string>
+    <string name="today_none_text">They come over as soon as the watch is connected.</string>
+    <string name="today_none_connected">The first ones show up here by themselves.</string>
+
+    <!-- Activity -->
+    <string name="range_week">Week</string>
+    <string name="range_month">Month</string>
+    <string name="range_earlier">Earlier</string>
+    <string name="range_later">Later</string>
+    <string name="activity_chart_week">Steps by day, a week</string>
+    <string name="activity_chart_month">Steps by day, a month</string>
+    <string name="activity_goal">Goal %1$s</string>
+    <string name="activity_average">On average %1$s steps a day.</string>
+    <string name="activity_best">Your best was %1$s with %2$s.</string>
+    <string name="activity_hours">By the hour</string>
+    <string name="activity_hours_none">No steps on this day.</string>
+    <string name="activity_hours_most">Most between %1$s and %2$s</string>
+    <string name="activity_hour">%1$s to %2$s</string>
+    <string name="activity_spoken">%1$s, %2$s</string>
+    <string name="activity_today">Today</string>
+    <string name="activity_yesterday">Yesterday</string>
+    <string name="activity_none_title">Your days go here</string>
+    <string name="activity_none_text">After the first sync you see each day, and every hour of it.</string>
+
+    <!-- The watch -->
+    <string name="watch_picture">Your watch, %1$s</string>
+    <string name="watch_picture_steps">Your watch, %1$s, %2$s</string>
+    <string name="watch_keep">Stay connected</string>
+    <string name="watch_keep_note">Turn off to free the watch for other devices</string>
+    <string name="watch_settings">Settings</string>
+    <string name="watch_about">About</string>
+    <string name="watch_unpair">Unpair</string>
+    <string name="watch_unpair_title">Unpair %1$s?</string>
+    <string name="watch_unpair_text">Phone and watch forget each other, and the watch sends no more steps. Those on this phone stay. You can pair again at any time.</string>
+    <string name="watch_unpair_keep">Keep it</string>
+    <string name="watch_finding">It buzzes now</string>
+    <string name="watch_battery">Battery %1$s</string>
+    <string name="watch_charging">Charging, %1$s</string>
+    <string name="watch_full">Fully charged</string>
+
+    <!-- Settings -->
+    <string name="settings_offline">These are the last known settings. Connect the watch to change them.</string>
+    <string name="settings_none">The settings appear once the watch is connected.</string>
+    <string name="settings_screen">Screen</string>
+    <string name="settings_brightness">Brightness</string>
+    <string name="settings_raise">Raise to wake</string>
+    <string name="settings_raise_note">Lift your wrist to see the time</string>
+    <string name="settings_timeout">Turns off after</string>
+    <string name="settings_timeout_auto">Automatic</string>
+    <string name="settings_timeout_auto_note">The watch decides</string>
+    <string name="settings_time">Time and language</string>
+    <string name="settings_24h">24-hour clock</string>
+    <string name="settings_language">Language</string>
+    <string name="settings_you">You and your watch</string>
+    <string name="settings_goal">Daily goal</string>
+    <string name="settings_goal_unit">steps a day</string>
+    <string name="settings_name">Name</string>
+    <string name="settings_name_note">Other devices see the watch by this name</string>
+    <string name="settings_set">Set</string>
+
+    <!-- About -->
+    <string name="about_model">Model</string>
+    <string name="about_firmware">JanusOS</string>
+    <string name="about_serial">Serial number</string>
+    <string name="about_synced">Last sync</string>
+    <string name="about_never">Not yet</string>
+    <string name="about_app">This app</string>
+    <string name="about_version">Janus</string>
+    <string name="about_private">Everything stays on this phone. Janus has no access to the network.</string>
+    <string name="about_licence">Free software under the GNU General Public License, version 3.</string>
+    <string name="about_font">Typeface: Instrument Sans</string>
+
+    <!-- The watch looks for the phone -->
+    <string name="ring_title">Here I am</string>
+    <string name="ring_text">%1$s is looking for this phone.</string>
+    <string name="ring_stop">Found it</string>
+
+    <!-- Between two sentences, and between two parts of a state -->
+    <string name="sentence_gap">\u0020</string>
+    <string name="state_gap">\u0020·\u0020</string>
+</resources>

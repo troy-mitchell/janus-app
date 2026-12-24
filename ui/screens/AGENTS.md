@@ -1,0 +1,33 @@
+# Developing ui:screens
+
+The screens, the way between them, and every text of the app. It sees `core:model` and
+`ui:glass`, never the protocol, Bluetooth or the database. The app calls one function,
+`JanusApp`, and implements one interface, `BluetoothAccess`.
+
+- `JanusModel` is the one view model. `PairingModel`, `WatchModel` and `ActivityModel` hold
+  the state, plain classes in its scope. The `…View` types are what a screen shows, made by functions without side
+  effects. A screen gets a view and callbacks, nothing else.
+- `Condition` is the one place that turns radio, link and sync into what the user is
+  told, and `Problem.words` the one that gives a problem its words and its way out.
+- `Formats` writes every number, date and unit. Do not put a unit or a number format into
+  a text.
+- `src/play` is a played watch for the tests and for the gallery in `src/androidTest`. Its
+  data is made up. Never put data of a real person or watch there.
+
+## Rules
+
+- Each screen has one thing that is largest, and what is touched is in the lower half.
+- A value the watch does not have is not there. An old one says how old it is. A setting
+  shows the old value until the watch has confirmed the new one.
+- A state the user can do something about offers it, one tap away.
+- Texts are in `values` and `values-zh`, short, and as a person would say them. A new one
+  is written in both languages, not translated word by word.
+- What floats and fades does so in a `shadowLayer`, as the capsule and the bar in `JanusApp`. `fadeIn` is for pages,
+  which fill the window.
+- What takes something away asks first and says what is lost, in one sentence.
+
+## Verify
+
+`./gradlew :ui:screens:check` runs the tests, compares the pictures and runs lint. A new
+screen gets a picture in light, dark, Chinese, 200 % text and on a small phone. See
+[testing](../../docs/testing.md) for how to record them and how to start the gallery.

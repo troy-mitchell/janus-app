@@ -1,0 +1,162 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="place_today">今天</string>
+    <string name="place_activity">活动</string>
+    <string name="place_watch">手表</string>
+    <string name="action_sync">同步</string>
+    <string name="action_connect">连接</string>
+    <string name="action_find">查找</string>
+    <string name="action_stop">停止</string>
+    <string name="action_pair">配对</string>
+
+    <string name="welcome_title">手表和手机，从此同行。</string>
+    <string name="welcome_text">Janus 帮手表对时，替你保存步数。所有数据只留在这部手机上。</string>
+    <string name="welcome_find">查找我的手表</string>
+    <string name="welcome_permission">接下来系统会询问“附近的设备”权限。Janus 只用它来找到你的手表。</string>
+    <string name="welcome_refused">没有这项权限，Janus 找不到手表。你可以在设置里允许它。</string>
+    <string name="welcome_settings">打开设置</string>
+    <string name="welcome_off">蓝牙没有打开。</string>
+    <string name="welcome_turn_on">打开蓝牙</string>
+    <string name="welcome_missing">这部手机不支持低功耗蓝牙，无法连接手表。</string>
+    <string name="find_title">正在寻找</string>
+    <string name="find_title_found">点一下你的手表</string>
+    <string name="find_text">把手表拿近一些，并点亮屏幕。</string>
+    <string name="find_long">还没找到。手表开机了吗？是不是正连着别的手机？</string>
+    <string name="find_near">就在旁边</string>
+    <string name="find_far">稍远一些</string>
+    <string name="find_known">以前配对过</string>
+
+    <string name="pair_connecting">正在连接 %1$s</string>
+    <string name="pair_connecting_text">请把手表放在旁边。</string>
+    <string name="pair_compare">两边的数字一样吗？</string>
+    <string name="pair_compare_where">请在手机弹窗和手表上分别确认。</string>
+    <string name="pair_compare_long">没看到弹窗？请查看通知栏。</string>
+    <string name="pair_setting_up">正在互相认识</string>
+    <string name="pair_setting_up_text">对好时间，读取步数。</string>
+    <string name="pair_done">好了</string>
+    <string name="pair_cancel">取消</string>
+    <string name="pair_again">再试一次</string>
+    <string name="pair_other">找另一块手表</string>
+
+    <string name="problem_key_title">手表不认识这部手机了</string>
+    <string name="problem_key_text">手表可能被重置过。重新配对即可，手机里的步数都还在。</string>
+    <string name="problem_app_old_title">Janus 的版本太旧</string>
+    <string name="problem_app_old_text">更新 Janus 后就能继续使用这块手表。</string>
+    <string name="problem_watch_old_title">手表需要更新</string>
+    <string name="problem_watch_old_text">手表上的 JanusOS 版本太旧，请先更新手表。</string>
+    <string name="problem_refused_title">没有配对</string>
+    <string name="problem_refused_text">有一边没有确认数字。请再比对一次，并在半分钟内确认。</string>
+    <string name="problem_not_reached_title">手表没有回应</string>
+    <string name="problem_not_reached_text">把它拿近一些，并点亮屏幕。</string>
+    <string name="problem_not_connected_title">没有连接</string>
+    <string name="problem_not_connected_text">连上手表后才能这样做。</string>
+    <string name="problem_watch_no_title">手表拒绝了</string>
+    <string name="problem_watch_no_text">请先解锁手表，或处理完上面的事情再试。</string>
+    <string name="problem_failed_title">没有成功</string>
+    <string name="problem_failed_text">请再试一次。如果还是不行，把蓝牙关掉再打开。</string>
+
+    <string name="link_connected">已连接</string>
+    <string name="link_syncing">正在同步</string>
+    <string name="link_connecting">正在连接</string>
+    <string name="link_searching">正在寻找手表</string>
+    <string name="link_off">已断开</string>
+    <string name="link_blocked">需要处理</string>
+    <string name="link_bluetooth_off">蓝牙已关闭</string>
+    <string name="link_not_allowed">没有蓝牙权限</string>
+    <string name="link_battery">%1$s，电量 %2$s</string>
+    <string name="link_searching_note">从 %1$s 开始。手表靠近后会自动连接。</string>
+    <string name="link_off_title">你断开了连接</string>
+    <string name="link_off_text">手表还在计步，连上后会全部传过来。</string>
+    <string name="link_bluetooth_off_text">打开蓝牙，手表会自动连回来。</string>
+    <string name="link_not_allowed_text">Janus 不能再使用附近的设备。允许后才能连接手表。</string>
+    <string name="link_allow">允许</string>
+
+    <plurals name="today_steps">
+        <item quantity="other">%1$s 步</item>
+    </plurals>
+    <plurals name="today_of">
+        <item quantity="other">目标 %1$s 步</item>
+    </plurals>
+    <string name="today_reached">目标达成</string>
+    <string name="today_as_of">截至%1$s</string>
+    <string name="today_hours">这一天</string>
+    <string name="today_heart">心率</string>
+    <string name="today_heart_unit">次/分</string>
+    <string name="today_distance">距离</string>
+    <string name="today_energy">活动消耗</string>
+    <string name="today_none_title">还没有步数</string>
+    <string name="today_none_text">连上手表后，步数会马上传过来。</string>
+    <string name="today_none_connected">走几步，这里就会显示。</string>
+
+    <string name="range_week">周</string>
+    <string name="range_month">月</string>
+    <string name="range_earlier">更早</string>
+    <string name="range_later">更晚</string>
+    <string name="activity_chart_week">一周每天的步数</string>
+    <string name="activity_chart_month">一个月每天的步数</string>
+    <string name="activity_goal">目标 %1$s</string>
+    <string name="activity_average">平均每天 %1$s 步。</string>
+    <string name="activity_best">走得最多的是%1$s，%2$s 步。</string>
+    <string name="activity_hours">按小时</string>
+    <string name="activity_hours_none">这一天没有步数。</string>
+    <string name="activity_hours_most">%1$s到%2$s走得最多</string>
+    <string name="activity_hour">%1$s到%2$s</string>
+    <string name="activity_spoken">%1$s，%2$s</string>
+    <string name="activity_today">今天</string>
+    <string name="activity_yesterday">昨天</string>
+    <string name="activity_none_title">这里会有你的每一天</string>
+    <string name="activity_none_text">第一次同步后，就能看到每天、每小时的步数。</string>
+
+    <string name="watch_picture">你的手表，%1$s</string>
+    <string name="watch_picture_steps">你的手表，%1$s，%2$s</string>
+    <string name="watch_keep">保持连接</string>
+    <string name="watch_keep_note">关闭后，其他设备可以连接手表</string>
+    <string name="watch_settings">设置</string>
+    <string name="watch_about">关于</string>
+    <string name="watch_unpair">取消配对</string>
+    <string name="watch_unpair_title">取消与 %1$s 的配对？</string>
+    <string name="watch_unpair_text">手机和手表会忘记彼此，手表不再传来步数。手机里已有的步数会保留。以后随时可以重新配对。</string>
+    <string name="watch_unpair_keep">保留</string>
+    <string name="watch_finding">手表正在振动</string>
+    <string name="watch_battery">电量 %1$s</string>
+    <string name="watch_charging">正在充电，%1$s</string>
+    <string name="watch_full">已充满</string>
+
+    <string name="settings_offline">这是上次读到的设置。连上手表后才能修改。</string>
+    <string name="settings_none">连上手表后，这里会显示它的设置。</string>
+    <string name="settings_screen">屏幕</string>
+    <string name="settings_brightness">亮度</string>
+    <string name="settings_raise">抬腕亮屏</string>
+    <string name="settings_raise_note">抬起手腕就能看时间</string>
+    <string name="settings_timeout">自动熄屏</string>
+    <string name="settings_timeout_auto">自动</string>
+    <string name="settings_timeout_auto_note">由手表决定</string>
+    <string name="settings_time">时间与语言</string>
+    <string name="settings_24h">24 小时制</string>
+    <string name="settings_language">语言</string>
+    <string name="settings_you">你和手表</string>
+    <string name="settings_goal">每日目标</string>
+    <string name="settings_goal_unit">步／天</string>
+    <string name="settings_name">名称</string>
+    <string name="settings_name_note">其他设备会看到这个名字</string>
+    <string name="settings_set">设定</string>
+
+    <string name="about_model">型号</string>
+    <string name="about_firmware">JanusOS</string>
+    <string name="about_serial">序列号</string>
+    <string name="about_synced">上次同步</string>
+    <string name="about_never">还没有</string>
+    <string name="about_app">这个应用</string>
+    <string name="about_version">Janus</string>
+    <string name="about_private">所有数据只留在这部手机上。Janus 没有网络权限。</string>
+    <string name="about_licence">自由软件，采用 GNU 通用公共许可证第 3 版。</string>
+    <string name="about_font">字体：Instrument Sans</string>
+
+    <string name="ring_title">我在这里</string>
+    <string name="ring_text">%1$s 正在找这部手机。</string>
+    <string name="ring_stop">找到了</string>
+
+    <string name="sentence_gap"></string>
+    <string name="state_gap">\u0020·\u0020</string>
+</resources>
