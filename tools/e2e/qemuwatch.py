@@ -275,6 +275,9 @@ class QemuWatch(Watch):
         self.counter += steps
         self.send(f'health 72 {self.counter}')
 
+    def do_find(self):
+        self.send('dc call phone/locate_stop')
+
     def do_ring(self, seconds):
         self.send(f'dc call phone/find seconds={seconds}')
 

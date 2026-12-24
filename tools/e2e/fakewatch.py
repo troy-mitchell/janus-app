@@ -11,6 +11,7 @@ import argparse
 import asyncio
 import datetime
 import json
+import math
 import pathlib
 import sys
 import tempfile
@@ -79,6 +80,7 @@ class State:
         self.battery = 73
         self.platform = 0
         self.brightness, self.raise_to_wake, self.goal = 60, True, 8000
+        self.search_ends = 0
         self.history_id = 4711
         self.buckets = {}
         # A walk every full hour from 8 to 20, UTC, on each day before this one
@@ -111,6 +113,9 @@ class State:
     def charge(self):
         return pb['device'].Battery(percent=self.battery, state=1, external_power=False)
 
+    def locating(self):
+        return pb['device'].Locating(remaining_s=max(0, math.ceil(self.search_ends - time.monotonic())))
+
 
 class Session:
     """From the subscription to its end."""
@@ -120,6 +125,7 @@ class Session:
         self.endpoint = jcp.Endpoint(connection.att_mtu - 3, WINDOW, MAX_MESSAGE)
         self.greeted, self.listening = False, set()
         self.requests = 0
+        self.search = None
         self.out = asyncio.Queue()
         self.sender = asyncio.create_task(self.send())
 
@@ -157,6 +163,8 @@ class Session:
 
     def end(self):
         self.sender.cancel()
+        if self.search:
+            self.search.cancel()
 
     def message(self, channel, message):
         if message.kind == jcp.Kind.RESPONSE:
@@ -214,13 +222,14 @@ class Session:
         return pb['core'].SubscribeResponse(subscriptions=request.subscriptions)
 
     def tell(self, service):
-        """The event of the service's one state."""
-        states = {jcp.Service.DEVICE: self.state.charge, jcp.Service.ACTIVITY: self.state.today,
-                  jcp.Service.SETTINGS: self.state.settings}
-        if service not in self.listening or service not in states:
+        """The events of the service's states."""
+        states = {jcp.Service.DEVICE: (self.state.charge, self.state.locating),
+                  jcp.Service.ACTIVITY: (self.state.today,), jcp.Service.SETTINGS: (self.state.settings,)}
+        if service not in self.listening:
             return
-        self.endpoint.out.queue(jcp.encode_message(jcp.Message(
-            jcp.Kind.EVENT, 0, service, 0x8001, 0, states[service]().SerializeToString())))
+        for event, state in enumerate(states.get(service, ()), 0x8001):
+            self.endpoint.out.queue(jcp.encode_message(jcp.Message(
+                jcp.Kind.EVENT, 0, service, event, 0, state().SerializeToString())))
         self.flush()
 
     def ping(self, payload):
@@ -233,8 +242,18 @@ class Session:
         return self.state.charge()
 
     def locate(self, payload):
-        say('located', seconds=pb['device'].LocateRequest.FromString(payload).duration_s)
+        self.draw_attention(pb['device'].LocateRequest.FromString(payload).duration_s)
         return pb['core'].Ping()
+
+    def draw_attention(self, seconds):
+        """For so many seconds, 0 to stop, and tell the phone after the answer."""
+        if self.search:
+            self.search.cancel()
+        loop = asyncio.get_running_loop()
+        self.search = loop.call_later(seconds, self.draw_attention, 0) if seconds else None
+        self.state.search_ends = time.monotonic() + seconds
+        say('located', seconds=seconds)
+        loop.call_soon(self.tell, jcp.Service.DEVICE)
 
     def set_time(self, payload):
         request, clock = pb['time'].SetTimeRequest.FromString(payload), self.state.clock
@@ -455,6 +474,10 @@ class Watch(Connection.Listener):
         self.state.walk(steps)
         if self.session:
             self.session.tell(jcp.Service.ACTIVITY)
+
+    async def do_find(self):
+        """Somebody has found the watch and touches it."""
+        self.session.draw_attention(0)
 
     async def do_ring(self, seconds):
         """The wearer looks for the phone. 0 stops it."""

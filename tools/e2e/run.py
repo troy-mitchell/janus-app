@@ -305,8 +305,26 @@ class Test:
     def step_find_the_watch_by_its_buzz(self):
         self.phone.told('locate')
         check(self.watch.expect('located')['seconds'] > 0, 'it buzzes')
+        self.phone.until('the app says so', lambda state: state['watch']['locating'], 5)
         self.phone.told('locate', 'off')
         check(self.watch.expect('located')['seconds'] == 0, 'it stops')
+        self.phone.until('the app says so', lambda state: not state['watch']['locating'], 5)
+
+    def step_the_watch_is_found(self):
+        """Who finds the watch touches it. The app hears of it long before the time is up, in the
+        background too, where it asks for rare events."""
+        for place in ('open', 'closed'):
+            if place == 'closed':
+                self.phone.shell('input keyevent KEYCODE_HOME')
+                time.sleep(2)
+            self.watch.quiet()
+            self.phone.told('locate')
+            check(self.watch.expect('located')['seconds'] > 0, f'it buzzes, the app {place}')
+            self.phone.until('the app says so', lambda state: state['watch']['locating'], 5)
+            self.watch.do('find')
+            check(self.watch.expect('located')['seconds'] == 0, 'found')
+            self.phone.until('the app knows', lambda state: not state['watch']['locating'], 5)
+        self.phone.open_app()
 
     def step_find_the_phone(self):
         """With the app closed the notification has the button."""
