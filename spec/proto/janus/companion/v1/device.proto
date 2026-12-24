@@ -36,3 +36,8 @@ message LocateRequest {
   // 1 to 30, 0 to stop.
   uint32 duration_s = 1;
 }
+
+message Locating {
+  // For how much longer the watch draws attention, rounded up. 0: it does not.
+  uint32 remaining_s = 1;
+}

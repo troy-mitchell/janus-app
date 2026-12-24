@@ -217,6 +217,30 @@
    "hex": "0000010002000800080a"
   },
   {
+   "name": "LocateChanged, it begins",
+   "kind": "EVENT",
+   "status": "OK",
+   "service": 1,
+   "method": 32770,
+   "id": 0,
+   "type": "Locating",
+   "payload": {
+    "remaining_s": 10
+   },
+   "hex": "0200010002800000080a"
+  },
+  {
+   "name": "LocateChanged, the watch was found",
+   "kind": "EVENT",
+   "status": "OK",
+   "service": 1,
+   "method": 32770,
+   "id": 0,
+   "type": "Locating",
+   "payload": {},
+   "hex": "0200010002800000"
+  },
+  {
    "name": "SetTime",
    "kind": "REQUEST",
    "status": "OK",

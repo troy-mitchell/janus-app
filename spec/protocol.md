@@ -343,6 +343,8 @@ the shortest time between two events of the same number.
 - When something changes sooner than that, the watch sends the latest value once
   the time is over. A state is never lost, only delayed. Events that are
   occurrences, not states, are not thinned out.
+- A state marked "at once" is not delayed. It changes rarely, and a user waits
+  for it.
 - The watch may raise the time. It answers with the times it uses.
 - After a new subscription, the watch sends the current value of each state of
   the service, once.
@@ -403,6 +405,7 @@ removes the bond on its side.
 | 1 | `GetBattery` | P→W | Empty | `Battery` |
 | 2 | `Locate` | P→W | `LocateRequest` | Empty |
 | 0x8001 | `BatteryChanged` | Event, state | `Battery` | |
+| 0x8002 | `LocateChanged` | Event, state, at once | `Locating` | |
 
 `Battery.percent` is from 0 to 100. `external_power` is separate from `state`: a full
 watch on its charger has both `FULL` and external power, and a charger that
@@ -411,6 +414,12 @@ stopped for heat has external power without `CHARGING`.
 `Locate` has the watch draw attention, with its motor and its screen, for
 `duration_s` seconds, at most 30. 0 stops it. A user of the watch who touches it
 stops it as well. Feature bit 0: `Locate` is available.
+
+`LocateChanged` says for how many more seconds the watch does so: when it begins,
+when another `Locate` changes the time, and with 0 when it is over, because the
+time is up or either user has stopped it. The app shows what the watch says and
+does not count the time itself. When the session ends, the app no longer knows:
+the watch goes on until its time is up.
 
 ### `time` (0x0002)
 

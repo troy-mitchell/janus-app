@@ -8,6 +8,7 @@ import janus.companion.v1.HelloRequest
 import janus.companion.v1.HelloResponse
 import janus.companion.v1.Limits
 import janus.companion.v1.LocateRequest
+import janus.companion.v1.Locating
 import janus.companion.v1.Ping
 import janus.companion.v1.ReadHistoryRequest
 import janus.companion.v1.ReadHistoryResponse
@@ -80,6 +81,9 @@ object DeviceService {
         it.duration_s in 0..LOCATE_MAX
     }
     val BATTERY_CHANGED = Event(ID, 0x8001, Battery.ADAPTER)
+
+    /** The only word on how a [LOCATE] has ended. It comes at once, whatever time was asked for. */
+    val LOCATE_CHANGED = Event(ID, 0x8002, Locating.ADAPTER)
 }
 
 object TimeService {
