@@ -25,6 +25,7 @@ import janus.companion.v1.Settings
 import janus.companion.v1.SubscribeRequest
 import janus.companion.v1.SubscribeResponse
 import janus.companion.v1.Time
+import janus.companion.v1.TimeSettings
 import janus.companion.v1.Today
 import java.time.DateTimeException
 import java.time.Instant
@@ -97,6 +98,7 @@ class FakeWatch(
             locale = LocaleSettings(language = "en", hour12 = false),
             device = DeviceSettings(name = "Janus"),
             goals = GoalSettings(steps = 8000),
+            time = TimeSettings(automatic = true),
         ),
     )
 
@@ -120,6 +122,10 @@ class FakeWatch(
 
     /** It has the key of the phone. */
     var knowsPhone = false
+        set(value) {
+            field = value
+            if (!value) changeSettings(Settings())
+        }
 
     /** Changes when the watch loses its history. */
     var historyId = 7
@@ -248,7 +254,9 @@ class FakeWatch(
 
     /** The watch's user, or its small web page: change settings on the watch itself. */
     fun changeSettings(change: Settings) {
-        settings.value = settings.value.with(change)
+        val changed = settings.value.with(change)
+        // The next phone begins with the switch on
+        settings.value = if (knowsPhone) changed else changed.with(Settings(time = TimeSettings(automatic = true)))
         today.value = today.value.copy(step_goal = settings.value.goals?.steps)
     }
 
@@ -390,13 +398,15 @@ class FakeWatch(
 
                     ActivityService.ID -> tell(ActivityService.TODAY_CHANGED, today)
 
-                    SettingsService.ID -> tell(SettingsService.CHANGED, settings)
+                    SettingsService.ID -> tell(SettingsService.CHANGED, settings, Duration.ZERO)
                 }
             }
             return SubscribeResponse(accepted)
         }
 
         private fun setTime(request: SetTimeRequest): SetTimeResponse {
+            val byHand = settings.value.time?.automatic == false
+            if (byHand) throw RefusedException(Status.DENIED, "its user sets the clock")
             val time = Instant.ofEpochMilli(request.unix_ms)
             val correction = java.time.Duration.between(time(), time)
             val named = try {
@@ -462,4 +472,5 @@ private fun Settings.with(change: Settings) = Settings(
     ),
     device = device?.copy(name = change.device?.name ?: device?.name),
     goals = goals?.copy(steps = change.goals?.steps ?: goals?.steps),
+    time = time?.copy(automatic = change.time?.automatic ?: time?.automatic),
 )

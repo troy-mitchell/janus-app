@@ -80,6 +80,8 @@ class State:
         self.battery = 73
         self.platform = 0
         self.brightness, self.raise_to_wake, self.goal = 60, True, 8000
+        # Whether the phone sets the clock, and how often it wanted to while it may not
+        self.automatic, self.refused = True, 0
         self.search_ends = 0
         self.history_id = 4711
         self.buckets = {}
@@ -108,6 +110,7 @@ class State:
         found.display.brightness, found.display.raise_to_wake = self.brightness, self.raise_to_wake
         found.locale.language, found.locale.hour12 = 'en', False
         found.device.name, found.goals.steps = self.name, self.goal
+        found.time.automatic = self.automatic
         return found
 
     def charge(self):
@@ -159,7 +162,7 @@ class Session:
 
     def forgotten(self):
         """Either user wanted it. The phone hears of it before the key goes."""
-        self.close(jcp.Reason.FORGOTTEN, then=self.watch.device.keystore.delete_all)
+        self.close(jcp.Reason.FORGOTTEN, then=self.watch.lose_phone)
 
     def end(self):
         self.sender.cancel()
@@ -256,6 +259,9 @@ class Session:
         loop.call_soon(self.tell, jcp.Service.DEVICE)
 
     def set_time(self, payload):
+        if not self.state.automatic:
+            self.state.refused += 1
+            raise Refused(jcp.Status.DENIED)
         request, clock = pb['time'].SetTimeRequest.FromString(payload), self.state.clock
         correction = request.unix_ms / 1000 - clock.now()
         clock.error += correction
@@ -297,6 +303,8 @@ class Session:
             self.state.brightness = request.display.brightness
         if request.goals.HasField('steps'):
             self.state.goal = request.goals.steps
+        if request.time.HasField('automatic'):
+            self.state.automatic = request.time.automatic
         asyncio.get_running_loop().call_soon(self.tell, jcp.Service.SETTINGS)
         return self.state.settings()
 
@@ -438,6 +446,11 @@ class Watch(Connection.Listener):
             await self.do_drop()
         asyncio.create_task(wait())
 
+    async def lose_phone(self):
+        """The next one begins with the switch on: nothing else sets the clock."""
+        await self.device.keystore.delete_all()
+        self.state.automatic = True
+
     # The commands
 
     async def do_answer(self, yes=True):
@@ -479,6 +492,12 @@ class Watch(Connection.Listener):
         """Somebody has found the watch and touches it."""
         self.session.draw_attention(0)
 
+    async def do_automatic(self, on):
+        """The wearer lets the phone set the clock, or does it alone."""
+        self.state.automatic = on
+        if self.session:
+            self.session.tell(jcp.Service.SETTINGS)
+
     async def do_ring(self, seconds):
         """The wearer looks for the phone. 0 stops it."""
         self.session.ring(seconds)
@@ -488,18 +507,19 @@ class Watch(Connection.Listener):
         if self.session:
             self.session.forgotten()
         else:
-            await self.device.keystore.delete_all()
+            await self.lose_phone()
 
     async def do_lose_keys(self):
         """Without a word, as after a new installation."""
-        await self.device.keystore.delete_all()
+        await self.lose_phone()
         await self.do_drop()
 
     async def do_facts(self):
         """What run.py's Watch.facts() returns."""
         state = self.state
         say('facts', steps=sum(state.buckets.values()), battery=state.battery, brightness=state.brightness,
-            behind=round(time.time() - state.clock.now()), offset=state.clock.offset, platform=state.platform)
+            behind=round(time.time() - state.clock.now()), offset=state.clock.offset, platform=state.platform,
+            automatic=state.automatic, refused=state.refused)
 
 
 async def main():

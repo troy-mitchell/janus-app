@@ -63,6 +63,8 @@ data class WatchSettings(
     val screenTimeout: Int? = null,
     val language: String? = null,
     val hour12: Boolean? = null,
+    /** The phone sets the clock and the zone. False: the user of the watch does. */
+    val automaticTime: Boolean? = null,
     val stepGoal: Int? = null,
     /** Those the watch has, for a choice of [language]. */
     val languages: List<Language> = emptyList(),
@@ -76,6 +78,7 @@ data class SettingsChange(
     val screenTimeout: Int? = null,
     val language: String? = null,
     val hour12: Boolean? = null,
+    val automaticTime: Boolean? = null,
     val stepGoal: Int? = null,
 )
 

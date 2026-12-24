@@ -296,6 +296,36 @@ class Test:
             self.phone.shell(f'cmd alarm set-timezone {before}')
         self.watch.expect('time')
 
+    def step_the_user_sets_the_clock(self):
+        """While the switch is off, turned on either side, the phone travels and does not even ask. The time
+        comes at once when it is on again."""
+        first = self.watch.facts()
+        if first['automatic'] is None:
+            return
+        home = self.phone.shell('getprop persist.sys.timezone').strip()
+        travels = (
+            ('Asia/Tokyo', 540, lambda on: self.phone.told('automatic-time', 'on' if on else 'off')),
+            (home, first['offset'], lambda on: self.watch.do('automatic', on=on)),
+        )
+        try:
+            for zone, offset, turn in travels:
+                turn(False)
+                self.phone.until('the switch is off', lambda state: state['watch']['automaticTime'] is False, 5)
+                before = self.watch.facts()
+                check(before['automatic'] is False, 'both say so')
+                self.phone.shell(f'cmd alarm set-timezone {zone}')
+                time.sleep(4)
+                after = self.watch.facts()
+                check(after['offset'] == before['offset'], f'the zone is {after["offset"]}, and was {before["offset"]}')
+                check(after['refused'] == before['refused'], 'the phone asks all the same')
+                self.watch.quiet()
+                turn(True)
+                self.watch.expect('time', 5)
+                self.phone.until('the switch is on', lambda state: state['watch']['automaticTime'], 5)
+                check(self.watch.facts()['offset'] == offset, 'the zone on the watch')
+        finally:
+            self.phone.shell(f'cmd alarm set-timezone {home}')
+
     def step_the_service_runs(self):
         # 0x10 is FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE
         service = self.phone.service()

@@ -162,20 +162,12 @@ internal class JanusSession(
     }
 
     override suspend fun listen(attention: Attention) {
-        val gaps = when (attention) {
-            Attention.WATCHING -> mapOf(
-                DeviceService.ID to 1.seconds,
-                ActivityService.ID to 1.seconds,
-                // Somebody may be holding both and trying
-                SettingsService.ID to 0.seconds,
-            )
-
-            Attention.RESTING -> mapOf(
-                DeviceService.ID to 15.minutes,
-                ActivityService.ID to 15.minutes,
-                SettingsService.ID to 1.minutes,
-            )
+        val gap = when (attention) {
+            Attention.WATCHING -> 1.seconds
+            Attention.RESTING -> 15.minutes
         }
+        // The settings change rarely and come at once in any case
+        val gaps = mapOf(DeviceService.ID to gap, ActivityService.ID to gap, SettingsService.ID to 0.seconds)
         val wanted = gaps.filterKeys { session.serves(it) }
             .map { (service, gap) -> Subscription(service, gap.inWholeMilliseconds.toInt()) }
         ask(CoreService.SUBSCRIBE, SubscribeRequest(wanted))

@@ -172,6 +172,12 @@ your watch. If the connection goes while the page is open, the last known values
 read. A question comes as a sheet of glass at the thumb, not as a dialog in the middle. A
 number is set on a ruler that moves under the finger.
 
+The switch *Set time automatically* stands above the 24-hour clock: first whose time it is, then
+how it is written. Its second line names this phone as the one the time comes from. Whoever turns it off
+sets the clock on the watch: the app has nothing for that, and says nothing about a time that is
+not sent. A watch without the switch has no such row and gets the time as ever. The drawn watch
+keeps the time of the phone: it is a picture of the watch, and nobody reads the clock from it.
+
 **Ringing.** While the watch looks for the phone, the whole screen is the button that stops it.
 
 The navigation is one floating glass bar with three places at the lower edge, and beside

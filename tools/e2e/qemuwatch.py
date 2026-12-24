@@ -254,6 +254,8 @@ class QemuWatch(Watch):
             'offset': int(clock['utc_offset_min']),
             'steps': int(self.get('health/steps')['steps']),
             'platform': int(self.get('phone/link')['platform']),
+            'automatic': {'0': False, '1': True}.get(self.get('settings/time').get('automatic')),
+            'refused': None,
         }
 
     def do(self, command, **about):
@@ -277,6 +279,9 @@ class QemuWatch(Watch):
 
     def do_find(self):
         self.send('dc call phone/locate_stop')
+
+    def do_automatic(self, on):
+        self.call(f'settings/time_set automatic={int(on)}')
 
     def do_ring(self, seconds):
         self.send(f'dc call phone/find seconds={seconds}')

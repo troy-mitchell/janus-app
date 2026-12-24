@@ -29,7 +29,10 @@ interface WatchSession {
      */
     val events: Flow<WatchEvent>
 
-    /** Set the clock and the zone. Returns how far the watch was off, positive if behind. */
+    /**
+     * Set the clock and the zone. Returns how far the watch was off, positive if behind. A watch whose
+     * user sets its clock refuses: [WatchSettings.automaticTime].
+     */
     suspend fun setTime(now: Instant, zone: ZoneId): Duration
 
     suspend fun battery(): Battery

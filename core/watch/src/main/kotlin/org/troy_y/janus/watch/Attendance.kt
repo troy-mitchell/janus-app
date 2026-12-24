@@ -59,6 +59,17 @@ internal class Attendance(
     @Volatile
     private var timeDueAt = Instant.EPOCH
 
+    /**
+     * Whether the watch takes its time from this phone, by its last word in this session. Null: not
+     * heard yet, or this watch has no switch for it.
+     */
+    @Volatile
+    private var automaticTime: Boolean? = null
+
+    /** The watch did not take the time when it was asked last. */
+    @Volatile
+    private var timeRefused = false
+
     @Volatile
     private var copiedAt = Instant.EPOCH
 
@@ -126,6 +137,8 @@ internal class Attendance(
 
     private fun heard(event: WatchEvent) {
         val now = clock.now()
+        // The waiting in keepTime() stands still while the phone sleeps
+        var timeMissing = now >= timeDueAt
         when (event) {
             is WatchEvent.BatteryChanged -> snapshot.update { it?.copy(battery = event.battery) }
 
@@ -134,9 +147,12 @@ internal class Attendance(
                 renewHistory()
             }
 
-            is WatchEvent.SettingsChanged -> synchronized(settingsLock) {
-                settingsHeard++
-                show(event.settings)
+            is WatchEvent.SettingsChanged -> {
+                synchronized(settingsLock) {
+                    settingsHeard++
+                    show(event.settings)
+                }
+                if (wentOn(event.settings.automaticTime)) timeMissing = true
             }
 
             is WatchEvent.LocateChanged -> snapshot.update { it?.copy(locating = !event.left.isZero) }
@@ -144,8 +160,19 @@ internal class Attendance(
             is WatchEvent.RingPhone -> onRing(event.duration)
         }
         snapshot.update { it?.copy(heardAt = now) }
-        // The waiting in keepTime() stands still while the phone sleeps
-        if (now >= timeDueAt) timeWanted.trySend(Unit)
+        if (timeMissing) timeWanted.trySend(Unit)
+    }
+
+    /**
+     * Keep what the watch says of its switch for the time, and tell whether it has just gone on. For
+     * [heard] alone, which gets the answer to a change and the event about it one after the other: the
+     * second one is no news.
+     */
+    private fun wentOn(automatic: Boolean?): Boolean {
+        val before = automaticTime
+        automaticTime = automatic
+        // A refusal after Hello says that it was off, before the settings were read
+        return automatic == true && (before == false || (before == null && timeRefused))
     }
 
     private fun show(settings: WatchSettings) = snapshot.update {
@@ -155,12 +182,20 @@ internal class Attendance(
         )
     }
 
+    /** Not while the watch says that its user does. */
     private suspend fun setTime() {
         val now = clock.now()
         val zone = clock.zone()
-        // Also after a refusal: a watch that does not want it is not asked at every event
+        // Also when it is not sent or refused: a watch that does not want it is not asked at every event
         timeDueAt = timeDue(now, zone)
-        session.setTime(now, zone)
+        if (automaticTime == false) return
+        try {
+            session.setTime(now, zone)
+            timeRefused = false
+        } catch (e: LinkException) {
+            timeRefused = e.problem == Problem.REFUSED_BY_WATCH
+            throw e
+        }
     }
 
     private suspend fun keepTime() = coroutineScope {

@@ -270,6 +270,49 @@ class ScreensTest {
     }
 
     @Test
+    fun `who sets the clock is asked of the watch and shown when it has answered`() {
+        val center = PlayCenter(Connected).apply { answer = null }
+        start(center)
+        tap("Watch")
+        tap("Settings")
+        val row = rule.onNode(hasText("Set time automatically") and hasText("Takes the time from this phone"))
+        row.assertIsOn().assertHeightIsAtLeast(48.dp)
+        tap("Set time automatically")
+        assertEquals(listOf("change ${SettingsChange(automaticTime = false)}"), center.asked)
+        row.assertIsOn().assert(
+            SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Waiting for the watch"),
+        )
+        rule.runOnIdle {
+            center.watch.value = Connected.copy(settings = Settings.copy(automaticTime = false))
+            center.release(Outcome.Done)
+        }
+        rule.waitForIdle()
+        row.assertIsOff().assert(SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription))
+        // Its user turns it on again on the watch
+        rule.runOnIdle { center.watch.value = Connected }
+        rule.waitForIdle()
+        row.assertIsOn()
+        assertEquals(1, center.asked.size)
+        // The two beside each other
+        val clock = rule.onNodeWithText("24-hour clock").assertIsOn().fetchSemanticsNode().boundsInRoot
+        assertEquals(row.fetchSemanticsNode().boundsInRoot.bottom, clock.top, 1f)
+    }
+
+    @Test
+    fun `a watch that always takes the time has no switch for it, and one with nothing else has its group`() {
+        val center = PlayCenter(Connected.copy(settings = Settings.copy(automaticTime = null)))
+        start(center)
+        tap("Watch")
+        tap("Settings")
+        rule.onNodeWithText("24-hour clock").assertExists()
+        rule.onNodeWithText("Set time automatically").assertDoesNotExist()
+        rule.runOnIdle { center.watch.value = Connected.copy(settings = WatchSettings(automaticTime = true)) }
+        rule.waitForIdle()
+        rule.onNodeWithText("Time and language").assertExists()
+        rule.onNodeWithText("Set time automatically").assertIsOn()
+    }
+
+    @Test
     fun `only the settings the watch has are there`() {
         start(PlayCenter(Connected.copy(settings = WatchSettings(brightness = 60))))
         tap("Watch")
@@ -278,6 +321,7 @@ class ScreensTest {
         listOf(
             "Raise to wake",
             "Turns off after",
+            "Set time automatically",
             "24-hour clock",
             "Language",
             "Daily goal",

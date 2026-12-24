@@ -9,6 +9,7 @@ import janus.companion.v1.DisplaySettings
 import janus.companion.v1.GoalSettings
 import janus.companion.v1.LocaleSettings
 import janus.companion.v1.Settings
+import janus.companion.v1.TimeSettings
 import janus.companion.v1.Today as TodaySchema
 import java.time.DateTimeException
 import java.time.Instant
@@ -83,6 +84,7 @@ internal fun Settings?.toModel(languages: List<Language>) = WatchSettings(
     screenTimeout = this?.display?.timeout_s,
     language = this?.locale?.language,
     hour12 = this?.locale?.hour12,
+    automaticTime = this?.time?.automatic,
     stepGoal = this?.goals?.steps,
     languages = languages,
 )
@@ -94,6 +96,7 @@ internal fun SettingsChange.toSchema() = Settings(
     locale = LocaleSettings(language, hour12).takeIf { it != LocaleSettings() },
     device = DeviceSettings(name).takeIf { it != DeviceSettings() },
     goals = GoalSettings(stepGoal).takeIf { it != GoalSettings() },
+    time = TimeSettings(automaticTime).takeIf { it != TimeSettings() },
 )
 
 internal fun SessionEnd.toLinkException(): LinkException {

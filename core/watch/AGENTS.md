@@ -19,6 +19,8 @@ and [the sync](../../docs/architecture.md#the-sync).
 - No failure of a watch reaches a caller as an exception: it is a `LinkException` up
   to here and a state or an `Outcome` from here on.
 - One thing that a watch refuses does not stop the others.
+- What follows from a value of the watch, such as sending the time when its switch goes on, is
+  decided in `Attendance.heard`: only there all the watch says comes in its order.
 - Every wait has an end, or something that ends it: the user, the radio or the watch.
   A delay stands still while the phone sleeps. What must happen by the clock is
   checked again when the watch says something.

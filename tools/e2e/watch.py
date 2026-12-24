@@ -33,12 +33,14 @@ class Watch(abc.ABC):
 
     @abc.abstractmethod
     def do(self, command, **about):
-        """answer, drop, hide, show, walk, ring, forget or lose_keys, and restart if it can: Watch.do_* in
-        fakewatch.py."""
+        """answer, drop, hide, show, walk, ring, automatic, forget or lose_keys, and restart if it can:
+        Watch.do_* in fakewatch.py."""
 
     @abc.abstractmethod
     def facts(self):
-        """What it knows: battery, brightness, steps, offset, how many seconds its clock is behind, platform."""
+        """What it knows: battery, brightness, steps, offset, how many seconds its clock is behind, platform,
+        automatic (None: it has no such switch), refused (how often it was asked to take the time while
+        that is off, None if it does not say)."""
 
     @abc.abstractmethod
     def expect(self, event, seconds=15, **about):

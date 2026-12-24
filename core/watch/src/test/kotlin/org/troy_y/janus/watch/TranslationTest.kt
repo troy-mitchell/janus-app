@@ -5,6 +5,7 @@ import janus.companion.v1.Battery
 import janus.companion.v1.Bucket
 import janus.companion.v1.HeartRate
 import janus.companion.v1.Settings
+import janus.companion.v1.TimeSettings
 import janus.companion.v1.Today
 import java.time.Instant
 import java.time.LocalDate
@@ -62,7 +63,18 @@ class TranslationTest {
         assertNull(settings.locale)
         assertNull(settings.device)
         assertNull(settings.goals)
+        assertNull(settings.time)
         assertEquals(WatchSettings(), Settings().toModel(emptyList()))
+    }
+
+    @Test
+    fun `who sets the clock is on, off or no question of this watch`() {
+        for (automatic in listOf(true, false)) {
+            val schema = Settings(time = TimeSettings(automatic))
+            assertEquals(WatchSettings(automaticTime = automatic), schema.toModel(emptyList()))
+            assertEquals(schema, SettingsChange(automaticTime = automatic).toSchema())
+        }
+        assertNull(Settings(time = TimeSettings()).toModel(emptyList()).automaticTime)
     }
 
     @Test

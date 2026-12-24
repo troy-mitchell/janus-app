@@ -102,6 +102,7 @@ class GalleryActivity : ComponentActivity() {
         screenTimeout = change.screenTimeout ?: screenTimeout,
         language = change.language ?: language,
         hour12 = change.hour12 ?: hour12,
+        automaticTime = change.automaticTime ?: automaticTime,
         stepGoal = change.stepGoal ?: stepGoal,
     )
 }

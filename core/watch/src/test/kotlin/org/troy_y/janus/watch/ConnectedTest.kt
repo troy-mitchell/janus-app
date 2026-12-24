@@ -4,6 +4,7 @@ package org.troy_y.janus.watch
 import janus.companion.v1.DisplaySettings
 import janus.companion.v1.HeartRate
 import janus.companion.v1.Settings
+import janus.companion.v1.TimeSettings
 import java.time.Duration
 import java.time.Instant
 import java.time.ZoneId
@@ -14,6 +15,7 @@ import kotlin.time.Duration.Companion.seconds
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -239,6 +241,145 @@ class ConnectedTest {
         world.clock.change(zone = ZoneOffset.ofHoursMinutes(5, 45))
         world.paired()
         assertEquals(ZoneOffset.ofHoursMinutes(5, 45), world.watch.zone.rules.getOffset(world.clock.now()))
+    }
+
+    // Who sets the clock
+
+    private fun World.turnOnWatch(automatic: Boolean) =
+        watch.changeSettings(Settings(time = TimeSettings(automatic)))
+
+    @Test
+    fun `while the switch is off the watch is not asked, by the day, on a journey or by hand`() = runTest {
+        val world = World(this).paired()
+        assertEquals(true, world.snapshot.settings?.automaticTime)
+        assertEquals(Outcome.Done, world.center.change(SettingsChange(automaticTime = false)))
+        assertEquals(false, world.snapshot.settings?.automaticTime)
+        world.watch.setClock(world.clock.now().plusSeconds(600))
+        val asked = world.asked("SetTime")
+
+        world.clock.change(zone = ZoneId.of("Asia/Shanghai"))
+        runCurrent()
+        assertEquals("a journey", asked, world.asked("SetTime"))
+        assertEquals(Outcome.Done, world.center.sync())
+        assertEquals("by hand", asked, world.asked("SetTime"))
+        world.pass(50.hours)
+        assertEquals("two days", asked, world.asked("SetTime"))
+        world.clock.sleep(Duration.ofHours(25))
+        world.watch.walk(1)
+        world.pass(1.seconds)
+        assertEquals("the first word after a sleep", asked, world.asked("SetTime"))
+        assertEquals(ZoneId.of("Europe/London"), world.watch.zone)
+        world.assertConnected()
+    }
+
+    @Test
+    fun `the switch goes on, here or on the watch, and the time comes at once and once`() = runTest {
+        for (here in listOf(true, false)) {
+            for (visible in listOf(true, false)) {
+                val world = World(this).paired()
+                world.visible.value = visible
+                world.turnOnWatch(false)
+                world.pass(5.minutes)
+                val zone = ZoneId.of("Asia/Shanghai")
+                world.clock.change(zone = zone)
+                runCurrent()
+                world.watch.setClock(world.clock.now().plusSeconds(600))
+                val asked = world.asked("SetTime")
+
+                if (here) world.center.change(SettingsChange(automaticTime = true)) else world.turnOnWatch(true)
+                runCurrent()
+                assertEquals("here: $here, visible: $visible", asked + 1, world.asked("SetTime"))
+                assertEquals(zone, world.watch.zone)
+                assertEquals(Duration.ZERO, world.watch.clockError)
+                // The answer, the event and other changes after it say the same again
+                world.watch.changeSettings(Settings(display = DisplaySettings(brightness = 12)))
+                world.pass(23.hours)
+                assertEquals("here: $here, visible: $visible", asked + 1, world.asked("SetTime"))
+                // And from there once a day again
+                world.pass(2.hours)
+                assertEquals(asked + 2, world.asked("SetTime"))
+                world.center.forget()
+            }
+        }
+    }
+
+    @Test
+    fun `a watch that refuses the first time after Hello is connected as any other`() = runTest {
+        val world = World(this).paired()
+        world.turnOnWatch(false)
+        world.watch.setClock(world.clock.now().plusSeconds(600))
+        world.watch.walk(7)
+        world.watch.lose()
+        world.pass(10.seconds)
+        world.assertConnected()
+        assertEquals(2, world.watch.connections)
+        assertEquals("asked before the settings were read", 2, world.asked("SetTime"))
+        assertEquals(Duration.ofMinutes(10), world.watch.clockError)
+        assertEquals(SyncState.Idle, world.snapshot.sync)
+        assertEquals(7, world.snapshot.today?.steps)
+        assertEquals(false, world.snapshot.settings?.automaticTime)
+        world.pass(30.hours)
+        assertEquals(2, world.asked("SetTime"))
+    }
+
+    @Test
+    fun `a switch that goes on between the refusal and the settings brings the time`() = runTest {
+        val world = World(this).paired()
+        world.turnOnWatch(false)
+        world.watch.setClock(world.clock.now().plusSeconds(600))
+        world.watch.lose()
+        // The answer about the battery comes after that about the time and before the settings
+        val battery = backgroundScope.launch {
+            world.watch.battery.value = world.watch.battery.value.copy(percent = 79)
+            world.center.watch.first { it?.battery?.percent == 79 }
+            world.turnOnWatch(true)
+        }
+        world.pass(10.seconds)
+        assertTrue(battery.isCompleted)
+        assertEquals(true, world.snapshot.settings?.automaticTime)
+        assertEquals(Duration.ZERO, world.watch.clockError)
+        assertEquals("one was refused", 3, world.asked("SetTime"))
+    }
+
+    @Test
+    fun `a switch that goes off at the same moment leaves the watch's clock alone`() = runTest {
+        val world = World(this).paired()
+        world.watch.setClock(world.clock.now().plusSeconds(600))
+        world.turnOnWatch(false)
+        // Asked before the phone has heard of it
+        world.clock.change(zone = ZoneId.of("Asia/Shanghai"))
+        runCurrent()
+        assertEquals(2, world.asked("SetTime"))
+        assertEquals(Duration.ofMinutes(10), world.watch.clockError)
+        assertEquals(ZoneId.of("Europe/London"), world.watch.zone)
+        world.assertConnected()
+        assertEquals(false, world.snapshot.settings?.automaticTime)
+    }
+
+    @Test
+    fun `a watch without the switch gets the time as ever`() = runTest {
+        val world = World(this)
+        world.watch.settings.value = world.watch.settings.value.copy(time = null)
+        world.paired()
+        assertNull(world.snapshot.settings?.automaticTime)
+        world.clock.change(zone = ZoneId.of("Asia/Shanghai"))
+        runCurrent()
+        assertEquals(ZoneId.of("Asia/Shanghai"), world.watch.zone)
+        assertEquals(Outcome.Done, world.center.sync())
+        world.pass(25.hours)
+        assertEquals(4, world.asked("SetTime"))
+    }
+
+    @Test
+    fun `a phone that is paired again begins with the switch on`() = runTest {
+        val world = World(this).paired()
+        world.turnOnWatch(false)
+        world.center.forget()
+        world.paired()
+        assertEquals(true, world.snapshot.settings?.automaticTime)
+        world.clock.change(zone = ZoneId.of("Asia/Shanghai"))
+        runCurrent()
+        assertEquals(ZoneId.of("Asia/Shanghai"), world.watch.zone)
     }
 
     // Listening

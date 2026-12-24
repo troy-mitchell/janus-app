@@ -129,6 +129,13 @@ the watch may not know the zone or have older rules for it, and Android does not
 that a change. A phone that sleeps at that moment does it at the first word of the watch
 after it.
 
+The user decides whether the phone does this, with a switch among the watch's settings that can be
+turned on either side. The watch owns it, and refuses the time while it is off. After a Hello the
+phone asks before it has read the settings, as the time comes first, and a refusal is an answer
+like any other. Once it has heard that the switch is off it does not ask, and when it hears that it is
+on again the watch gets the time at once. The answer to a change and the event about it both say so.
+The phone takes them in the watch's order, where only the first is news.
+
 ## The sync
 
 The watch keeps a history of a few days in buckets of 15 minutes. The phone keeps

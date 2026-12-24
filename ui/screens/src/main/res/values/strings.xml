@@ -154,6 +154,9 @@
     <string name="settings_timeout_auto">Automatic</string>
     <string name="settings_timeout_auto_note">The watch decides</string>
     <string name="settings_time">Time and language</string>
+    <string name="settings_automatic">Set time automatically</string>
+    <!-- Below "Set time automatically", on or off -->
+    <string name="settings_automatic_note">Takes the time from this phone</string>
     <string name="settings_24h">24-hour clock</string>
     <string name="settings_language">Language</string>
     <string name="settings_you">You and your watch</string>

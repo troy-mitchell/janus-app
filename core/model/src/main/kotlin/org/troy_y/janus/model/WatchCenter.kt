@@ -53,7 +53,10 @@ interface WatchCenter {
     /** Keep a connection from now on, or stop. Survives a restart of the app. */
     fun keepConnected(on: Boolean)
 
-    /** Copy the time and the settings, and the history to its end. */
+    /**
+     * Copy the time and the settings, and the history to its end. The time stays the watch's own where
+     * its user sets it, which is no failure.
+     */
     suspend fun sync(): Outcome
 
     /**

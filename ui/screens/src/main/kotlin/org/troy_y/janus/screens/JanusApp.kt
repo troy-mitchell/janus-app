@@ -319,7 +319,7 @@ private fun <T : Any> kept(value: T?): T? {
     return value ?: last
 }
 
-/** What the real one shows now: its clock is set by this phone. */
+/** What the real one shows now, unless its user has set its clock to another time: the phone does not hear of that. */
 @Composable
 private fun face(watch: WatchSnapshot, time: ZonedDateTime, formats: Formats): WatchFace {
     val locale = LocalConfiguration.current.locales[0]

@@ -112,6 +112,9 @@ class PlayWatchCenterTest {
         assertEquals(60, play.watch.value?.settings?.brightness)
         advanceUntilIdle()
         assertEquals(20, play.watch.value?.settings?.brightness)
+        assertEquals(true, play.watch.value?.settings?.automaticTime)
+        play.change(SettingsChange(automaticTime = false))
+        assertEquals(false, play.watch.value?.settings?.automaticTime)
     }
 
     @Test

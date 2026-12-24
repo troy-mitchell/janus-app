@@ -141,6 +141,8 @@
     <string name="settings_timeout_auto">自动</string>
     <string name="settings_timeout_auto_note">由手表决定</string>
     <string name="settings_time">时间与语言</string>
+    <string name="settings_automatic">自动对时</string>
+    <string name="settings_automatic_note">以这部手机的时间为准</string>
     <string name="settings_24h">24 小时制</string>
     <string name="settings_language">语言</string>
     <string name="settings_you">你和手表</string>

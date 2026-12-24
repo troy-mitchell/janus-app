@@ -72,6 +72,7 @@ class PlayWatchCenter private constructor(
             screenTimeout = 10,
             language = "en",
             hour12 = false,
+            automaticTime = true,
             stepGoal = GOAL,
             languages = listOf(Language("en", "English"), Language("zh", "简体中文")),
         ),
@@ -206,6 +207,7 @@ class PlayWatchCenter private constructor(
             screenTimeout = change.screenTimeout ?: screenTimeout,
             language = change.language ?: language,
             hour12 = change.hour12 ?: hour12,
+            automaticTime = change.automaticTime ?: automaticTime,
             stepGoal = change.stepGoal ?: stepGoal,
         )
     }

@@ -206,6 +206,13 @@ class ScreenShots {
 
     @Test fun settingsLarge() = settings(Large)
 
+    /** The user sets the watch's clock on the watch. */
+    @Test fun ownTime() = shot(
+        "settings-own-time",
+        Dark,
+        PlayCenter(Connected.copy(settings = Settings.copy(automaticTime = false))),
+    ) { open(Dark, R.string.watch_settings) }
+
     @Test fun goal() = shot("goal", Light, PlayCenter(Connected)) {
         tap("Watch")
         tap("Settings")

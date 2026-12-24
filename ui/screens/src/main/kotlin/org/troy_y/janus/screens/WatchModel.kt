@@ -60,6 +60,7 @@ private operator fun SettingsChange.plus(other: SettingsChange) = SettingsChange
     other.screenTimeout ?: screenTimeout,
     other.language ?: language,
     other.hour12 ?: hour12,
+    other.automaticTime ?: automaticTime,
     other.stepGoal ?: stepGoal,
 )
 
@@ -77,5 +78,6 @@ private operator fun SettingsChange.minus(other: SettingsChange) = SettingsChang
             other.language
     },
     hour12.takeIf { it != other.hour12 },
+    automaticTime.takeIf { it != other.automaticTime },
     stepGoal.takeIf { it != other.stepGoal },
 )

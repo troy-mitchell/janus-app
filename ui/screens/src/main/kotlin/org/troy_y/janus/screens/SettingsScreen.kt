@@ -126,8 +126,13 @@ private fun TimeGroup(
     onChange: (SettingsChange) -> Unit,
     onAsk: (Question) -> Unit,
 ) {
-    if (settings.hour12 == null && settings.language == null) return
+    if (settings.automaticTime == null && settings.hour12 == null && settings.language == null) return
     Group(title = stringResource(R.string.settings_time)) {
+        settings.automaticTime?.let {
+            SwitchRow(stringResource(R.string.settings_automatic), it, { on ->
+                onChange(SettingsChange(automaticTime = on))
+            }, note = stringResource(R.string.settings_automatic_note), wish = wish.automaticTime, enabled = connected)
+        }
         settings.hour12?.let {
             SwitchRow(stringResource(R.string.settings_24h), !it, { on ->
                 onChange(SettingsChange(hour12 = !on))

@@ -45,6 +45,7 @@ internal val Settings = WatchSettings(
     screenTimeout = 15,
     language = "en",
     hour12 = false,
+    automaticTime = true,
     stepGoal = 8000,
     languages = listOf(Language("en", "English"), Language("zh", "简体中文")),
 )

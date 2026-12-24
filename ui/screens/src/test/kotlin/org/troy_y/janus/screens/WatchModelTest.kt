@@ -57,6 +57,30 @@ class WatchModelTest {
     }
 
     @Test
+    fun `each setting is a wish of its own`() = runTest {
+        center.answer = null
+        val model = model()
+        val wishes = listOf(
+            SettingsChange(name = "Mine"),
+            SettingsChange(brightness = 40),
+            SettingsChange(raiseToWake = false),
+            SettingsChange(screenTimeout = 5),
+            SettingsChange(language = "zh"),
+            SettingsChange(hour12 = true),
+            SettingsChange(automaticTime = false),
+            SettingsChange(stepGoal = 9000),
+        )
+        for (wish in wishes) {
+            model.change(wish)
+            runCurrent()
+            assertEquals(wish, model.wishes.value)
+            center.release(Outcome.Done)
+            runCurrent()
+            assertEquals(SettingsChange(), model.wishes.value)
+        }
+    }
+
+    @Test
     fun `a no from the watch takes the wish back and is told`() = runTest {
         center.answer = Outcome.Failed(Problem.REFUSED_BY_WATCH)
         val model = model()
