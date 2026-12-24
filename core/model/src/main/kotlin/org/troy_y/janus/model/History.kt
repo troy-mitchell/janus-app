@@ -33,7 +33,12 @@ data class HistoryCursor(val historyId: Long, val next: Instant)
 interface HistoryStore : ActivityHistory {
     suspend fun cursor(watch: WatchId): HistoryCursor?
 
-    /** Buckets replace those with the same start, and the cursor moves with them or not at all. */
+    /**
+     * Buckets replace those with the same start, and the cursor moves with them or not at all. A
+     * cursor that goes back within the same history means that the watch's clock did, and that the
+     * watch has dropped what would lie in the future. So does the store: this watch's buckets from
+     * the cursor on go before [buckets] come.
+     */
     suspend fun put(watch: WatchId, buckets: List<StepBucket>, cursor: HistoryCursor)
 }
 

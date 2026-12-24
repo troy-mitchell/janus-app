@@ -21,7 +21,12 @@ interface WatchSession {
     val identity: WatchIdentity
     val abilities: Set<Ability>
 
-    /** Changes and requests from the watch. Ends or fails with the session. */
+    /**
+     * Changes and requests from the watch. Ends or fails with the session. What a function below
+     * learns of the battery, today and the settings is told here as well, all in the order in which
+     * the watch said it: who keeps the last one has the truth. To be collected once, without waiting
+     * for an answer of the session in between.
+     */
     val events: Flow<WatchEvent>
 
     /** Set the clock and the zone. Returns how far the watch was off, positive if behind. */
