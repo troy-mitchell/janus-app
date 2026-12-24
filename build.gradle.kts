@@ -2,6 +2,7 @@
 import com.android.build.api.dsl.CommonExtension
 
 plugins {
+    base
     alias(libs.plugins.android.application) apply false
     alias(libs.plugins.android.library) apply false
     alias(libs.plugins.kotlin.jvm) apply false
@@ -22,7 +23,8 @@ subprojects {
             lint.warningsAsErrors = true
             lint.abortOnError = true
             // Told by a robot when there is one, not by a failing build of an old commit
-            lint.disable += setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
+            lint.disable +=
+                setOf("GradleDependency", "NewerVersionAvailable", "AndroidGradlePluginVersion", "OldTargetApi")
         }
     }
     plugins.withId("org.jetbrains.kotlin.jvm") {
@@ -38,3 +40,63 @@ subprojects {
         }
     }
 }
+
+// The style is that of ktlint, whose version is pinned like any other. `ktlintFormat` repairs most of it
+val ktlint = configurations.create("ktlint") {
+    isCanBeConsumed = false
+    attributes {
+        attribute(Usage.USAGE_ATTRIBUTE, objects.named(Usage.JAVA_RUNTIME))
+        attribute(Category.CATEGORY_ATTRIBUTE, objects.named(Category.LIBRARY))
+        attribute(Bundling.BUNDLING_ATTRIBUTE, objects.named(Bundling.EXTERNAL))
+        attribute(
+            TargetJvmEnvironment.TARGET_JVM_ENVIRONMENT_ATTRIBUTE,
+            objects.named(TargetJvmEnvironment.STANDARD_JVM),
+        )
+    }
+}
+dependencies { ktlint(libs.ktlint.cli) }
+
+val kotlinFiles = fileTree(rootDir) {
+    include("**/*.kt", "**/*.kts")
+    exclude("**/build/**", "**/.*/**")
+}
+
+// Each file by its name. A pattern would have ktlint walk through build/ as well, where other tasks are at work
+fun kotlinPaths(): CommandLineArgumentProvider {
+    val files = kotlinFiles
+    val root = rootDir
+    return CommandLineArgumentProvider { files.map { it.relativeTo(root).path } }
+}
+
+val ktlintCheck = tasks.register<JavaExec>("ktlintCheck") {
+    group = "verification"
+    description = "Checks the style of all Kotlin files."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    args("--relative")
+    argumentProviders += kotlinPaths()
+    inputs.files(kotlinFiles, file(".editorconfig")).withPathSensitivity(PathSensitivity.RELATIVE)
+    // Nothing is made, but Gradle then knows that it need not run again
+    val done = layout.buildDirectory.file("ktlint/checked")
+    outputs.file(done)
+    doLast { done.get().asFile.writeText("") }
+}
+
+tasks.register<JavaExec>("ktlintFormat") {
+    group = "formatting"
+    description = "Repairs the style of all Kotlin files, as far as that can be done without a thought."
+    classpath = ktlint
+    mainClass = "com.pinterest.ktlint.Main"
+    // It opens the compiler's own classes
+    jvmArgs("--add-opens=java.base/java.lang=ALL-UNNAMED")
+    args("--relative", "--format")
+    argumentProviders += kotlinPaths()
+}
+
+val specCheck = tasks.register<Exec>("specCheck") {
+    group = "verification"
+    description = "Checks that the copy of the protocol's specification is unchanged."
+    commandLine("python3", "-B", "tools/spec.py", "check")
+}
+
+tasks.check { dependsOn(ktlintCheck, specCheck) }
