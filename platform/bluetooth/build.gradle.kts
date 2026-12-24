@@ -5,6 +5,7 @@ plugins {
 
 android {
     namespace = "org.troy_y.janus.bluetooth"
+    testOptions.unitTests.isIncludeAndroidResources = true
 }
 
 dependencies {
@@ -12,4 +13,8 @@ dependencies {
     implementation(libs.core.ktx)
     implementation(libs.coroutines.android)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.turbine)
 }

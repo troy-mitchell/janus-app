@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+    <!-- To find a watch says nothing of where the phone is, and the app never asks that -->
+    <uses-permission
+        android:name="android.permission.BLUETOOTH_SCAN"
+        android:usesPermissionFlags="neverForLocation" />
+    <uses-permission android:name="android.permission.BLUETOOTH_CONNECT" />
+
+    <!-- Without it the app says so. It still shows the history -->
+    <uses-feature
+        android:name="android.hardware.bluetooth_le"
+        android:required="false" />
+    <!-- Lets the app replace a key that the watch has lost, from Android 16 on -->
+    <uses-feature
+        android:name="android.software.companion_device_setup"
+        android:required="false" />
+</manifest>
