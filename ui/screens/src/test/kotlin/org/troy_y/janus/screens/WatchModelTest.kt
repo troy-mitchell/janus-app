@@ -68,30 +68,14 @@ class WatchModelTest {
     }
 
     @Test
-    fun `the watch buzzes for half a minute, unless somebody finds it first`() = runTest {
-        val model = model()
-        model.locate(true)
-        advanceTimeBy(29_000)
-        assertTrue(model.locating.value)
-        advanceTimeBy(2_000)
-        assertFalse(model.locating.value)
-
-        model.locate(true)
-        runCurrent()
-        model.locate(false)
-        runCurrent()
-        assertFalse(model.locating.value)
-        assertEquals(listOf("locate true", "locate true", "locate false"), center.asked)
-    }
-
-    @Test
-    fun `a watch that cannot be found does not pretend to buzz`() = runTest {
+    fun `a watch that cannot be found is told`() = runTest {
         center.answer = Outcome.Failed(Problem.NOT_CONNECTED)
         val model = model()
+        val problems = problems(model)
         model.locate(true)
         runCurrent()
-        assertFalse(model.locating.value)
-        assertEquals(Problem.NOT_CONNECTED, model.failures.first())
+        assertEquals(listOf("locate true"), center.asked)
+        assertEquals(listOf(Problem.NOT_CONNECTED), problems)
     }
 
     @Test

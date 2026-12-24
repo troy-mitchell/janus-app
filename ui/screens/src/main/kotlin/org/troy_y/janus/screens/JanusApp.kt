@@ -280,12 +280,9 @@ private fun Screen(
                     )
                 }
 
-                Route.WATCH -> {
-                    val locating by model.watch.locating.collectAsStateWithLifecycle()
-                    WatchScreen(watch, condition, face(watch, time, formats), locating, today, formats, actions, {
-                        onDetail(Route.SETTINGS)
-                    }, { onDetail(Route.ABOUT) }, model.watch::forget)
-                }
+                Route.WATCH -> WatchScreen(watch, condition, face(watch, time, formats), today, formats, actions, {
+                    onDetail(Route.SETTINGS)
+                }, { onDetail(Route.ABOUT) }, model.watch::forget)
 
                 Route.SETTINGS -> {
                     val wishes by model.watch.wishes.collectAsStateWithLifecycle()
@@ -339,7 +336,6 @@ private fun BoxScope.Floating(
     onBack: () -> Unit,
 ) {
     val condition = condition(radio, watch)
-    val locating by model.watch.locating.collectAsStateWithLifecycle()
     var failure by remember { mutableStateOf<Problem?>(null) }
     LaunchedEffect(model) { model.watch.failures.collect { failure = it } }
     LaunchedEffect(failure) {
@@ -400,7 +396,7 @@ private fun BoxScope.Floating(
             },
         action = when (place) {
             Route.TODAY -> todayAction(condition, actions)
-            Route.WATCH -> watchAction(watch, condition, locating, actions)
+            Route.WATCH -> watchAction(watch, condition, actions)
             else -> null
         },
         back = onBack.takeIf { detail != null },

@@ -37,7 +37,6 @@ internal fun WatchScreen(
     watch: WatchSnapshot,
     condition: Condition,
     face: WatchFace,
-    locating: Boolean,
     today: LocalDate,
     formats: Formats,
     actions: Actions,
@@ -63,7 +62,7 @@ internal fun WatchScreen(
             Text(watch.identity.name, Modifier.semantics { heading() }, Janus.type.title, align = TextAlign.Center)
             val battery = watch.battery
             val state = when {
-                locating && connected -> stringResource(R.string.watch_finding)
+                watch.locating && connected -> stringResource(R.string.watch_finding)
 
                 connected && battery != null -> conditionName(condition) + stringResource(R.string.state_gap) +
                     batteryText(battery, formats)
@@ -116,7 +115,6 @@ internal fun WatchScreen(
 internal fun watchAction(
     watch: WatchSnapshot,
     condition: Condition,
-    locating: Boolean,
     actions: Actions,
 ): BarAction? = when {
     condition == Condition.Off -> BarAction(stringResource(R.string.action_connect), Symbols.Watch) {
@@ -125,7 +123,7 @@ internal fun watchAction(
 
     (condition != Condition.Connected && condition != Condition.Syncing) || Ability.LOCATE !in watch.abilities -> null
 
-    locating -> BarAction(stringResource(R.string.action_stop), Symbols.Stop) { actions.locate(false) }
+    watch.locating -> BarAction(stringResource(R.string.action_stop), Symbols.Stop) { actions.locate(false) }
 
     else -> BarAction(stringResource(R.string.action_find), Symbols.Find) { actions.locate(true) }
 }

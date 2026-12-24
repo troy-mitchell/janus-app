@@ -127,6 +127,7 @@ internal class DebugProvider : ContentProvider() {
         .put("battery", watch.battery?.percent)
         .put("steps", watch.today?.steps)
         .put("brightness", watch.settings?.brightness)
+        .put("locating", watch.locating)
         .put("synced", watch.syncedAt?.toString())
         .put("sync", watch.sync.title)
 

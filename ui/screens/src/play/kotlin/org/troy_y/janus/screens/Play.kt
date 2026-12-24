@@ -105,7 +105,9 @@ internal class PlayCenter(watch: WatchSnapshot? = null, radio: RadioState = Radi
         return ask("sync").also { watch.update { it?.copy(sync = SyncState.Idle) } }
     }
 
-    override suspend fun locate(on: Boolean): Outcome = ask("locate $on")
+    override suspend fun locate(on: Boolean): Outcome = ask("locate $on").also { outcome ->
+        if (outcome == Outcome.Done) watch.update { it?.copy(locating = on) }
+    }
 
     override suspend fun change(change: SettingsChange): Outcome = ask("change $change", change)
 

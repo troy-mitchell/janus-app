@@ -135,6 +135,24 @@ class ScreensTest {
     }
 
     @Test
+    fun `the search for the watch is over when the watch says so`() {
+        val center = PlayCenter(Connected)
+        start(center)
+        tap("Watch")
+        tap("Find")
+        rule.onNodeWithText("It buzzes now").assertExists()
+        rule.onNodeWithText("Find").assertDoesNotExist()
+        // Somebody has found it and touched it, on the watch
+        center.watch.value = Connected
+        rule.waitForIdle()
+        rule.onNodeWithText("It buzzes now").assertDoesNotExist()
+        tap("Find")
+        tap("Stop")
+        rule.onNodeWithText("Find").assertExists()
+        assertEquals(listOf("locate true", "locate true", "locate false"), center.asked)
+    }
+
+    @Test
     fun `back leads from the settings to the watch and to today`() {
         start(PlayCenter(Connected))
         tap("Watch")
