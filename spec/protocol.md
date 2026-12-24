@@ -117,7 +117,8 @@ sequenceDiagram
 
 The session begins with the subscription and ends with it or with the
 connection. Nothing of it survives. The phone must send
-[Hello](#hello) within 20 s of connecting, or the watch disconnects.
+[Hello](#hello) within 20 s of connecting, or the watch disconnects. The time a
+pairing takes does not count: the 20 s begin again after it.
 
 A watch talks to one phone at a time and stops advertising meanwhile. The app
 should let its user disconnect, so that another client can reach the watch.
@@ -139,15 +140,16 @@ adds no encryption of its own.
   the same on the phone.
 - Both sides must bond. A later connection is encrypted with the stored key
   without asking anybody.
+- The watch gives up a pairing 29 s after it showed the number. It refuses
+  a new one for 3 s after the last one ended.
 - Inbox and the Outbox descriptor must reject access below an encrypted,
   authenticated link. The watch must also check the security level of the
   connection when a session starts.
 - A watch that knows a phone still lets another one pair. Its user has to
   confirm on the watch each time, and can refuse there.
-- To forget a phone, the watch deletes the bond, closes the session with
-  `FORGOTTEN` and disconnects. The phone then
-  finds its key refused, and must tell its user to pair again. It must not
-  delete its health data for that.
+- To forget a phone, the watch closes the session with `FORGOTTEN`, deletes the
+  bond and disconnects. A phone that was away finds its key refused instead. It
+  must tell its user to pair again, and must not delete its health data for that.
 
 | Threat | What protects |
 | --- | --- |
@@ -246,7 +248,7 @@ CLOSE is normal and not an error.
 | 4 | `VERSION` | No common major version |
 | 5 | `NO_HELLO` | No Hello in time |
 | 6 | `SECURITY` | The link is not encrypted and authenticated |
-| 7 | `FORGOTTEN` | The watch's user removed this phone |
+| 7 | `FORGOTTEN` | The watch no longer knows this phone, as either user wanted |
 | 8 | `RESTART` | The watch restarts and will be back |
 | 9 | `OVERLOAD` | The receiver ran out of a resource |
 
@@ -270,7 +272,7 @@ A message is an 8-byte header and a payload:
 
 - A request gets exactly one response, with the same service, method and
   request number. The asking side picks the number. It is not 0 and not one that
-  still waits. The two directions have separate numbers.
+  still waits, or it gets `INVALID`. The two directions have separate numbers.
 - Responses may come in another order than the requests.
 - A side must accept the number of waiting requests it announced in Hello. More
   than that get `BUSY`.
@@ -327,7 +329,10 @@ answers requests for. A side must not send a request for a service that is not
 listed. A [feature bit](#services) says that an optional part is there.
 
 The new limits apply from the first message after Hello's response in both
-directions. A second Hello in a session gets `INVALID`.
+directions. Packets that were on their way by then stay so until they are
+credited. A receiver whose new window is smaller than 4 sends at once the CREDIT
+that is due by it. Requests the phone sent before it had the whole response get
+`NOT_READY` too, so it waits for that. A second Hello in a session gets `INVALID`.
 
 ### Subscribe
 
@@ -385,9 +390,9 @@ from the phone, "W→P" one from the watch.
 | 3 | `Ping` | Both | `Ping` | `Ping` |
 | 4 | `Forget` | P→W | Empty | Empty |
 
-`Forget` is the app's "unpair": the watch answers, deletes the bond with this
-phone, closes with `FORGOTTEN` and disconnects. The app then removes the bond
-on its side.
+`Forget` is the app's "unpair": the watch answers, closes with `FORGOTTEN`, deletes
+the bond with this phone and disconnects. Other phones stay paired. The app then
+removes the bond on its side.
 
 `core` is always there and is not listed in `services`.
 
@@ -421,8 +426,10 @@ message to Bluetooth. No correction is made for the way: it is well under 100 ms
 `unix_ms` is UTC. `zone` is the IANA name, such as `Asia/Shanghai`, so that the
 watch changes to summer time by itself later. A watch that does not know the name
 uses `utc_offset_min`, answers `zone_known = false`, and depends on the phone for
-the next change of the offset. `utc_offset_min` is that at `unix_ms`, from −840
-to 840. Years go from 2000 to 2099. A time outside gets `INVALID`.
+the next change of the offset. It does the same if it knows the name with another
+offset at `unix_ms`, as with older tables than the phone's. `utc_offset_min` is that
+at `unix_ms`, from −840 to 840. Years go from 2000 to 2099. A time outside gets
+`INVALID`.
 
 `correction_ms` says how far the watch's clock was moved: positive if it was
 behind.
@@ -454,8 +461,11 @@ copy with one number of state per watch:
   then, with its final value.
 - The phone replaces a bucket it already has with the one received. Reading
   the same range twice therefore changes nothing.
+- If `next` is below `from`, the watch's clock has gone back. The phone deletes the
+  buckets it has from `next` on and goes on from there.
 - `history_id` changes when the watch has lost its history. The phone then starts
   from 0. It keeps what it has.
+- The watch answers `NOT_READY` until somebody has set its clock.
 - `utc_offset_min` in a bucket is the watch's offset when it was counted. The
   phone uses it to give the bucket to a local day, also after a journey.
 

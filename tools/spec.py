@@ -22,6 +22,8 @@ PARTS = {
     'companion/proto': 'proto',
     'companion/vectors': 'vectors',
 }
+# What only the firmware builds its schemas with
+NOT_OURS = shutil.ignore_patterns('*.options', 'CMakeLists.txt')
 
 
 def sums():
@@ -52,7 +54,7 @@ def pull(tree):
         if target.is_dir():
             shutil.rmtree(target)
         if source.is_dir():
-            shutil.copytree(source, target)
+            shutil.copytree(source, target, ignore=NOT_OURS)
         else:
             SPEC.mkdir(exist_ok=True)
             shutil.copyfile(source, target)
