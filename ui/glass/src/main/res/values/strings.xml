@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="glass_back">Back</string>
+    <string name="glass_close">Close</string>
+    <string name="glass_waiting">Waiting for the watch</string>
+    <string name="glass_less">Less</string>
+    <string name="glass_more">More</string>
+</resources>

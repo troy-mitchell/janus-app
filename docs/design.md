@@ -11,9 +11,10 @@ hand, often while walking. Everything here follows from that.
 2. **The thumb decides the layout.** What one *reads* is in the upper half. What
    one *touches* is in the lower half: navigation, the main action, sheets. A target
    is at least 48 dp, the main ones 56.
-3. **Glass is for controls, not for content.** The glass layer floats above the
-   content and holds navigation and actions. Numbers and charts lie on solid ground,
-   never on glass, and glass never lies on glass.
+3. **What is held is glass, what is settled is solid.** The glass layer floats above
+   the content and holds navigation and actions. Numbers and charts lie on solid ground,
+   and glass never lies on glass. The thumb of a switch or a slider is solid too, and
+   becomes glass while a finger holds it or the watch has not confirmed yet.
 4. **Honest.** What the watch does not measure is not there. Old values say how old.
    A switch moves when the watch has confirmed.
 5. **Calm.** Nothing moves without a cause. Motion starts from the finger, follows
@@ -25,48 +26,60 @@ The material behaves like a thick, clear lens lying on the content.
 
 | Property | How it looks | How it is made |
 | --- | --- | --- |
-| Refraction | Content bends near the rim, as in a drop. The middle stays readable | A shader takes the distance to the rim of the shape and moves the sample along its gradient |
+| Refraction | Content bends near the rim, as in a drop. The middle stays readable | A shader takes the distance to the rim of the shape and follows a ray through a rounded edge with Snell's law. The profile of the edge leaves the flat middle without a kink |
 | Dispersion | A trace of color in the bent zone, seen only when looked for | Red and blue are sampled a little apart |
 | Frost | Enough blur that text behind does not compete | Blur before refraction, less for small shapes |
+| Veil | The body turns milky where the content would take away the contrast, and only there | Each point is mixed with the veil until its brightness is on the right side of a bound |
 | Light | A thin highlight on the rim that turns with the phone, slowly | Rim normal against a light direction from the gravity sensor, very low amplitude |
-| Depth | A soft shadow, wider for larger glass | |
+| Depth | A soft shadow, wider for larger glass. It comes and goes with the glass and never shows an edge | What fades does so in a layer with room for its shadow |
 | Touch | It swells under the finger, light gathers there, and it follows a drag a little | Scale and an inner glow with a spring |
 | Merge | Two pieces that come close flow into one | A smooth minimum of their distances |
 
-- Text and symbols on glass keep a contrast of 4.5 to 1. The glass measures how bright
-  the content behind it is and changes its tint. It does not hope.
+- Text and symbols on glass keep a contrast of 4.5 to 1, at rest and under a finger.
+  Nothing is measured, and nothing adapts a moment too late: the veil makes it so by
+  construction, for any content. `GlassTone` has the reason, `ContrastTest` the proof.
+- What cannot be used now loses most of its color and its light, not its contrast. Its
+  text can still be read.
 - Android 13 and newer have the shader. Android 12 has blur, tint and rim. With
   *remove transparency*, high contrast text or battery saver, the material is a solid
   surface of the same shape. All three are designed, not accidents.
 - A frame with glass has to be drawn within 8 ms on a middle-class phone. Blur works
-  on a smaller copy. Glass that does not change is not drawn again.
+  on a smaller copy. Glass that does not change is not drawn again: at rest no screen
+  asks for a frame, except while the watch is searched for, set up, synced or ringing.
 
 ## Color
 
 The background is the only place where the app has much color, and it says
-something: a slow gradient that goes from the day's first light through noon to
-evening blue, and warms as the day's goal comes near. It is dim enough to read on.
+something: a gradient that goes from the day's first light through noon to evening
+blue, and gets a glow of rose as the day's goal comes near. Rose rather than yellow,
+which turns to mud over blue. It is dim enough to read on, lies behind the upper half
+only, and does not drift: when the minute changes it, it is drawn once.
 
 | Role | Light | Dark | Use |
 | --- | --- | --- | --- |
 | Ground | `#F2F2F6` | `#000000` | Behind everything |
 | Surface | `#FFFFFF` | `#16161A` | Content cards |
 | Ink | `#0B0B0F` | `#F7F7FA` | Text |
-| Ink, quiet | 60 % | 60 % | Labels |
-| Motion | `#0FA968` | `#30D158` | Steps, goal, "done". The green of the watch's own interface |
-| Heart | `#E5304A` | `#FF5C72` | Heart rate only |
-| Power | `#1FA2FF` | `#4DB8FF` | Battery and connection |
+| Ink, quiet | 62 % | 62 % | Labels. On glass 74 and 76 % |
+| Motion | `#0FA968` | `#30D158` | Steps, distance, energy, goal, "done". The green of the watch's own interface |
+| Motion, quiet | `#8CD2B2` | `#23703C` | The days that are not chosen: half way between the ground and the chosen one |
+| Heart | `#E5304A` | `#FF5C72` | Heart rate only, once a watch measures it |
+| Power | `#0E86E8` | `#4DB8FF` | Battery and connection |
 | Warning | `#B25E00` | `#FFB340` | Something needs the user |
+| Grave | `#B91C1C` | `#C92522` | The button that takes something away, and nothing else |
 
-Color never carries a meaning alone. Every state also has a word or a symbol.
+Color never carries a meaning alone. Every state also has a word or a symbol. Text on
+Motion is ink, on Grave white.
 
 ## Type
 
 The watch uses Instrument Sans for Latin text and Noto Sans SC for Chinese. The app
 uses the same Latin face for numbers and titles, so that both screens look like one
-product, and the phone's own font for everything longer. Figures in a changing number
-are of equal width. Sizes follow the user's font scale up to 200 % without cutting
-anything.
+product, and the phone's own font for everything longer. Figures are of equal width
+while a number rolls and proportional when it rests. Sizes follow the user's font scale
+up to 200 % without cutting anything. Only the names in the navigation bar stop earlier,
+at what the longest of them has room for. A unit stands after its number in a smaller
+size with the same gap in every language.
 
 | Style | Size | Weight | Use |
 | --- | --- | --- | --- |
@@ -91,8 +104,11 @@ another has the outer radius less the distance.
 | Move between screens | Stiffness 380, damping 0.9 | Starts at the thing touched. Follows the back gesture |
 | A value arrives | Stiffness 120, damping 1 | Digits roll, the ring grows |
 
-With *remove animations* everything is a short cross-fade. Haptics: a light tick when
-a selection passes a step, a firm one when something is done, none for errors.
+What a finger pulls out goes back when it lets go, also when the pull can do nothing at that moment, as
+while the watch is synced.
+
+With *remove animations* a new state is simply there. Haptics: a light tick when a
+selection passes a step, a firm one when something is done, none for errors.
 
 ## Screens
 
@@ -104,21 +120,37 @@ flowchart LR
     Watch --> Settings
 ```
 
+**The two and the sun.** Phone and watch are two pieces of glass in front of a rising
+sun. The further the pairing is, the closer they are and the higher the sun; in the end
+they are one drop with the whole sun in it. After a failure they stand apart again. The
+launcher icon says the same: two faces, a doorway between them, the sun in it.
+
 **Welcome and find.** One sentence, one button at the thumb. The permission is asked
 for when the button is pressed, with the reason above it. Watches nearby rise as drops
-of glass, the nearest largest and lowest. One tap pairs.
+of glass, the nearest largest and lowest, and the sun rises behind it. One tap pairs.
 
-**Compare.** The system shows the six digits. The screen behind says only: "Same number
-on both? Confirm on both."
+**Compare.** The system shows the six digits, in a dialog that covers the middle of the
+screen. Behind it stands "Same number on both?", and below it, where it can still be read,
+one line that says where to answer. After eight seconds without an answer the line says
+where the dialog may be instead: Android can put it among the notifications.
 
 **Today.** The hero is a ring with the steps in it and the goal below. A glass capsule at
 the top says how the watch is: connected, battery. Below the ring what else the watch has:
-heart rate, distance. The main action is to sync. Pulling down does the same.
+distance, active energy. The main action is to sync. Pulling down does the same, once for
+each pull: a drop leaves the capsule, and goes back in when the finger lets go. What went wrong
+is told in the capsule for five seconds; what needs the user stays, as a card above the ring
+with the way out.
 
 **Activity.** A week as bars, the day chosen by touching or sliding over them, its hours
-below. Month as another range. The average and the best day in words.
+below. The switch between week and month is below the chart, where the thumb is. The
+average and the best day in words. A day or an hour that has not come yet is empty; one
+without steps has a dot.
 
 **Watch.** The watch itself, drawn, with its name and battery. Find it, disconnect,
-settings in groups, about, and last and apart: unpair.
+settings in groups, about, and last and apart: unpair. A question comes as a sheet of
+glass at the thumb, not as a dialog in the middle. A number is set on a ruler that moves
+under the finger. While the watch rings, the whole screen is the button that stops it.
 
-The navigation is one floating glass bar with three places at the lower edge.
+The navigation is one floating glass bar with three places at the lower edge, and beside
+it a drop with the one action of the place. Where there is no action, the drop flows back
+into the bar. On a page below a place, the bar draws together into the way back.
