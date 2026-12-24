@@ -6,6 +6,15 @@ plugins {
 
 android {
     namespace = "org.troy_y.janus.storage"
+    testOptions.unitTests.isIncludeAndroidResources = true
+    // The migration test builds old databases from the exported schemas
+    sourceSets["test"].assets.srcDir("schemas")
+}
+
+ksp {
+    // In version control: a change of the schema without a migration is seen in review
+    arg("room.schemaLocation", "$projectDir/schemas")
+    arg("room.generateKotlin", "true")
 }
 
 dependencies {
@@ -14,5 +23,12 @@ dependencies {
     implementation(libs.room.ktx)
     implementation(libs.datastore.preferences)
     ksp(libs.room.compiler)
+    testImplementation(projects.testing.fakes)
     testImplementation(libs.junit)
+    testImplementation(libs.robolectric)
+    testImplementation(libs.androidx.test.runner)
+    testImplementation(libs.androidx.test.junit)
+    testImplementation(libs.coroutines.test)
+    testImplementation(libs.turbine)
+    testImplementation(libs.room.testing)
 }
