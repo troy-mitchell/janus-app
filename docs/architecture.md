@@ -31,8 +31,8 @@ flowchart TB
 ```
 
 Arrows are dependencies at compile time. `app` builds the objects by hand in one
-class. There is no dependency injection framework: the graph has about ten
-objects.
+class, `Graph.kt`. There is no dependency injection framework: the graph has about ten
+objects. A debug build also sees `testing:fakes`, for the demo mode. A release does not.
 
 ## The interfaces
 
@@ -44,6 +44,10 @@ All are in [`core:model`](../core/model/src/main/kotlin/org/troy_y/janus/model/)
 | `WatchDriver`, `WatchSession` | What a protocol can do with an open pipe | `JanusDriver` in `core:watch` |
 | `Radio`, `PacketPipe` | Find a watch, get an encrypted pipe to it | `platform:bluetooth`; a pipe in memory |
 | `HistoryStore`, `KnownWatchStore` | What outlives the process | `platform:storage`; maps in memory |
+| `PhoneClock` | The time and the zone the watch is set by, and when they were changed | `app`; a clock in virtual time |
+
+One more is in `platform:bluetooth`: `SystemDialogs` shows a dialog that the system has
+prepared, which needs the open activity. `app` implements it.
 
 ## Data flow
 
@@ -88,8 +92,42 @@ stateDiagram-v2
   connects by address alone: the same address may be the watch's boot manager.
 - A failure waits 1 s, then twice as long each time up to 5 min, and starts over
   after a session of a minute, when Bluetooth comes back, and when the user asks.
+- *Blocked* waits for the user alone. A refused key and a version that does not fit do
+  not get better by trying.
 - After Hello the order is: time, battery, today, settings, events, history.
-  What a user looks at comes before what takes long.
+  What a user looks at comes before what takes long, and the watch gives no
+  history before it knows the time.
+- A watch that does not answer within 10 s is stuck. The session is closed, and only
+  a new one helps.
+
+## Pairing and the key
+
+A pairing connects, reads the versions, and only then lets both systems show the
+number. Once the watch has answered the first Hello it is the known one, and to leave the
+screen changes nothing any more.
+
+- **At once again.** The watch refuses a pairing for 3 s after the last one ended. The
+  app remembers that end and waits, so that a second try does not fail.
+- **The watch has lost the key.** Up to Android 15 the system then drops its own key, and
+  pairing again just works. From Android 16 on it keeps the key, and an app may
+  remove it only for a device that is associated with it in the system's companion
+  device manager. So when there is a key to replace, and only then, the user is
+  asked in one more dialog to let Janus manage the watch.
+- **Unpairing.** The app asks the watch to forget the phone and waits a few seconds for
+  its answer or the end of the session, whichever comes first. Then it drops its own key,
+  in any case: a watch that is away or stuck does not keep the user from it. On
+  Android 15 and older an app may not drop a key. There it stays in the system's
+  settings until the watch refuses it.
+
+The history stays on the phone in all of this.
+
+## The time
+
+The watch gets the phone's time and zone after each Hello, when the user or the network
+changes the phone's, once a day, and at the moment when summer time begins or ends:
+the watch may not know the zone or have older rules for it, and Android does not call
+that a change. A phone that sleeps at that moment does it at the first word of the watch
+after it.
 
 ## The sync
 
@@ -100,12 +138,30 @@ connection lost at any point repeats at most one page, and repeating changes
 nothing. Days and hours are computed from the buckets with the offset the watch
 had then, not with that of the phone now.
 
+Two things can go wrong with the position:
+
+- **The watch has lost its history**, which it says by another `history_id`. The phone reads
+  from the start and keeps what it has.
+- **The watch's clock went back**, so the next position lies before the one the phone asked
+  from. The watch has dropped the buckets that would then lie in the future. The phone does
+  the same in the transaction that moves the position, and reads on from there.
+
+While the user looks, steps that arrive bring a new copy at most once a minute, and
+once in 15 minutes otherwise.
+
 ## In the background
 
 A foreground service of the type `connectedDevice` holds the connection while the
 user wants one. Its notification shows the state and a button to disconnect. It
 starts with the app, after a restart of the phone and after an update. In the
 background the app asks the watch for rare events (`Attention.RESTING`).
+
+The service does nothing but keep the process alive. The connection belongs to the
+process and goes on when the service starts again.
+
+When the watch looks for the phone, it rings as an alarm does. The button to stop fills the
+screen of the open app, and is in a notification otherwise. A phone that is set to let no alarms through makes no sound,
+and the watch is told so.
 
 Disconnecting matters to more than the battery: the watch talks to one client at a
 time, and its web tools cannot reach it while the app does.
@@ -123,4 +179,7 @@ backups. The link is encrypted by Bluetooth with a key that both users confirmed
 | minSdk 31 | Older phones | Bluetooth permissions without location, and blur in the render pipeline |
 | Protobuf with Wire | Hand-written codecs | One schema for watch and phone, small idiomatic Kotlin |
 | Our own scan and pairing screen | The system's companion device chooser | One quiet path from the first start to a paired watch |
+| Associate with the watch when its key must be replaced | At the first pairing | Most users never need that dialog |
+| A heads-up notification to stop the ringing | A full-screen intent | That permission is for calls and alarm clocks |
+| A release that is shrunk, not obfuscated | Both | The source is public, and a stack trace stays readable |
 | No injection framework | Hilt, Koin | Ten objects |

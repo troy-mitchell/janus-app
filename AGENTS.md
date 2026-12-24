@@ -17,7 +17,7 @@ the tests and the history before you change either.
 | [`ui:glass`](ui/glass/) | The design system: material, type, color, motion, controls, charts | Compose |
 | [`ui:screens`](ui/screens/) | The screens and the way between them | `model`, `glass` |
 | [`testing:fakes`](testing/fakes/) | A watch in memory that speaks the real protocol, and a watch center that plays one | `model`, `protocol` |
-| [`app`](app/) | Puts it together: the process, the background service, permissions | All but `testing` |
+| [`app`](app/) | Puts it together: the process, the background service, permissions | All. `testing` only in a debug build |
 
 - `core` is plain Kotlin. An Android import there is a mistake in the design.
 - Only `core:watch` sees both the protocol and the model. A screen never knows a
@@ -61,13 +61,13 @@ vectors. The original is in the JanusOS repository, and a change starts there.
 Run what [testing](docs/testing.md) says for the modules you changed:
 
 ```sh
-./gradlew check            # unit tests, screenshots, lint, the copy of the specification
+./gradlew check            # unit tests, screenshots, style, lint, the copy of the specification
 ./gradlew assembleDebug
 ```
 
 A change to what a user sees comes with new screenshots, looked at in light, dark
-and large text. A change to the link is run against the firmware in QEMU
-([end to end](docs/testing.md#end-to-end)).
+and large text. A change to the link or to the app's process is run
+[end to end](docs/testing.md#end-to-end) in the emulator.
 
 Commits are small and say why. The subject starts with the module, such as
 `glass: bend light at the rim only`. Add a sign-off with `git commit -s`. Development

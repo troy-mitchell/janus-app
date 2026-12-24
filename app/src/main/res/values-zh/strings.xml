@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <string name="status_channel">连接</string>
+    <string name="status_channel_about">显示手表是否已连接。应用在后台工作时，Android 要求显示这条通知。</string>
+    <string name="status_connected">已连接</string>
+    <string name="status_connecting">正在连接</string>
+    <string name="status_searching">不在附近，靠近后会自动连接</string>
+    <string name="status_blocked">需要你处理，点按查看原因</string>
+    <string name="status_bluetooth_off">蓝牙已关闭</string>
+    <string name="status_battery">%1$s，电量 %2$s</string>
+    <string name="status_disconnect">断开连接</string>
+
+    <string name="phone_ring_channel">查找这部手机</string>
+    <string name="phone_ring_channel_about">让手表使这部手机响铃，并由你停止。</string>
+    <string name="phone_ring_title">我在这里</string>
+    <string name="phone_ring_text">%1$s 正在找这部手机。</string>
+    <string name="phone_ring_stop">找到了</string>
+</resources>

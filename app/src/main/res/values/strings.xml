@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<!-- A name here replaces the same name in another module. The prefixes status_ and phone_ring_ are
+     used nowhere else -->
+<resources>
+    <string name="app_name" translatable="false">Janus</string>
+
+    <!-- The notification while a connection is wanted. Its title is the name of the watch -->
+    <string name="status_channel">Connection</string>
+    <string name="status_channel_about">Shows whether your watch is connected. Android asks for it while the app works in the background.</string>
+    <string name="status_connected">Connected</string>
+    <string name="status_connecting">Connecting</string>
+    <string name="status_searching">Not nearby. It connects by itself</string>
+    <string name="status_blocked">Needs you. Tap to see why</string>
+    <string name="status_bluetooth_off">Bluetooth is off</string>
+    <!-- "Connected, battery 80%" -->
+    <string name="status_battery">%1$s, battery %2$s</string>
+    <string name="status_disconnect">Disconnect</string>
+
+    <!-- The watch has this phone ring -->
+    <string name="phone_ring_channel">Find this phone</string>
+    <string name="phone_ring_channel_about">Lets your watch make this phone ring, and you stop it.</string>
+    <string name="phone_ring_title">Here I am</string>
+    <string name="phone_ring_text">%1$s is looking for this phone.</string>
+    <string name="phone_ring_stop">Found it</string>
+</resources>

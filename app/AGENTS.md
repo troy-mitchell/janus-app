@@ -1,0 +1,34 @@
+# The app
+
+Puts the modules together and gives them a process. There is little to decide here,
+and what there is has its own small class.
+
+| File | Owns |
+| --- | --- |
+| `Graph.kt` | Builds every object by hand, once |
+| `JanusApplication.kt` | The process: its scope, and the parts that live as long |
+| `Background.kt`, `WatchService.kt` | The foreground service, which runs while a connection is wanted |
+| `Notifications.kt` | The state of the connection, and the phone that rings |
+| `Ringer.kt`, `AndroidAlarm.kt` | Find my phone: may it make a sound, and the sound |
+| `Receivers.kt` | After a restart of the phone or an update; the buttons in notifications |
+| `MainActivity.kt` | The window for `JanusApp` of `ui:screens`, or for the demo mode |
+| `BluetoothQuestions.kt`, `ActivityDialogs.kt` | Permissions and system dialogs, over the open activity. The first is the `BluetoothAccess` of the screens |
+| `Visibility.kt` | Whether the user looks, which decides how much the watch tells |
+| `src/debug/` | The demo mode and `DebugProvider`, for scripts over adb |
+
+- No logic of the watch here. If a class needs a watch to be tested, it belongs elsewhere.
+- The service holds no connection. It keeps the process alive for the one in `core:watch`.
+- A permission is a decision for the user: `ManifestTest` has the whole list of
+  both variants. The app has no `INTERNET`, and no full-screen intent.
+- `DebugProvider` is only for who may dump the system, and is in no release.
+- A text of a module overrides one of the same name in a library. Texts here begin with
+  `status_` or `phone_ring_`.
+- The release is shrunk but not obfuscated, and nothing of ours is found by reflection. After
+  a change of a dependency, start the release build once: no test sees it.
+
+## Verification
+
+`./gradlew :app:check` has the manifest, the service, the ringing and the process with
+Robolectric. `./gradlew :app:connectedDebugAndroidTest` opens the app in demo mode on a
+device. The service, the notifications and the restart are seen end to end:
+[testing](../docs/testing.md).
