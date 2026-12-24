@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "org.troy_y.janus.screens"
+    namespace = "io.github.troymitchell.janus.screens"
     // The played watch, for the tests on the computer and for the gallery on a device
     sourceSets {
         getByName("test").kotlin.directories.add("src/play/kotlin")

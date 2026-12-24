@@ -7,9 +7,9 @@ plugins {
 }
 
 android {
-    namespace = "org.troy_y.janus"
+    namespace = "io.github.troymitchell.janus"
     defaultConfig {
-        applicationId = "org.troy_y.janus"
+        applicationId = "io.github.troymitchell.janus"
         targetSdk = 36
         versionCode = 1
         versionName = "0.1.0"

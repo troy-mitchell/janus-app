@@ -4,7 +4,7 @@ plugins {
 }
 
 android {
-    namespace = "org.troy_y.janus.bluetooth"
+    namespace = "io.github.troymitchell.janus.bluetooth"
     testOptions.unitTests.isIncludeAndroidResources = true
 }
 

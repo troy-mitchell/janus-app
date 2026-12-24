@@ -2,7 +2,7 @@
 <!-- SPDX-License-Identifier: GPL-3.0-only -->
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
     <application android:icon="@mipmap/ic_launcher" android:label="Janus gallery" android:enableOnBackInvokedCallback="true">
-        <activity android:name="org.troy_y.janus.screens.GalleryActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar"
+        <activity android:name="io.github.troymitchell.janus.screens.GalleryActivity" android:exported="true" android:theme="@android:style/Theme.Material.NoActionBar"
             android:configChanges="uiMode|orientation|screenSize|fontScale">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />

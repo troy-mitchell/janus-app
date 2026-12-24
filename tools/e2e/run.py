@@ -25,7 +25,7 @@ import xml.etree.ElementTree as ElementTree
 from watch import Failed, Watch, check
 
 HERE = pathlib.Path(__file__).resolve().parent
-APP = 'org.troy_y.janus'
+APP = 'io.github.troymitchell.janus'
 
 
 class Phone:

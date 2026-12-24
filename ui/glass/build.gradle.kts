@@ -6,7 +6,7 @@ plugins {
 }
 
 android {
-    namespace = "org.troy_y.janus.glass"
+    namespace = "io.github.troymitchell.janus.glass"
     // How a reference picture is taken, for the screens as well
     testFixtures { enable = true }
     testOptions.unitTests {

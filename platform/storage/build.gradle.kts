@@ -5,7 +5,7 @@ plugins {
 }
 
 android {
-    namespace = "org.troy_y.janus.storage"
+    namespace = "io.github.troymitchell.janus.storage"
     testOptions.unitTests.isIncludeAndroidResources = true
     // The migration test builds old databases from the exported schemas
     sourceSets["test"].assets.srcDir("schemas")

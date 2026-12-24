@@ -11,8 +11,6 @@ trim_trailing_whitespace = true
 indent_size = 4
 max_line_length = 120
 ktlint_code_style = android_studio
-# The domain has a hyphen
-ktlint_standard_package-name = disabled
 # Whether a signature stands on one line or more is for its author
 ktlint_standard_function-signature = disabled
 ktlint_standard_class-signature = disabled

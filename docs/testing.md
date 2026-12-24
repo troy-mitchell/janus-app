@@ -23,7 +23,7 @@ Bluetooth, on an emulator with Android 13 or newer:
 
 ```sh
 ./gradlew :ui:screens:installDebugAndroidTest
-adb shell am start -n org.troy_y.janus.screens.test/org.troy_y.janus.screens.GalleryActivity --es scene welcome
+adb shell am start -n io.github.troymitchell.janus.screens.test/io.github.troymitchell.janus.screens.GalleryActivity --es scene welcome
 ```
 
 The scenes are `home`, `welcome`, `off`, `blocked` and `ring`.
@@ -42,7 +42,7 @@ up. `tools/emulator.sh stop [port]` ends it. It needs `/dev/kvm`.
 A debug build shows every state of the interface without a watch:
 
 ```sh
-adb shell am start -n org.troy_y.janus/.MainActivity --ez demo true --es state syncing
+adb shell am start -n io.github.troymitchell.janus/.MainActivity --ez demo true --es state syncing
 ```
 
 The names of the states are in `PlayScene.named` in `testing:fakes`: `connected`, which is the
@@ -123,7 +123,7 @@ a time.
 To look by hand, ask the app for its state or for work:
 
 ```sh
-adb shell content call --uri content://org.troy_y.janus.debug --method state
+adb shell content call --uri content://io.github.troymitchell.janus.debug --method state
 ```
 
 What this cannot show: range, interference, battery life, the pairing dialogs of phone

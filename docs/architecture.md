@@ -36,7 +36,7 @@ objects. A debug build also sees `testing:fakes`, for the demo mode. A release d
 
 ## The interfaces
 
-All are in [`core:model`](../core/model/src/main/kotlin/org/troy_y/janus/model/).
+All are in [`core:model`](../core/model/src/main/kotlin/io/github/troymitchell/janus/model/).
 
 | Interface | Says | Implemented by |
 | --- | --- | --- |
