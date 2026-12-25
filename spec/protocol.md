@@ -509,6 +509,25 @@ wins. The app shows what the watch says, not what it has asked for.
 `time.automatic` is on for a phone that has just been paired. The watch turns it
 on again when it forgets its phone, as nothing would set the clock otherwise.
 
+`locale.automatic` says whose language the watch speaks. While it is on that is the
+phone's, and the phone sees to it: it compares `locale.language` with its own
+language once it has read the settings, when its own language changes and when it
+hears that the setting is on again, and sets it if it is another one. Of the phone's
+languages the first one counts. Its language is the one of `languages` whose `code` is
+its language and script (`zh-hant`), else the one whose `code` is its language alone
+(`zh`), else `en`, which every watch has.
+
+| `Set` with | Means | While `automatic` is off |
+| --- | --- | --- |
+| `language` alone | The phone's language | Changes nothing and answers `DENIED` |
+| `language`, `automatic = false` | The user has chosen this one | The same |
+| `automatic = true`, with `language` or without | The watch goes by the phone from now on | The same |
+
+A language chosen on the watch turns `automatic` off as well. Like `time.automatic` it
+is on for a phone that has just been paired, and the watch turns it on again when it
+forgets its phone. A language that came from that phone then gives way to the watch's
+own default. A watch without the setting leaves its language to its user alone.
+
 ### `phone` (0x0005)
 
 | Number | Name | Direction | Request | Response |

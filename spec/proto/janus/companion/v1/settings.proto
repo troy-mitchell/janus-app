@@ -21,6 +21,8 @@ message LocaleSettings {
   // A language of GetSettingsResponse.languages, such as "zh". At most 7.
   optional string language = 1;
   optional bool hour12 = 2;
+  // The watch's language is the phone's. False: the user has chosen it.
+  optional bool automatic = 3;
 }
 
 message DeviceSettings {

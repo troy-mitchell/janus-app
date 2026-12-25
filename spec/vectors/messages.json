@@ -408,7 +408,8 @@
      },
      "locale": {
       "language": "zh",
-      "hour12": false
+      "hour12": false,
+      "automatic": true
      },
      "device": {
       "name": "Janus Watch"
@@ -431,7 +432,7 @@
      }
     ]
    },
-   "hex": "0100040001000f000a280a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e2a020801120d0a02656e1207456e676c69736812120a027a68120ce7ae80e4bd93e4b8ade69687"
+   "hex": "0100040001000f000a2a0a0608281001200a12080a027a68100018011a0d0a0b4a616e7573205761746368220308c03e2a020801120d0a02656e1207456e676c69736812120a027a68120ce7ae80e4bd93e4b8ade69687"
   },
   {
    "name": "SetSettings, one value, and that one 0",
@@ -464,6 +465,37 @@
    "hex": "00000400020013002a020800"
   },
   {
+   "name": "SetSettings, the phone's language",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 4,
+   "method": 2,
+   "id": 21,
+   "type": "Settings",
+   "payload": {
+    "locale": {
+     "language": "zh"
+    }
+   },
+   "hex": "000004000200150012040a027a68"
+  },
+  {
+   "name": "SetSettings, the user chooses a language",
+   "kind": "REQUEST",
+   "status": "OK",
+   "service": 4,
+   "method": 2,
+   "id": 22,
+   "type": "Settings",
+   "payload": {
+    "locale": {
+     "language": "en",
+     "automatic": false
+    }
+   },
+   "hex": "000004000200160012060a02656e1800"
+  },
+  {
    "name": "SettingsChanged",
    "kind": "EVENT",
    "status": "OK",
@@ -479,7 +511,8 @@
     },
     "locale": {
      "language": "zh",
-     "hour12": false
+     "hour12": false,
+     "automatic": true
     },
     "device": {
      "name": "Janus Watch"
@@ -491,7 +524,7 @@
      "automatic": true
     }
    },
-   "hex": "02000400018000000a0608281001200a12060a027a6810001a0d0a0b4a616e7573205761746368220308c03e2a020801"
+   "hex": "02000400018000000a0608281001200a12080a027a68100018011a0d0a0b4a616e7573205761746368220308c03e2a020801"
   },
   {
    "name": "Ring",
@@ -540,6 +573,17 @@
    "type": null,
    "payload": {},
    "hex": "0106020001001400"
+  },
+  {
+   "name": "the phone's language after the user has chosen",
+   "kind": "RESPONSE",
+   "status": "DENIED",
+   "service": 4,
+   "method": 2,
+   "id": 21,
+   "type": null,
+   "payload": {},
+   "hex": "0106040002001500"
   },
   {
    "name": "unknown method",
