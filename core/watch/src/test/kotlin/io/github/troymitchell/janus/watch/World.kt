@@ -2,6 +2,7 @@
 package io.github.troymitchell.janus.watch
 
 import io.github.troymitchell.janus.fakes.FakePhoneClock
+import io.github.troymitchell.janus.fakes.FakePhoneLanguage
 import io.github.troymitchell.janus.fakes.FakeRadio
 import io.github.troymitchell.janus.fakes.FakeWatch
 import io.github.troymitchell.janus.fakes.InMemoryHistoryStore
@@ -31,6 +32,7 @@ internal class World(private val test: TestScope) {
 
     val clock = FakePhoneClock(time()) { test.currentTime - started }
     private val started = test.currentTime
+    val language = FakePhoneLanguage()
     val watch = FakeWatch(test.backgroundScope, ::time)
     val radio = FakeRadio()
     val history = InMemoryHistoryStore()
@@ -53,6 +55,7 @@ internal class World(private val test: TestScope) {
         history = history,
         known = known,
         clock = clock,
+        language = language,
         visible = visible,
         log = log::add,
     )

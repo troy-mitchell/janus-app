@@ -197,7 +197,11 @@ class ScreenShots {
 
     @Test fun awayLarge() = away(Large)
 
-    private fun settings(look: Look) = shot("settings", look, PlayCenter(Connected)) {
+    /** A watch that goes by the phone, and has its language. */
+    private fun likePhone(look: Look) =
+        Connected.copy(settings = Settings.copy(language = if (look.language == "en") "en" else "zh"))
+
+    private fun settings(look: Look) = shot("settings", look, PlayCenter(likePhone(look))) {
         open(look, R.string.watch_settings)
     }
 
@@ -215,6 +219,20 @@ class ScreenShots {
         Dark,
         PlayCenter(Connected.copy(settings = Settings.copy(automaticTime = false))),
     ) { open(Dark, R.string.watch_settings) }
+
+    /** The question for the language, while the watch speaks the phone's. */
+    private fun language(look: Look) = shot("language", look, PlayCenter(likePhone(look))) {
+        open(look, R.string.watch_settings)
+        rule.reach(hasText(text(R.string.settings_language))).performClick()
+    }
+
+    @Test fun languageLight() = language(Light)
+
+    @Test fun languageDark() = language(Dark)
+
+    @Test fun languageChinese() = language(Chinese)
+
+    @Test fun languageLarge() = language(Large)
 
     @Test fun goal() = shot("goal", Light, PlayCenter(Connected)) {
         tap("Watch")
@@ -236,7 +254,7 @@ class ScreenShots {
     }
 
     @Test fun offline() {
-        val center = PlayCenter(Connected)
+        val center = PlayCenter(likePhone(Chinese))
         shot("offline", Chinese, center) {
             open(Chinese, R.string.watch_settings)
             center.radio.value = RadioState.OFF

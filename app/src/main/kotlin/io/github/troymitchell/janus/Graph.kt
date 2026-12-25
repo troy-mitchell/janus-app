@@ -46,6 +46,7 @@ internal class LiveGraph(
         history = storage.history,
         known = storage.known,
         clock = AndroidPhoneClock(context),
+        language = AndroidPhoneLanguage(context),
         visible = visible,
         log = { Log.i(TAG, it) },
     )

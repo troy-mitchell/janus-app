@@ -140,6 +140,8 @@ FOUND = {'0': 'OK', '-6': 'DENIED', '-2': 'NO_PHONE'}
 # What the sensor counts from after a start: drivers/sensor/sim_health.c
 SENSOR = 8432
 ENDED = 'the simulator has ended'
+# A setting that is on or off. An older firmware does not have it
+SWITCH = {'0': False, '1': True}
 WATCHED = ('phone/pairing', 'phone/link', 'phone/locate')
 
 
@@ -245,7 +247,7 @@ class QemuWatch(Watch):
             self.seen = len(self.log)
 
     def facts(self):
-        clock = self.get('time/clock')
+        clock, locale = self.get('time/clock'), self.get('settings/locale')
         return {
             'battery': int(self.get('power/battery')['percent']),
             'brightness': int(self.get('settings/display')['brightness']),
@@ -254,7 +256,9 @@ class QemuWatch(Watch):
             'offset': int(clock['utc_offset_min']),
             'steps': int(self.get('health/steps')['steps']),
             'platform': int(self.get('phone/link')['platform']),
-            'automatic': {'0': False, '1': True}.get(self.get('settings/time').get('automatic')),
+            'automatic': SWITCH.get(self.get('settings/time').get('automatic')),
+            'language': locale['language'],
+            'automatic_language': SWITCH.get(locale.get('automatic')),
             'refused': None,
         }
 
@@ -282,6 +286,9 @@ class QemuWatch(Watch):
 
     def do_automatic(self, on):
         self.call(f'settings/time_set automatic={int(on)}')
+
+    def do_language(self, code):
+        self.call(f'settings/locale_set language={code} automatic=0')
 
     def do_ring(self, seconds):
         self.send(f'dc call phone/find seconds={seconds}')

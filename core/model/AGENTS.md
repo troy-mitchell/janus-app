@@ -12,7 +12,7 @@ implements what.
 | `Driver.kt` | `WatchDriver` and `WatchSession`: what a protocol can do |
 | `Radio.kt` | Finding a watch, the pipe to it, and `LinkException` |
 | `History.kt` | The steps, the position in them, and the stores that outlive the process |
-| `PhoneClock.kt` | The time a watch is set by |
+| `PhoneClock.kt`, `PhoneLanguage.kt` | The time a watch is set by, and the language it shall speak |
 
 - All modules but `core:protocol` and `ui:glass` see this. A name, a type or a promise that changes is a
   decision for all of them: write it into [`docs/`](../../docs/README.md) first.

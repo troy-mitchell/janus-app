@@ -598,6 +598,14 @@ sets the clock on the watch: the app has nothing for that, and says nothing abou
 not sent. A watch without the switch has no such row and gets the time as ever. The drawn watch
 keeps the time of the phone: it is a picture of the watch, and nobody reads the clock from it.
 
+The row *Language* names the language the watch speaks now, and *Same as phone* below its own name while the
+watch goes by the phone. Its sheet is one choice with one mark, not a switch and a list. *Same as phone* is the
+first, and its second line says what happens if the watch does not have the phone's language. Then come the
+languages of the watch, each by its own name. Who chooses one of them keeps it, also if the watch speaks it
+already as the phone's, until they go back to the first. The row then keeps the language of the moment and says
+that it waits: which one it will be is up to the watch and the phone. A watch that knows no such difference has
+its languages alone, and no second line in the row.
+
 **Licences.** What the app is made of, a row each: Janus and its typeface with a sentence in the
 user's language, then the libraries with the names of their licences. A row leads to a page that
 says who made it and has every licence in full, word for word and in English, the only form that

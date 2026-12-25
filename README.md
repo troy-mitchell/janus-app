@@ -19,6 +19,8 @@ stays on the phone: the app has no network permission.
 - **Pairs** with a comparison of six digits, and reconnects by itself from then on.
 - **Sets the watch's clock** and zone, also after a journey and when summer time begins, unless
   you would rather do it yourself.
+- **Has the watch speak the phone's language**, and follow when that is changed, unless you choose
+  another one for it.
 - **Copies the steps**, in quarters of an hour, whenever the two meet, and keeps them for good:
   today, by the hour, by week and month.
 - **Shows** the battery, and the distance if the watch measures it.

@@ -8,6 +8,8 @@ it: [testing](../../docs/testing.md#end-to-end).
 - It touches the app through `DebugProvider` and system dialogs through what is on the
   screen, so that the app may look as it likes. Only `step_pair_by_hand` goes through the
   app's own screens, by their English texts.
+- A step that gives the phone another language, zone or state puts it back, also when it fails. The texts that are
+  looked for are in English.
 - `watch.py` says what a step may ask of a watch. A step that needs more extends the class
   `Watch` there, and then each of its kinds:
   - `FakeWatch` in `run.py` runs `fakewatch.py`: Bumble with the specification's rules.

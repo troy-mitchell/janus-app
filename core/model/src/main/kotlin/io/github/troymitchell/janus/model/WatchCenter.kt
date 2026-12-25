@@ -54,8 +54,9 @@ interface WatchCenter {
     fun keepConnected(on: Boolean)
 
     /**
-     * Copy the time and the settings, and the history to its end. The time stays the watch's own where
-     * its user sets it, which is no failure.
+     * Copy the time, the settings and the phone's language, and the history to its end. The time stays the
+     * watch's own where its user sets it, and so does the language where its user has chosen one: that is
+     * no failure.
      */
     suspend fun sync(): Outcome
 

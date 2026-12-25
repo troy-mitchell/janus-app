@@ -61,7 +61,10 @@ data class WatchSettings(
     val raiseToWake: Boolean? = null,
     /** Seconds until the screen turns off, 0 for the watch's own choice. */
     val screenTimeout: Int? = null,
+    /** The code of one of [languages]. */
     val language: String? = null,
+    /** [language] is the phone's, as far as the watch has it. False: the user has chosen it. */
+    val automaticLanguage: Boolean? = null,
     val hour12: Boolean? = null,
     /** The phone sets the clock and the zone. False: the user of the watch does. */
     val automaticTime: Boolean? = null,
@@ -76,7 +79,12 @@ data class SettingsChange(
     val brightness: Int? = null,
     val raiseToWake: Boolean? = null,
     val screenTimeout: Int? = null,
+    /**
+     * Alone it is the phone's language, which a watch refuses once its user has chosen one. Together with
+     * [automaticLanguage] false it is the user's choice. A watch without that setting takes it either way.
+     */
     val language: String? = null,
+    val automaticLanguage: Boolean? = null,
     val hour12: Boolean? = null,
     val automaticTime: Boolean? = null,
     val stepGoal: Int? = null,

@@ -95,7 +95,7 @@ class FakeWatch(
                 raise_to_wake = true,
                 timeout_s = 10,
             ),
-            locale = LocaleSettings(language = "en", hour12 = false),
+            locale = LocaleSettings(language = DEFAULT_LANGUAGE, hour12 = false, automatic = true),
             device = DeviceSettings(name = "Janus"),
             goals = GoalSettings(steps = 8000),
             time = TimeSettings(automatic = true),
@@ -120,11 +120,13 @@ class FakeWatch(
     var clockSet = false
         private set
 
-    /** It has the key of the phone. */
+    /** It has the key of the phone. A language that came from a phone goes with it. */
     var knowsPhone = false
         set(value) {
             field = value
-            if (!value) changeSettings(Settings())
+            if (value) return
+            val spoken = DEFAULT_LANGUAGE.takeIf { settings.value.locale?.automatic == true }
+            take(Settings(locale = LocaleSettings(language = spoken)))
         }
 
     /** Changes when the watch loses its history. */
@@ -150,7 +152,7 @@ class FakeWatch(
     /** Somebody has found the watch and touches it. */
     fun find() = locate(0)
 
-    /** Every request that was answered, by the method's name, in order. */
+    /** Every request that was answered, also with a refusal, by the method's name, in order. */
     val asked = mutableListOf<String>()
 
     private var session: Session? = null
@@ -176,6 +178,9 @@ class FakeWatch(
 
         /** The next connection is lost after this many packets, both ways counted. */
         var loseAfter: Int? = null
+
+        /** How long it is at a change of the settings that a phone asks for, before it has it and answers. */
+        var changing = Duration.ZERO
 
         /** Most buckets in a page. */
         var page = 100
@@ -252,11 +257,19 @@ class FakeWatch(
         return day.year * 10_000 + day.monthValue * 100 + day.dayOfMonth
     }
 
-    /** The watch's user, or its small web page: change settings on the watch itself. */
+    /**
+     * The watch's user, or its small web page: change settings on the watch itself. A language is the user's
+     * choice then, unless [change] says that it is not.
+     */
     fun changeSettings(change: Settings) {
+        val locale = change.locale
+        val chosen = locale?.language != null && locale.automatic == null
+        take(if (chosen) change.copy(locale = locale.copy(automatic = false)) else change)
+    }
+
+    private fun take(change: Settings) {
         val changed = settings.value.with(change)
-        // The next phone begins with the switch on
-        settings.value = if (knowsPhone) changed else changed.with(Settings(time = TimeSettings(automatic = true)))
+        settings.value = if (knowsPhone) changed else changed.with(FOR_THE_NEXT_PHONE)
         today.value = today.value.copy(step_goal = settings.value.goals?.steps)
     }
 
@@ -300,6 +313,7 @@ class FakeWatch(
         private val job = SupervisorJob(scope.coroutineContext.job)
         private val subscriptions = CoroutineScope(scope.coroutineContext + job)
         private var hello = false
+        private var changing = false
         val connection =
             Connection(WatchTransport(link.watch), scope, script.limits, ServiceTable { serve() })
 
@@ -323,8 +337,8 @@ class FakeWatch(
             if (method.service != CoreService.ID && method.service !in services) return
             on(method) {
                 if (method in script.unanswered) awaitCancellation()
-                script.refusals[method]?.let { status -> throw RefusedException(status, "scripted") }
                 asked += name
+                script.refusals[method]?.let { status -> throw RefusedException(status, "scripted") }
                 answer(it)
             }
         }
@@ -358,14 +372,7 @@ class FakeWatch(
             answer(SettingsService.GET, "GetSettings") {
                 GetSettingsResponse(settings.value, languages)
             }
-            answer(SettingsService.SET, "SetSettings") {
-                val language = it.locale?.language
-                if (language != null && languages.none { known -> known.code == language }) {
-                    throw RefusedException(Status.INVALID, "language")
-                }
-                changeSettings(it)
-                settings.value
-            }
+            answer(SettingsService.SET, "SetSettings", ::set)
         }
 
         private fun hello(request: HelloRequest): HelloResponse {
@@ -422,6 +429,31 @@ class FakeWatch(
             return SetTimeResponse(correction.toMillis(), zone_known = named != null)
         }
 
+        private suspend fun set(request: Settings): Settings {
+            if (changing) throw RefusedException(Status.BUSY, "at another change")
+            changing = true
+            try {
+                delay(script.changing)
+                return setNow(request)
+            } finally {
+                changing = false
+            }
+        }
+
+        private fun setNow(request: Settings): Settings {
+            val language = request.locale?.language
+            if (language != null && languages.none { it.code == language }) {
+                throw RefusedException(Status.INVALID, "language")
+            }
+            // Alone it is the phone's
+            val phones = language != null && request.locale?.automatic == null
+            if (phones && settings.value.locale?.automatic == false) {
+                throw RefusedException(Status.DENIED, "its user has chosen a language")
+            }
+            take(request)
+            return settings.value
+        }
+
         private fun readHistory(request: ReadHistoryRequest): ReadHistoryResponse {
             if (!clockSet) throw RefusedException(Status.NOT_READY, "no time")
             val counting = time().epochSecond / BUCKET * BUCKET
@@ -456,6 +488,11 @@ class FakeWatch(
     private companion object {
         const val BUCKET = 900L
         val HELLO_TIMEOUT = 20.seconds
+        const val DEFAULT_LANGUAGE = "en"
+
+        /** It begins with both switches on. */
+        val FOR_THE_NEXT_PHONE =
+            Settings(locale = LocaleSettings(automatic = true), time = TimeSettings(automatic = true))
     }
 }
 
@@ -469,6 +506,8 @@ private fun Settings.with(change: Settings) = Settings(
     locale = locale?.copy(
         language = change.locale?.language ?: locale?.language,
         hour12 = change.locale?.hour12 ?: locale?.hour12,
+        // A watch without this setting does not get it from a change
+        automatic = locale?.automatic?.let { change.locale?.automatic ?: it },
     ),
     device = device?.copy(name = change.device?.name ?: device?.name),
     goals = goals?.copy(steps = change.goals?.steps ?: goals?.steps),

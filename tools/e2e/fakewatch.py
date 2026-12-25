@@ -28,6 +28,8 @@ import jcp
 BASE = '4a43{:04x}-5a1e-4f7b-9d2c-6b0f3e8a71d5'
 SPEC = pathlib.Path(__file__).resolve().parents[2] / 'spec' / 'proto'
 BUCKET = 900
+# What it can speak. The first one is its own
+LANGUAGES = {'en': 'English', 'zh': '简体中文'}
 # How long two people may compare, and how long the watch rests after a pairing, in seconds
 COMPARING, REST = 29, 3
 WINDOW, MAX_MESSAGE, MAX_REQUESTS = 8, 4096, 4
@@ -80,8 +82,11 @@ class State:
         self.battery = 73
         self.platform = 0
         self.brightness, self.raise_to_wake, self.goal = 60, True, 8000
-        # Whether the phone sets the clock, and how often it wanted to while it may not
-        self.automatic, self.refused = True, 0
+        # Whether the phone sets the clock, and whether the language is the phone's
+        self.automatic, self.automatic_language = True, True
+        self.language = next(iter(LANGUAGES))
+        # How often the phone wanted to set one of the two while it may not
+        self.refused = 0
         self.search_ends = 0
         self.history_id = 4711
         self.buckets = {}
@@ -108,7 +113,8 @@ class State:
     def settings(self):
         found = pb['settings'].Settings()
         found.display.brightness, found.display.raise_to_wake = self.brightness, self.raise_to_wake
-        found.locale.language, found.locale.hour12 = 'en', False
+        found.locale.language, found.locale.hour12 = self.language, False
+        found.locale.automatic = self.automatic_language
         found.device.name, found.goals.steps = self.name, self.goal
         found.time.automatic = self.automatic
         return found
@@ -292,14 +298,27 @@ class Session:
 
     def get_settings(self, _payload):
         answer = pb['settings'].GetSettingsResponse(settings=self.state.settings())
-        answer.languages.add(code='en', name='English')
+        for code, name in LANGUAGES.items():
+            answer.languages.add(code=code, name=name)
         return answer
 
     def set_settings(self, payload):
         request = pb['settings'].Settings.FromString(payload)
-        if request.display.HasField('brightness'):
-            if not 1 <= request.display.brightness <= 100:
+        locale = request.locale
+        # All of it first: what is refused changes nothing
+        if request.display.HasField('brightness') and not 1 <= request.display.brightness <= 100:
+            raise Refused(jcp.Status.INVALID)
+        if locale.HasField('language'):
+            if locale.language not in LANGUAGES:
                 raise Refused(jcp.Status.INVALID)
+            # Alone it is the phone's
+            if not locale.HasField('automatic') and not self.state.automatic_language:
+                self.state.refused += 1
+                raise Refused(jcp.Status.DENIED)
+            self.state.language = locale.language
+        if locale.HasField('automatic'):
+            self.state.automatic_language = locale.automatic
+        if request.display.HasField('brightness'):
             self.state.brightness = request.display.brightness
         if request.goals.HasField('steps'):
             self.state.goal = request.goals.steps
@@ -447,9 +466,11 @@ class Watch(Connection.Listener):
         asyncio.create_task(wait())
 
     async def lose_phone(self):
-        """The next one begins with the switch on: nothing else sets the clock."""
+        """The next one begins with both on. The language goes with the phone that it came from."""
         await self.device.keystore.delete_all()
-        self.state.automatic = True
+        if self.state.automatic_language:
+            self.state.language = next(iter(LANGUAGES))
+        self.state.automatic = self.state.automatic_language = True
 
     # The commands
 
@@ -498,6 +519,12 @@ class Watch(Connection.Listener):
         if self.session:
             self.session.tell(jcp.Service.SETTINGS)
 
+    async def do_language(self, code):
+        """The wearer chooses a language."""
+        self.state.language, self.state.automatic_language = code, False
+        if self.session:
+            self.session.tell(jcp.Service.SETTINGS)
+
     async def do_ring(self, seconds):
         """The wearer looks for the phone. 0 stops it."""
         self.session.ring(seconds)
@@ -519,7 +546,8 @@ class Watch(Connection.Listener):
         state = self.state
         say('facts', steps=sum(state.buckets.values()), battery=state.battery, brightness=state.brightness,
             behind=round(time.time() - state.clock.now()), offset=state.clock.offset, platform=state.platform,
-            automatic=state.automatic, refused=state.refused, today=state.today().steps)
+            automatic=state.automatic, language=state.language, automatic_language=state.automatic_language,
+            refused=state.refused, today=state.today().steps)
 
 
 async def main():

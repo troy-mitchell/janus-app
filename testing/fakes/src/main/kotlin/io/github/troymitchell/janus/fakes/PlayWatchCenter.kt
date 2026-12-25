@@ -70,7 +70,8 @@ class PlayWatchCenter private constructor(
             brightness = 60,
             raiseToWake = true,
             screenTimeout = 10,
-            language = "en",
+            language = PHONE_LANGUAGE,
+            automaticLanguage = true,
             hour12 = false,
             automaticTime = true,
             stepGoal = GOAL,
@@ -187,6 +188,9 @@ class PlayWatchCenter private constructor(
 
         private val ID = WatchId("play")
         private const val GOAL = 8000
+
+        /** The played phone's. */
+        private const val PHONE_LANGUAGE = "en"
         private val NEARBY = listOf(
             FoundWatch(ID, "Janus", signal = -48, paired = false),
             FoundWatch(WatchId("play-2"), "Janus 4F2A", signal = -72, paired = false),
@@ -205,7 +209,9 @@ class PlayWatchCenter private constructor(
             brightness = change.brightness ?: brightness,
             raiseToWake = change.raiseToWake ?: raiseToWake,
             screenTimeout = change.screenTimeout ?: screenTimeout,
-            language = change.language ?: language,
+            // At once, where a real phone has to say its language after the answer
+            language = change.language ?: PHONE_LANGUAGE.takeIf { change.automaticLanguage == true } ?: language,
+            automaticLanguage = change.automaticLanguage ?: automaticLanguage,
             hour12 = change.hour12 ?: hour12,
             automaticTime = change.automaticTime ?: automaticTime,
             stepGoal = change.stepGoal ?: stepGoal,

@@ -75,6 +75,18 @@ internal class DebugProvider : ContentProvider() {
 
             "automatic-time" -> tell { center.change(SettingsChange(automaticTime = arg != "off")) }
 
+            // As the sheet does: "phone" for the phone's, or the code of the one that the user wants
+            "language" -> tell {
+                val chosen = requireNotNull(arg)
+                center.change(
+                    if (chosen == "phone") {
+                        SettingsChange(automaticLanguage = true)
+                    } else {
+                        SettingsChange(language = chosen, automaticLanguage = false)
+                    },
+                )
+            }
+
             "keep" -> center.keepConnected(arg != "off")
 
             "forget" -> tell { center.forget() }
@@ -131,6 +143,8 @@ internal class DebugProvider : ContentProvider() {
         .put("steps", watch.today?.steps)
         .put("brightness", watch.settings?.brightness)
         .put("automaticTime", watch.settings?.automaticTime)
+        .put("language", watch.settings?.language)
+        .put("automaticLanguage", watch.settings?.automaticLanguage)
         .put("locating", watch.locating)
         .put("synced", watch.syncedAt?.toString())
         .put("sync", watch.sync.title)

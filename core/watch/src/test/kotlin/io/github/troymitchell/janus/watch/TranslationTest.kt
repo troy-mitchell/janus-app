@@ -11,6 +11,7 @@ import io.github.troymitchell.janus.protocol.SessionEnd
 import janus.companion.v1.Battery
 import janus.companion.v1.Bucket
 import janus.companion.v1.HeartRate
+import janus.companion.v1.LocaleSettings
 import janus.companion.v1.Settings
 import janus.companion.v1.TimeSettings
 import janus.companion.v1.Today
@@ -75,6 +76,26 @@ class TranslationTest {
             assertEquals(schema, SettingsChange(automaticTime = automatic).toSchema())
         }
         assertNull(Settings(time = TimeSettings()).toModel(emptyList()).automaticTime)
+    }
+
+    @Test
+    fun `whose language it is, is the phone's, the user's or no question of this watch`() {
+        for (automatic in listOf(true, false)) {
+            val schema = Settings(locale = LocaleSettings(language = "zh", automatic = automatic))
+            assertEquals(
+                WatchSettings(language = "zh", automaticLanguage = automatic),
+                schema.toModel(emptyList()),
+            )
+            assertEquals(schema, SettingsChange(language = "zh", automaticLanguage = automatic).toSchema())
+        }
+        // Alone each of them means something else
+        assertEquals(Settings(locale = LocaleSettings(language = "zh")), SettingsChange(language = "zh").toSchema())
+        assertEquals(
+            Settings(locale = LocaleSettings(automatic = true)),
+            SettingsChange(automaticLanguage = true).toSchema(),
+        )
+        val without = Settings(locale = LocaleSettings(language = "zh")).toModel(emptyList())
+        assertNull(without.automaticLanguage)
     }
 
     @Test

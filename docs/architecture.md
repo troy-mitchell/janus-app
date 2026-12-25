@@ -46,6 +46,7 @@ All are in [`core:model`](../core/model/src/main/kotlin/io/github/troymitchell/j
 | `Radio`, `PacketPipe` | Find a watch, get an encrypted pipe to it | `platform:bluetooth`; a pipe in memory |
 | `HistoryStore`, `KnownWatchStore` | What outlives the process | `platform:storage`; maps in memory |
 | `PhoneClock` | The time and the zone the watch is set by, and when they were changed | `app`; a clock in virtual time |
+| `PhoneLanguage` | The first language of the phone, and when it was changed | `app`; one that a test changes |
 
 One more is in `platform:bluetooth`: `SystemDialogs` shows a dialog that the system has
 prepared, which needs the open activity. `app` implements it.
@@ -137,6 +138,27 @@ phone asks before it has read the settings, as the time comes first, and a refus
 like any other. Once it has heard that the switch is off it does not ask, and when it hears that it is
 on again the watch gets the time at once. The answer to a change and the event about it both say so.
 The phone takes them in the watch's order, where only the first is news.
+
+## The language
+
+Before it is paired the watch speaks a language of its own, English. Then it speaks the phone's, and
+follows when that is changed. The watch cannot know what a phone speaks, so the phone sees to it:
+it compares the two and sends its own, if the watch has it, and English if not. The user can choose a language by
+hand on either side. From then on the phone sends nothing, until the user goes back to *Same as phone*.
+Whose language it is belongs to the watch, as all of its settings do, and it refuses the phone's
+language while its user's counts.
+
+- **The phone's language is the system's**, the first one of its list. This app can have another one of its own from
+  Android 13 on, which says how to read the app and nothing about the watch.
+- **It is compared** when the settings have been read after a Hello, when the system says that the phone's
+  languages were changed, when the watch says that the setting is on again, and with a sync by hand. Nothing
+  else begins it, and nothing polls: a language that somebody else has set is left alone.
+- **The watch is asked once.** One that refuses, or shows another language again right after, is not asked for
+  the same one again in that session, unless the phone's language was changed or the setting has gone on anew. So
+  two who both want to set it never take turns.
+
+What the watch calls its languages, and which of them a phone's tag means, is in
+[how the app uses the protocol](protocol.md#language).
 
 ## The sync
 

@@ -120,11 +120,22 @@ tools/emulator.sh start
 ```
 
 It takes about four minutes. It pairs, refuses and pairs again at once, copies the time and the
-history, travels to another time zone, leaves the clock to the watch's user for a while, changes a
-setting, finds the watch and the phone, loses the connection in every way, restarts and updates the
+history, travels to another time zone, leaves the clock to the watch's user for a while, speaks another language,
+changes a setting, finds the watch and the phone, loses the connection in every way, restarts and updates the
 app, replaces a key, and unpairs. `--reboot` also restarts the phone. `--serial` names another
 emulator than the one on port 5554. The screen has half its resolution meanwhile, as an emulator
 without a graphics card needs a second for a whole one.
+
+The step for the language changes that of the whole phone, to Chinese, to French and back to English. Android has
+no command for it. The debug build has a small program, `SystemLanguage`, that the shell of adb runs out of the
+installed package, with the shell's own permission: the app has none for it and never runs it. The change is there
+at once, as from the page of the system's settings, and the phone does not restart. The step ends in English
+also when it fails, as others look for English texts. To do it by hand:
+
+```sh
+adb shell 'CLASSPATH=$(pm path io.github.troymitchell.janus.debug | cut -d: -f2) \
+    app_process / io.github.troymitchell.janus.SystemLanguage zh-CN'
+```
 
 ### Against JanusOS
 

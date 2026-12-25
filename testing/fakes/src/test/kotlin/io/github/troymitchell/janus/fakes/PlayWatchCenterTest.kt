@@ -118,6 +118,19 @@ class PlayWatchCenterTest {
     }
 
     @Test
+    fun `it speaks the phone's language until the user chooses one, and again when they go back to it`() = runTest {
+        val play = PlayWatchCenter()
+        fun spoken() = play.watch.value?.settings?.run { language to automaticLanguage }
+        assertEquals("en" to true, spoken())
+        play.change(SettingsChange(language = "zh", automaticLanguage = false))
+        assertEquals("zh" to false, spoken())
+        play.change(SettingsChange(brightness = 20))
+        assertEquals("zh" to false, spoken())
+        play.change(SettingsChange(automaticLanguage = true))
+        assertEquals("en" to true, spoken())
+    }
+
+    @Test
     fun `it draws attention until the user stops it or lets it go`() = runTest {
         val play = PlayWatchCenter()
         play.locate(true)

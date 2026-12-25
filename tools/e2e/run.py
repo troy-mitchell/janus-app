@@ -29,6 +29,8 @@ HERE = pathlib.Path(__file__).resolve().parent
 # the classes of both have the same names
 APP = 'io.github.troymitchell.janus.debug'
 CODE = 'io.github.troymitchell.janus'
+# What the phone speaks. The texts that a step looks for are in English
+ENGLISH = 'en-US'
 
 
 class Phone:
@@ -129,6 +131,14 @@ class Phone:
         said = self.shell('su 0 sh -c "rm -f /data/misc/bluedroid/bt_config.*" && echo gone')
         self.shell('cmd bluetooth_manager enable; cmd bluetooth_manager wait-for-state:STATE_ON')
         check('gone' in said, f'the old keys: {said}')
+
+    def speak(self, tag):
+        """Give the whole phone another language, such as en-US, at once and without a restart. No command of
+        Android does that, so the debug build has a program for the shell: SystemLanguage."""
+        said = self.shell(f'CLASSPATH=$(pm path {self.app} | cut -d: -f2) app_process / {CODE}.SystemLanguage {tag}')
+        # config: mcc310-mnc260-en-rUS-ldltr-..., and without the first two until the phone has its network
+        now = self.shell('cmd activity get-config').split('\n')[0]
+        check(re.search(f'[ -]{tag.replace("-", "-r")}-', now), f'the phone speaks {tag}: {now} {said[-1000:]}')
 
     def dialog_is_open(self):
         return any(node.get('resource-id', '').endswith(':id/pairing_subhead') for node in self.nodes())
@@ -244,6 +254,8 @@ class Test:
     def step_install(self):
         said = self.phone.run('install', '-r', '-t', str(self.apk), timeout=180)
         check('Success' in said, said)
+        # A run that was killed may have left another language
+        self.phone.speak(ENGLISH)
         self.phone.shell(f'pm clear {self.phone.app}')
         if self.watch.known:
             self.phone.lose_keys()
@@ -329,6 +341,37 @@ class Test:
                 check(self.watch.facts()['offset'] == offset, 'the zone on the watch')
         finally:
             self.phone.shell(f'cmd alarm set-timezone {home}')
+
+    def speaks(self, language, automatic=True):
+        """Wait until the watch does, and says to the phone whose language that is."""
+        wanted = (language, automatic)
+        self.phone.until(f'the watch speaks {language}, automatic {automatic}',
+                         lambda state: (state['watch']['language'], state['watch']['automaticLanguage']) == wanted)
+        facts = self.watch.facts()
+        check((facts['language'], facts['automatic_language']) == wanted, f'both say so: {facts}')
+
+    def step_the_watch_speaks_the_phones_language(self):
+        """And English where it does not have that. One that its user has chosen stays, and the phone does not
+        even ask, until the user goes back to the phone's."""
+        if self.watch.facts()['automatic_language'] is None:
+            return
+        self.speaks('en')
+        try:
+            self.phone.speak('zh-CN')
+            self.speaks('zh')
+            self.phone.speak('fr-FR')
+            self.speaks('en')
+            self.watch.do('language', code='zh')
+            self.speaks('zh', automatic=False)
+            before = self.watch.facts()
+            self.phone.speak(ENGLISH)
+            time.sleep(4)
+            self.speaks('zh', automatic=False)
+            check(self.watch.facts()['refused'] == before['refused'], 'the phone asks all the same')
+            self.phone.told('language', 'phone')
+            self.speaks('en')
+        finally:
+            self.phone.speak(ENGLISH)
 
     def step_the_service_runs(self):
         # 0x10 is FOREGROUND_SERVICE_TYPE_CONNECTED_DEVICE

@@ -28,7 +28,9 @@ came this way (*watch, screens: let the user set the watch's clock*) and is the 
    [`Attendance.kt`](../../core/watch/src/main/kotlin/io/github/troymitchell/janus/watch/Attendance.kt), where
    all the watch says comes in its order, and tested in
    [`ConnectedTest`](../../core/watch/src/test/kotlin/io/github/troymitchell/janus/watch/ConnectedTest.kt). Test
-   the change from both sides, and a watch that does not have the setting.
+   the change from both sides, and a watch that does not have the setting. *Same as phone* for the language is
+   another example ([`LanguageTest`](../../core/watch/src/test/kotlin/io/github/troymitchell/janus/watch/LanguageTest.kt)):
+   there the phone also changes a setting by itself, and must not do so for ever when the watch does not want it.
 
 ## The page
 
@@ -36,7 +38,7 @@ came this way (*watch, screens: let the user set the watch's clock*) and is the 
    few a row with a sheet, a rough value a slider, an exact number the dial.
 8. [`WatchModel.kt`](../../ui/screens/src/main/kotlin/io/github/troymitchell/janus/screens/WatchModel.kt):
    `plus` and `minus` at the end of the file. Without them the row never shows that it waits, and nothing fails
-   to compile.
+   to compile. Two values that are one choice, as the language and whether it is the phone's, are one wish.
    [`WatchModelTest`](../../ui/screens/src/test/kotlin/io/github/troymitchell/janus/screens/WatchModelTest.kt)
    has a test for it.
 9. [`SettingsScreen.kt`](../../ui/screens/src/main/kotlin/io/github/troymitchell/janus/screens/SettingsScreen.kt):
@@ -71,7 +73,7 @@ gets its own:
 ## Check
 
 - `./gradlew check` fails with the pictures that have changed. For a new row these are `settings-*`, and those
-  where the page lies behind a sheet: `goal-*`, `name-light`, `timeout-dark` and `offline-zh`. The
+  where the page lies behind a sheet: `goal-*`, `language-*`, `name-light`, `timeout-dark` and `offline-zh`. The
   [README](../../README.md) has one as well, `docs/images/settings.png`.
 - Record them with `./gradlew :ui:screens:recordRoborazziDebug` and look at each one, also in Chinese and with
   large text.

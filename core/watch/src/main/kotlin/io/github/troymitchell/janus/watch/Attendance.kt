@@ -7,6 +7,7 @@ import io.github.troymitchell.janus.model.HistoryStore
 import io.github.troymitchell.janus.model.LinkException
 import io.github.troymitchell.janus.model.Outcome
 import io.github.troymitchell.janus.model.PhoneClock
+import io.github.troymitchell.janus.model.PhoneLanguage
 import io.github.troymitchell.janus.model.Problem
 import io.github.troymitchell.janus.model.SettingsChange
 import io.github.troymitchell.janus.model.SyncState
@@ -20,6 +21,7 @@ import java.time.ZoneId
 import kotlin.time.toKotlinDuration
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.coroutineScope
@@ -29,21 +31,24 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.dropWhile
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 
 /**
  * What is done with a watch while it is connected: the first exchange, listening, the time, the
- * history. One object per session. It writes what it hears to [snapshot].
+ * language, the history. One object per session. It writes what it hears to [snapshot].
  */
 internal class Attendance(
     val session: WatchSession,
     private val snapshot: MutableStateFlow<WatchSnapshot?>,
     private val history: HistoryStore,
     private val clock: PhoneClock,
+    private val phoneLanguage: PhoneLanguage,
     private val visible: StateFlow<Boolean>,
     private val onRing: (Duration) -> Unit,
 ) {
@@ -53,6 +58,7 @@ internal class Attendance(
     private val copying = Mutex()
 
     private val timeWanted = Channel<Unit>(Channel.CONFLATED)
+    private val languageWanted = Channel<Unit>(Channel.CONFLATED)
     private val historyWanted = Channel<Unit>(Channel.CONFLATED)
 
     /** When the watch needs the time again, by the phone's clock. */
@@ -70,12 +76,35 @@ internal class Attendance(
     @Volatile
     private var timeRefused = false
 
+    /** One change of the settings at a time, in the order of the wishes: a watch may answer BUSY to a second one. */
+    private val changing = Mutex()
+
+    /** Changes that the user has asked for and that are not over. The phone's own lets all of them go first. */
+    private val usersChanges = MutableStateFlow(0)
+
+    /** As [automaticTime], for the language. */
+    private var automaticLanguage: Boolean? = null
+
+    /** How often that has gone on in this session, its first word included. */
+    @Volatile
+    private var timesOn = 0
+
+    /** The phone's language that the watch's was last compared with, and [timesOn] then. */
+    private var comparedWith: Pair<String, Int>? = null
+
+    /** The watch was asked for [comparedWith]. It is not asked twice, whatever it says or shows then. */
+    private var languageAsked = false
+
     @Volatile
     private var copiedAt = Instant.EPOCH
 
-    // The answer to a change and an event come to different coroutines. This tells which is newer
+    // The answer to a request and an event come to different coroutines. This tells which is newer
     private val settingsLock = Any()
     private var settingsHeard = 0
+
+    /** The watch's last word on its settings in this session. */
+    @Volatile
+    private var settings: WatchSettings? = null
 
     /**
      * Stay with the watch until the session ends, which is a [LinkException] in any case. [onReady]
@@ -94,9 +123,10 @@ internal class Attendance(
         tolerant { setTime() }
         tolerant { session.battery() }
         tolerant { session.today() }
-        tolerant { session.settings() }
+        tolerant { learn { session.settings() } }
         onReady()
         launch { keepTime() }
+        launch { keepLanguage() }
         val first = visible.value
         tolerant { session.listen(attention(first)) }
         launch { visible.dropWhile { it == first }.collectLatest(::listen) }
@@ -113,7 +143,8 @@ internal class Attendance(
             tolerant { setTime() }
             tolerant { session.battery() }
             tolerant { session.today() }
-            tolerant { session.settings() }
+            tolerant { learn { session.settings() } }
+            tolerant { setLanguage() }
             copyHistory()
         }
         return try {
@@ -125,10 +156,30 @@ internal class Attendance(
         }
     }
 
-    /** Throws a [LinkException]. */
-    suspend fun change(change: SettingsChange) {
+    /**
+     * What the user wants changed. Throws a [LinkException]. It is done also if the caller is gone meanwhile: a
+     * screen that closes takes nothing back, and the watch would still be at it when the next change comes. The
+     * answer, its timeout or the end of the session is the end of it.
+     */
+    suspend fun change(change: SettingsChange) = withContext(NonCancellable) {
+        usersChanges.update { it + 1 }
+        try {
+            changing.withLock { send(change) }
+        } finally {
+            usersChanges.update { it - 1 }
+        }
+    }
+
+    /**
+     * Only with [changing], so that who has it next finds the answer in [settings]. If an event came meanwhile the
+     * answer is still on its way there. A language of the phone that is too late then is refused by the watch.
+     */
+    private suspend fun send(change: SettingsChange) = learn { session.change(change) }
+
+    /** Show the settings that [ask] brings, so that they are there when this returns. */
+    private suspend fun learn(ask: suspend () -> WatchSettings) {
         val before = synchronized(settingsLock) { settingsHeard }
-        val settings = session.change(change)
+        val settings = ask()
         synchronized(settingsLock) {
             // The same comes as an event, which may already have been followed by a later one
             if (settingsHeard == before) show(settings)
@@ -153,6 +204,10 @@ internal class Attendance(
                     show(event.settings)
                 }
                 if (wentOn(event.settings.automaticTime)) timeMissing = true
+                if (languageWentOn(event.settings.automaticLanguage)) {
+                    timesOn++
+                    languageWanted.trySend(Unit)
+                }
             }
 
             is WatchEvent.LocateChanged -> snapshot.update { it?.copy(locating = !event.left.isZero) }
@@ -175,11 +230,21 @@ internal class Attendance(
         return automatic == true && (before == false || (before == null && timeRefused))
     }
 
-    private fun show(settings: WatchSettings) = snapshot.update {
-        it?.copy(
-            settings = settings,
-            identity = it.identity.copy(name = settings.name ?: it.identity.name),
-        )
+    /** As [wentOn], for the language. The first word of a session counts as well: nothing was compared yet. */
+    private fun languageWentOn(automatic: Boolean?): Boolean {
+        val before = automaticLanguage
+        automaticLanguage = automatic
+        return automatic == true && before != true
+    }
+
+    private fun show(settings: WatchSettings) {
+        this.settings = settings
+        snapshot.update {
+            it?.copy(
+                settings = settings,
+                identity = it.identity.copy(name = settings.name ?: it.identity.name),
+            )
+        }
     }
 
     /** Not while the watch says that its user does. */
@@ -204,6 +269,39 @@ internal class Attendance(
             withTimeoutOrNull(Duration.between(clock.now(), timeDueAt).toKotlinDuration()) { timeWanted.receive() }
             tolerant { setTime() }
         }
+    }
+
+    /**
+     * Have the watch speak the phone's language, if it goes by the phone and speaks another one. Once for each
+     * language of the phone: a watch that refuses, or that somebody else has changed since, is left alone. What
+     * the user is changing comes first, as it may be the language.
+     */
+    private suspend fun setLanguage() {
+        while (true) {
+            usersChanges.first { it == 0 }
+            changing.withLock {
+                // The user may have asked for something while this waited for the lock
+                if (usersChanges.value == 0) return compareLanguages()
+            }
+        }
+    }
+
+    /** Only with [changing]: the next comparison has to know what the last one did. */
+    private suspend fun compareLanguages() {
+        val now = phoneLanguage.tag() to timesOn
+        val watch = settings?.takeIf { it.automaticLanguage == true } ?: return
+        val wanted = languageFor(now.first, watch.languages) ?: return
+        if (now != comparedWith) languageAsked = false
+        comparedWith = now
+        if (wanted == watch.language || languageAsked) return
+        languageAsked = true
+        // Nothing else beside it: this is what makes it the phone's word and not the user's
+        send(SettingsChange(language = wanted))
+    }
+
+    private suspend fun keepLanguage() = coroutineScope {
+        launch { phoneLanguage.changes.collect { languageWanted.trySend(Unit) } }
+        for (wish in languageWanted) tolerant { setLanguage() }
     }
 
     private suspend fun listen(visible: Boolean) {

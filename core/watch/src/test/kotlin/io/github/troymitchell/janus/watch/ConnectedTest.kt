@@ -28,6 +28,7 @@ import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.async
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.test.TestScope
 import kotlinx.coroutines.test.runCurrent
 import kotlinx.coroutines.test.runTest
 import org.junit.Assert.assertEquals
@@ -102,6 +103,63 @@ class ConnectedTest {
         world.pass(1.seconds)
         world.watch.lose()
         assertEquals(Outcome.Failed(Problem.NOT_REACHED), change.await())
+    }
+
+    // Changes that meet: the watch is at one for a while and refuses another one as long
+
+    private fun brightness(value: Int) = SettingsChange(brightness = value)
+
+    /** In the background, as nothing can cancel a change: a test would wait for ever for one that hangs. */
+    private fun TestScope.wish(world: World, change: SettingsChange) =
+        backgroundScope.async { world.center.change(change) }
+
+    @Test
+    fun `changes at once are all done, in their order, and one that is refused holds up no other`() = runTest {
+        val world = World(this).paired()
+        world.watch.script.changing = 2.seconds
+        val seen = mutableListOf<Int?>()
+        backgroundScope.launch { world.watch.settings.collect { seen += it.display?.brightness } }
+        val wishes = listOf(brightness(10), brightness(20), SettingsChange(language = "tlh"), brightness(30))
+        val changes = wishes.map { wish(world, it) }
+        world.pass(10.seconds)
+        val refused = Outcome.Failed(Problem.REFUSED_BY_WATCH)
+        assertEquals(listOf(Outcome.Done, Outcome.Done, refused, Outcome.Done), changes.map { it.getCompleted() })
+        assertEquals(listOf(40, 10, 20, 30), seen)
+        assertEquals(30, world.snapshot.settings?.brightness)
+    }
+
+    @Test
+    fun `a change goes on when the screen closes, and the next one waits for it`() = runTest {
+        val world = World(this).paired()
+        world.watch.script.changing = 2.seconds
+        val underWay = wish(world, brightness(10))
+        val waiting = wish(world, SettingsChange(stepGoal = 5000))
+        world.pass(1.seconds)
+        underWay.cancel()
+        waiting.cancel()
+        val next = wish(world, SettingsChange(screenTimeout = 30))
+        world.pass(10.seconds)
+        assertEquals(Outcome.Done, next.getCompleted())
+        val settings = world.snapshot.settings
+        assertEquals(listOf(10, 5000, 30), settings?.run { listOf(brightness, stepGoal, screenTimeout) })
+    }
+
+    @Test
+    fun `when the session ends all changes fail at once, and the next session takes others`() = runTest {
+        val world = World(this).paired()
+        world.watch.script.changing = 5.seconds
+        val changes = listOf(brightness(10), brightness(20)).map { wish(world, it) }
+        world.language.change("zh-CN")
+        world.pass(1.seconds)
+        world.watch.lose()
+        runCurrent()
+        assertEquals(List(2) { Outcome.Failed(Problem.NOT_REACHED) }, changes.map { it.getCompleted() })
+        world.pass(1.minutes)
+        world.assertConnected()
+        val next = wish(world, brightness(30))
+        world.pass(10.seconds)
+        assertEquals(Outcome.Done, next.getCompleted())
+        assertEquals("zh", world.snapshot.settings?.language)
     }
 
     // A watch that has less

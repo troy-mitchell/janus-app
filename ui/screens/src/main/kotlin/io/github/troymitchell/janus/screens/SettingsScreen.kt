@@ -140,11 +140,13 @@ private fun TimeGroup(
         }
         settings.language?.let { code ->
             val shown = wish.language ?: code
+            val automatic = wish.automaticLanguage ?: settings.automaticLanguage
             LinkRow(
                 stringResource(R.string.settings_language),
                 { onAsk(Question.LANGUAGE) },
                 value = settings.languages.firstOrNull { it.code == shown }?.name ?: shown,
-                waiting = wish.language != null,
+                note = if (automatic == true) stringResource(R.string.settings_language_phone) else null,
+                waiting = wish.language != null || wish.automaticLanguage != null,
                 enabled = connected && settings.languages.isNotEmpty(),
             )
         }
@@ -233,15 +235,19 @@ private fun Questions(
         }
     }
     GlassSheet(question == Question.LANGUAGE, stringResource(R.string.settings_language), onClose) {
+        val automatic = settings.automaticLanguage
         Choices {
+            if (automatic != null) {
+                ChoiceRow(stringResource(R.string.settings_language_phone), automatic, {
+                    answer(SettingsChange(automaticLanguage = true).takeIf { !automatic })
+                }, note = stringResource(R.string.settings_language_phone_note))
+            }
             settings.languages.forEach {
-                ChoiceRow(it.name, it.code == settings.language, {
-                    answer(
-                        SettingsChange(language = it.code).takeIf { change ->
-                            change.language !=
-                                settings.language
-                        },
-                    )
+                val chosen = automatic != true && it.code == settings.language
+                ChoiceRow(it.name, chosen, {
+                    // The language alone would be the phone's. A watch that knows no difference is told none
+                    val byHand = if (automatic != null) false else null
+                    answer(SettingsChange(language = it.code, automaticLanguage = byHand).takeIf { !chosen })
                 })
             }
         }

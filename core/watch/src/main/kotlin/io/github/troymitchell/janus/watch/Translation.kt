@@ -83,6 +83,7 @@ internal fun Settings?.toModel(languages: List<Language>) = WatchSettings(
     raiseToWake = this?.display?.raise_to_wake,
     screenTimeout = this?.display?.timeout_s,
     language = this?.locale?.language,
+    automaticLanguage = this?.locale?.automatic,
     hour12 = this?.locale?.hour12,
     automaticTime = this?.time?.automatic,
     stepGoal = this?.goals?.steps,
@@ -93,7 +94,7 @@ internal fun Settings?.toModel(languages: List<Language>) = WatchSettings(
 internal fun SettingsChange.toSchema() = Settings(
     display = DisplaySettings(brightness = brightness, raise_to_wake = raiseToWake, timeout_s = screenTimeout)
         .takeIf { it != DisplaySettings() },
-    locale = LocaleSettings(language, hour12).takeIf { it != LocaleSettings() },
+    locale = LocaleSettings(language, hour12, automaticLanguage).takeIf { it != LocaleSettings() },
     device = DeviceSettings(name).takeIf { it != DeviceSettings() },
     goals = GoalSettings(stepGoal).takeIf { it != GoalSettings() },
     time = TimeSettings(automaticTime).takeIf { it != TimeSettings() },

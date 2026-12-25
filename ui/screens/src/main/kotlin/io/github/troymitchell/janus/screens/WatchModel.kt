@@ -58,7 +58,9 @@ private operator fun SettingsChange.plus(other: SettingsChange) = SettingsChange
     other.brightness ?: brightness,
     other.raiseToWake ?: raiseToWake,
     other.screenTimeout ?: screenTimeout,
-    other.language ?: language,
+    // Back to the phone's language: the one chosen before is not wished any more
+    other.language ?: language.takeIf { other.automaticLanguage != true },
+    other.automaticLanguage ?: automaticLanguage,
     other.hour12 ?: hour12,
     other.automaticTime ?: automaticTime,
     other.stepGoal ?: stepGoal,
@@ -77,6 +79,7 @@ private operator fun SettingsChange.minus(other: SettingsChange) = SettingsChang
         it !=
             other.language
     },
+    automaticLanguage.takeIf { it != other.automaticLanguage },
     hour12.takeIf { it != other.hour12 },
     automaticTime.takeIf { it != other.automaticTime },
     stepGoal.takeIf { it != other.stepGoal },

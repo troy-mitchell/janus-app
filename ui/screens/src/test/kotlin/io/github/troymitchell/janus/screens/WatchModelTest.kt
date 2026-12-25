@@ -66,6 +66,8 @@ class WatchModelTest {
             SettingsChange(raiseToWake = false),
             SettingsChange(screenTimeout = 5),
             SettingsChange(language = "zh"),
+            SettingsChange(automaticLanguage = true),
+            SettingsChange(language = "zh", automaticLanguage = false),
             SettingsChange(hour12 = true),
             SettingsChange(automaticTime = false),
             SettingsChange(stepGoal = 9000),
@@ -78,6 +80,18 @@ class WatchModelTest {
             runCurrent()
             assertEquals(SettingsChange(), model.wishes.value)
         }
+    }
+
+    @Test
+    fun `who goes back to the phone's language wishes for no other any more`() = runTest {
+        center.answer = null
+        val model = model()
+        model.change(SettingsChange(language = "zh", automaticLanguage = false))
+        model.change(SettingsChange(automaticLanguage = true))
+        assertEquals(SettingsChange(automaticLanguage = true), model.wishes.value)
+        // And the other way round the last one counts as well
+        model.change(SettingsChange(language = "zh", automaticLanguage = false))
+        assertEquals(SettingsChange(language = "zh", automaticLanguage = false), model.wishes.value)
     }
 
     @Test

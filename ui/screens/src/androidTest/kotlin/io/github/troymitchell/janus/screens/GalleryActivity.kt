@@ -101,6 +101,7 @@ class GalleryActivity : ComponentActivity() {
         raiseToWake = change.raiseToWake ?: raiseToWake,
         screenTimeout = change.screenTimeout ?: screenTimeout,
         language = change.language ?: language,
+        automaticLanguage = change.automaticLanguage ?: automaticLanguage,
         hour12 = change.hour12 ?: hour12,
         automaticTime = change.automaticTime ?: automaticTime,
         stepGoal = change.stepGoal ?: stepGoal,

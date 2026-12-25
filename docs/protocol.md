@@ -31,7 +31,7 @@ All of them are requests of the phone, but for the events and `Ring`.
 | `activity.ReadHistory` | [Below](#steps-and-history) | The steps by the quarter of an hour |
 | `activity.TodayChanged` | Event | Today, and that there is something new to copy |
 | [`settings.Get`](../spec/protocol.md#settings-0x0004) | After Hello, and with each sync | The settings the watch has, with its languages |
-| `settings.Set` | The user changes one | Only that one |
+| `settings.Set` | The user changes one, or [the phone's language](#language) is another than the watch's | Only that one |
 | `settings.Changed` | Event | A change made on either side |
 | [`phone.Ring`](../spec/protocol.md#phone-0x0005) | The watch asks | The phone rings, or is silent again |
 
@@ -76,7 +76,8 @@ When the user turns *Stay connected* off, the app closes with `DONE` and does no
 | On the screen | Once a second at most | At once |
 | In the background | Once in 15 minutes at most | At once |
 
-Settings change rarely, and whoever turns on *Set time automatically* at the wrist waits for the time.
+Settings change rarely. Whoever turns on *Set time automatically* at the wrist waits for the time, and whoever
+goes back to the phone's language there waits for that.
 
 ## Pairing
 
@@ -112,6 +113,34 @@ A phone that sleeps through one of these moments does it at the next word of the
 | On again, after it was off or has refused | Sends the time at once, and once |
 | It has no such setting | Sends the time as above, and shows no switch |
 
+## Language
+
+`Settings.locale.automatic` says whether the watch speaks the phone's language or the one its user has chosen. It
+belongs to the watch and can be changed on either side.
+
+| `settings.Set` with | When |
+| --- | --- |
+| `language` alone | The phone's language, by itself. A watch whose user has chosen one refuses it with `DENIED`, and that is all right |
+| `automatic = true` alone | The user chooses *Same as phone*. The phone's language follows when the watch has confirmed |
+| `language` and `automatic = false` | The user chooses this one, also if the watch speaks it already |
+| `language` alone, to a watch without `automatic` | The user chooses this one |
+
+The first of them is sent if the watch says that `automatic` is on and speaks another language:
+
+- once the settings are read after a Hello, and with a sync by hand;
+- when Android says that the phone's languages were changed;
+- when the watch says that `automatic` is on again.
+
+**Which one.** The phone's first language is a tag such as `zh-Hant-TW`. The app takes the `code` of `languages`
+that is language and script in small letters, `zh-hant`, else the one that is the language alone, `zh`, else `en`, which
+every watch has. Only for Chinese a tag without a script gets one from its region: `Hant` for TW, HK and MO, `Hans`
+for all others.
+
+**Once.** In one session the watch is asked for the same language of the phone once, whatever it answers and
+whatever it shows after that. The phone's language has to change, or `automatic` to go on anew, before it is asked again.
+
+A watch without `automatic` or without a list of languages is left alone.
+
 ## Steps and history
 
 `GetToday` and `TodayChanged` have the number on the watch's own face, for the ring. The history is separate:
@@ -133,8 +162,10 @@ no date.
 
 The watch owns them. The app shows what the answer to `Get` and `Changed` say, and offers only what is in there.
 
-- `Set` has the one value the user has changed. The answer and the event both have all of them; whichever comes
-  last counts.
+- `Set` has the one value the user has changed. A language has a second one, that it is
+  [the user's](#language). The answer and the event both have all of them; whichever comes last counts.
+- One `Set` at a time: while a watch is at one it may answer `BUSY` to the next. The user's changes go out in the order
+  they were made. The phone's language waits until all of them are answered, and is compared again only then.
 - Until the answer is there the change is marked as open: a switch stands in the middle, a row has the new value
   with a sign that it waits. If the watch says no, the old value is there again, and the capsule says for five
   seconds that it did not work.

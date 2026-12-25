@@ -159,6 +159,9 @@
     <string name="settings_automatic_note">Takes the time from this phone</string>
     <string name="settings_24h">24-hour clock</string>
     <string name="settings_language">Language</string>
+    <!-- The first of the languages one can choose, and below "Language" while it is the chosen one -->
+    <string name="settings_language_phone">Same as phone</string>
+    <string name="settings_language_phone_note">English if the watch doesn\'t have it</string>
     <string name="settings_you">You and your watch</string>
     <string name="settings_goal">Daily goal</string>
     <string name="settings_goal_unit">steps a day</string>

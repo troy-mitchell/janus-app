@@ -44,6 +44,7 @@ internal val Settings = WatchSettings(
     raiseToWake = true,
     screenTimeout = 15,
     language = "en",
+    automaticLanguage = true,
     hour12 = false,
     automaticTime = true,
     stepGoal = 8000,

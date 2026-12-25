@@ -14,12 +14,14 @@ import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.semantics.SemanticsProperties
 import androidx.compose.ui.test.SemanticsMatcher
 import androidx.compose.ui.test.assert
+import androidx.compose.ui.test.assertCountEquals
 import androidx.compose.ui.test.assertHeightIsAtLeast
 import androidx.compose.ui.test.assertIsDisplayed
 import androidx.compose.ui.test.assertIsEnabled
 import androidx.compose.ui.test.assertIsNotEnabled
 import androidx.compose.ui.test.assertIsOff
 import androidx.compose.ui.test.assertIsOn
+import androidx.compose.ui.test.assertIsSelected
 import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
@@ -27,6 +29,8 @@ import androidx.compose.ui.test.hasScrollAction
 import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
+import androidx.compose.ui.test.isSelectable
+import androidx.compose.ui.test.isSelected
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -331,6 +335,84 @@ class ScreensTest {
         rule.waitForIdle()
         rule.onNodeWithText("Time and language").assertExists()
         rule.onNodeWithText("Set time automatically").assertIsOn()
+    }
+
+    /** The choices of the open sheet. What lies behind it has some of the same words. */
+    private fun choice(text: String) = rule.onNode(isSelectable() and hasText(text))
+
+    private fun assertChosen(vararg texts: String) {
+        rule.onAllNodes(isSelectable() and isSelected()).assertCountEquals(texts.size)
+        texts.forEach { choice(it).assertIsSelected() }
+    }
+
+    private fun choose(text: String) {
+        choice(text).performClick()
+        rule.waitForIdle()
+        rule.onAllNodes(isSelectable()).assertCountEquals(0)
+    }
+
+    @Test
+    fun `the watch's language is one choice, the phone's or one of its own`() {
+        val center = PlayCenter(Connected).apply { answer = null }
+        fun confirm(settings: WatchSettings) {
+            rule.runOnIdle {
+                center.watch.value = Connected.copy(settings = settings)
+                center.release(Outcome.Done)
+            }
+            rule.waitForIdle()
+        }
+        val waits = SemanticsMatcher.expectValue(SemanticsProperties.StateDescription, "Waiting for the watch")
+        val rests = SemanticsMatcher.keyNotDefined(SemanticsProperties.StateDescription)
+        start(center)
+        tap("Watch")
+        tap("Settings")
+        val row = rule.onNode(hasText("Language") and hasText("English"))
+        row.assert(hasText("Same as phone")).assert(rests).assertHeightIsAtLeast(48.dp)
+        tap("Language")
+        choice("Same as phone").assert(hasText("English if the watch doesn't have it"))
+        assertChosen("Same as phone")
+        // What is chosen already
+        choose("Same as phone")
+        assertEquals(emptyList<String>(), center.asked)
+
+        // The language that the watch speaks now, but as the user's own choice
+        tap("Language")
+        choose("English")
+        assertEquals(listOf("change ${SettingsChange(language = "en", automaticLanguage = false)}"), center.asked)
+        row.assert(waits)
+        confirm(Settings.copy(automaticLanguage = false))
+        row.assert(rests).assert(!hasText("Same as phone"))
+        tap("Language")
+        assertChosen("English")
+        choose("English")
+        assertEquals(1, center.asked.size)
+
+        tap("Language")
+        choose("Same as phone")
+        assertEquals("change ${SettingsChange(automaticLanguage = true)}", center.asked.last())
+        row.assert(waits).assert(hasText("Same as phone"))
+        confirm(Settings)
+        // The phone sees to it that the watch then speaks its language
+        rule.runOnIdle { center.watch.value = Connected.copy(settings = Settings.copy(language = "zh")) }
+        rule.waitForIdle()
+        rule.onNode(hasText("Language") and hasText("简体中文") and hasText("Same as phone")).assert(rests)
+        tap("Language")
+        assertChosen("Same as phone")
+        assertEquals(2, center.asked.size)
+    }
+
+    @Test
+    fun `a watch that knows nothing of the phone's language has its own to choose from`() {
+        val center = PlayCenter(Connected.copy(settings = Settings.copy(automaticLanguage = null)))
+        start(center)
+        tap("Watch")
+        tap("Settings")
+        rule.onNodeWithText("Same as phone").assertDoesNotExist()
+        tap("Language")
+        rule.onNodeWithText("Same as phone").assertDoesNotExist()
+        assertChosen("English")
+        choose("简体中文")
+        assertEquals(listOf("change ${SettingsChange(language = "zh")}"), center.asked)
     }
 
     @Test

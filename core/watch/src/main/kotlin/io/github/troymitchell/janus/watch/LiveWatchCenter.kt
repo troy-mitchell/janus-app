@@ -10,6 +10,7 @@ import io.github.troymitchell.janus.model.LinkState
 import io.github.troymitchell.janus.model.Outcome
 import io.github.troymitchell.janus.model.PairingStep
 import io.github.troymitchell.janus.model.PhoneClock
+import io.github.troymitchell.janus.model.PhoneLanguage
 import io.github.troymitchell.janus.model.Problem
 import io.github.troymitchell.janus.model.Radio
 import io.github.troymitchell.janus.model.RadioState
@@ -66,6 +67,7 @@ class LiveWatchCenter(
     private val history: HistoryStore,
     private val known: KnownWatchStore,
     private val clock: PhoneClock,
+    private val language: PhoneLanguage,
     private val visible: StateFlow<Boolean>,
     private val log: (String) -> Unit = {},
 ) : WatchCenter {
@@ -339,7 +341,7 @@ class LiveWatchCenter(
 
     /** With the watch until the session ends, which throws a [LinkException]. */
     private suspend fun stay(session: WatchSession, backoff: Backoff, onReady: () -> Unit): Nothing {
-        val here = Attendance(session, snapshot, history, clock, visible, ::ring)
+        val here = Attendance(session, snapshot, history, clock, language, visible, ::ring)
         snapshot.update {
             it?.copy(
                 identity = session.identity,
