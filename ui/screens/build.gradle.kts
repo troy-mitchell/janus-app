@@ -16,6 +16,9 @@ android {
         isIncludeAndroidResources = true
         all { test ->
             test.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            // Those of `ReadmeShots`. The rest is in src/test/screenshots, which the plugin knows
+            test.inputs.dir(rootProject.layout.projectDirectory.dir("docs/images"))
+                .withPathSensitivity(PathSensitivity.RELATIVE)
             // Pictures to look at closely: -Pjanus.shots.large
             providers.gradleProperty("janus.shots.large").orNull?.let { test.systemProperty("janus.shots.large", it) }
         }
