@@ -58,7 +58,8 @@ The scenes are `home`, `welcome`, `off`, `blocked` and `ring`.
 ## Tools
 
 `tools/sdk.sh build` puts the parts of the Android SDK that the build needs into
-`ANDROID_HOME`, and `tools/sdk.sh emulator` also those for a device.
+`ANDROID_HOME`, and `tools/sdk.sh emulator` also those for a device. It has its own version of Google's
+installer, beside any other that is there, so that it does the same on every machine.
 `tools/emulator.sh start [port]` starts an emulator without a window and waits until it is
 up. `tools/emulator.sh stop [port]` ends it. It needs `/dev/kvm`.
 
@@ -216,6 +217,8 @@ environment save that and the libraries, as the top of `act.sh` says.
 
 What differs from GitHub:
 
+- GitHub's machines have an SDK already, with an installer of another version, and in act there is none. `SDK` can name
+  one like theirs, with such an installer in `cmdline-tools/latest`: no script may use it.
 - act 0.2.99 cannot keep artifacts: its server allows an upload and then refuses it. The files go through a
   directory outside the containers instead, `handover` in act's work directory, where they can be
   looked at after the run ([`handover`](../.github/actions/handover/action.yml)).

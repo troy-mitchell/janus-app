@@ -12,7 +12,8 @@
 # device is then called emulator-<port>. Two emulators need two directories.
 set -euo pipefail
 
-image=$("$(dirname "$0")/sdk.sh" image)
+sdk=$(dirname "$0")/sdk.sh
+image=$("$sdk" image)
 name=janus
 mode=${1:-}
 if [ "$mode" = look ]; then to=${2:?look needs a directory}; shift; fi
@@ -27,7 +28,7 @@ start)
     export ANDROID_AVD_HOME=${ANDROID_AVD_HOME:-$HOME/.android/avd}
     mkdir -p "$ANDROID_AVD_HOME"
     [ -d "$ANDROID_AVD_HOME/$name.avd" ] ||
-        "$ANDROID_HOME/cmdline-tools/latest/bin/avdmanager" create avd --name "$name" --package "$image" --device pixel_9 </dev/null
+        "$("$sdk" programs)/avdmanager" create avd --name "$name" --package "$image" --device pixel_9 </dev/null
     log=$ANDROID_AVD_HOME/$name.log
     # swiftshader_indirect, the usual choice without a graphics card, crashes now and then in its own
     # generated code. This one has not

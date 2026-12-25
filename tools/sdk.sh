@@ -9,8 +9,9 @@
 #   tools/sdk.sh tools       only to sign and read packages (tools/release)
 #   tools/sdk.sh image       only say which system image the emulator runs
 #   tools/sdk.sh version     only say which version the build tools have
+#   tools/sdk.sh programs    only say where sdkmanager and avdmanager are
 #
-# It fetches Google's installer if there is none, and accepts the licences in your name:
+# It fetches Google's installer, this version of it whatever else the SDK has, and accepts the licences in your name:
 # https://developer.android.com/studio/terms
 set -euo pipefail
 
@@ -18,8 +19,10 @@ set -euo pipefail
 version=36.0.0
 building=('platforms;android-37.2' "build-tools;$version" platform-tools)
 image='system-images;android-36;google_apis;x86_64'
-# Version 20.0, the last one that does the work itself. Later ones fetch another program for it, which
-# nobody has pinned and which reports to Google how it is used
+# The last one that does the work itself. Later ones fetch another program for it, which nobody has pinned and
+# which reports to Google how it is used. An SDK that is there already may have any other: GitHub's machines
+# have 12.0, which does not know the phone that the emulator is. So this one has a place of its own beside it
+installer_version=20.0
 installer=commandlinetools-linux-14742923_latest.zip
 installer_sha256=04453066b540409d975c676d781da1477479dde3761310f1a7eb92a1dfb15af7
 
@@ -36,14 +39,19 @@ version)
     echo "$version"
     exit 0
     ;;
+programs)
+    echo "${ANDROID_HOME:?says where the SDK is}/cmdline-tools/$installer_version/bin"
+    exit 0
+    ;;
 *)
-    sed -n '4,15s/^# \{0,1\}//p' "$0"
+    sed -n '4,16s/^# \{0,1\}//p' "$0"
     exit 2
     ;;
 esac
 
 tools=${ANDROID_HOME:?says where the SDK is, or shall be}/cmdline-tools
-if [ ! -x "$tools/latest/bin/sdkmanager" ]; then
+sdkmanager=$tools/$installer_version/bin/sdkmanager
+if [ ! -x "$sdkmanager" ]; then
     mkdir -p "$tools"
     fresh=$(mktemp -d "$tools/new.XXXXXX")
     trap 'rm -rf "$fresh"' EXIT
@@ -51,10 +59,11 @@ if [ ! -x "$tools/latest/bin/sdkmanager" ]; then
         "https://dl.google.com/android/repository/$installer"
     echo "$installer_sha256  $fresh/installer.zip" | sha256sum --check --quiet
     unzip -q "$fresh/installer.zip" -d "$fresh"
-    mv "$fresh/cmdline-tools" "$tools/latest"
+    mv "$fresh/cmdline-tools" "$tools/$installer_version"
 fi
 
 # yes ends with an error when nobody reads it any more
-{ yes || true; } | "$tools/latest/bin/sdkmanager" --licenses >/dev/null
+{ yes || true; } | "$sdkmanager" --sdk_root="$ANDROID_HOME" --licenses >/dev/null
 # The progress bar is thousands of lines in a log
-"$tools/latest/bin/sdkmanager" --install "${packages[@]}" | tr '\r' '\n' | { grep -v -e '%' -e '^ *$' || true; }
+"$sdkmanager" --sdk_root="$ANDROID_HOME" --install "${packages[@]}" |
+    tr '\r' '\n' | { grep -v -e '%' -e '^ *$' || true; }

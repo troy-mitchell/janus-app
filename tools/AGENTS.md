@@ -16,6 +16,8 @@ it is called.
 - Python has its own library only, except in `e2e/` and in `release/trial.py`, which uses that. Shell scripts are
   for calling programs. What decides something is Python and has tests.
 - A script works from any directory and never needs GitHub.
+- What a machine happens to have in another version is not used. `sdkmanager` and `avdmanager` are those of
+  `sdk.sh programs`.
 
 ## release/
 
