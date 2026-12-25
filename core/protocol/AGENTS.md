@@ -11,6 +11,7 @@ tables of the specification. The schemas are compiled from `spec/proto`.
 | `Connection.kt` | A session for either side: requests, events, limits, the end |
 | `PhoneSession.kt` | The phone's side: Hello, versions, what the watch lists |
 | `Services.kt` | Every method and event with its limits |
+| `Transport.kt` | What a session needs below it, how it ends, and what can go wrong with a request |
 
 - Know nothing of Android, Bluetooth or the model. Bytes come from a `Transport`.
 - `Connection` serves both sides, so that the watch in `testing:fakes` runs the

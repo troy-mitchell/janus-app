@@ -7,7 +7,7 @@
 #
 # spec/ is a copy: the specification, the schemas and the conformance vectors of the Janus Companion
 # Protocol belong to JanusOS. spec/SHA256SUMS has the checksum of each file and the commit they
-# came from, so that an edit here, or half a copy, fails the build.
+# came from, so that an edit here, or half a copy, fails the build. Only spec/AGENTS.md is ours.
 
 import hashlib
 import pathlib
@@ -17,6 +17,8 @@ import sys
 
 SPEC = pathlib.Path(__file__).resolve().parent.parent / 'spec'
 SUMS = SPEC / 'SHA256SUMS'
+# Written here, not copied
+OURS = {SUMS, SPEC / 'AGENTS.md'}
 PARTS = {
     'docs/architecture/companion-protocol.md': 'protocol.md',
     'companion/proto': 'proto',
@@ -27,7 +29,7 @@ NOT_OURS = shutil.ignore_patterns('*.options', 'CMakeLists.txt')
 
 
 def sums():
-    files = sorted(p for p in SPEC.rglob('*') if p.is_file() and p != SUMS)
+    files = sorted(p for p in SPEC.rglob('*') if p.is_file() and p not in OURS)
     return [f'{hashlib.sha256(p.read_bytes()).hexdigest()}  {p.relative_to(SPEC).as_posix()}'
             for p in files]
 

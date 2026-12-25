@@ -117,4 +117,16 @@ val releaseCheck = tasks.register<Exec>("releaseCheck") {
     doLast { done.get().asFile.writeText("") }
 }
 
-tasks.check { dependsOn(ktlintCheck, specCheck, releaseCheck) }
+val docsCheck = tasks.register<Exec>("docsCheck") {
+    group = "verification"
+    description = "Checks the links in all documents, and that each module has an AGENTS.md."
+    commandLine("python3", "-B", "tools/docs.py")
+}
+
+val docsCheckTest = tasks.register<Exec>("docsCheckTest") {
+    group = "verification"
+    description = "Checks that docsCheck finds what it is for."
+    commandLine("python3", "-B", "tools/docs_test.py")
+}
+
+tasks.check { dependsOn(ktlintCheck, specCheck, docsCheck, docsCheckTest, releaseCheck) }

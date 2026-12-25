@@ -50,9 +50,10 @@ The full glass material needs Android 13.
 
 ## Read
 
+- [Documents](docs/README.md): what to read first for what, and the guides
 - [Architecture](docs/architecture.md): the modules, the life of a connection, the sync
 - [Design](docs/design.md): principles, material, color, type, motion, controls, screens, the icon
-- [Protocol](spec/protocol.md): the Janus Companion Protocol, a copy from JanusOS
+- [Protocol](docs/protocol.md): what the app says to the watch, and when
 - [Testing](docs/testing.md): what runs where, end to end with a simulated watch
 - [Releases](docs/release.md): which file, the version, the key, step by step
 - [AGENTS.md](AGENTS.md): the rules for changes

@@ -9,6 +9,7 @@ it is called.
 | `emulator.sh` | Starts and stops the emulator for the tests, and saves its screen and log |
 | `device-tests.sh` | Runs `app/src/androidTest` with packages that are built already |
 | `spec.py` | Copies the protocol's specification and checks the copy |
+| `docs.py` | Checks the links in all documents, and that each module has an `AGENTS.md` |
 | [`e2e/`](e2e/AGENTS.md) | The app against a watch, end to end |
 | `release/` | Everything between a tested package and a public one |
 

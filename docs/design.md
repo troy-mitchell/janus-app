@@ -6,7 +6,8 @@ hand, often while walking. Everything here follows from that.
 
 This is the specification: how the app looks, and why. The look it has is the measure for
 every change, and a change of it begins here. The tables of tokens are compared with the code by
-`DesignTest` in `ui:glass`, both ways, and each control has a picture that is compared as well.
+`DesignTest` in `ui:glass`, both ways, and each control has a picture that is compared as well. How
+the material is made is in the [rules of its package](../ui/glass/src/main/kotlin/io/github/troymitchell/janus/glass/material/AGENTS.md).
 
 | Section | Has |
 | --- | --- |

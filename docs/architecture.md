@@ -2,7 +2,8 @@
 
 Janus follows the same idea as the system on the watch: a few parts with one
 responsibility each, one route for data, and no part that knows more than it
-needs. If you know JanusOS, this is the map:
+needs. What it says to the watch is in [how the app uses the protocol](protocol.md), and how to
+add to it in the [guides](README.md#guides). If you know JanusOS, this is the map:
 
 | On the watch | In the app | Common idea |
 | --- | --- | --- |
@@ -52,9 +53,9 @@ prepared, which needs the open activity. `app` implements it.
 ## Data flow
 
 State flows up as `StateFlow`s of immutable values, wishes flow down as
-`suspend` functions with an `Outcome`. A screen shows what the watch has said. It
-does not show what it has asked for: a switch moves when the watch confirms, and
-is marked as pending until then.
+`suspend` functions with an `Outcome`. A screen shows what the watch has said. What it has only
+asked for is never shown as done: a switch moves over when the watch confirms, and a row with a new
+value says that it waits for it.
 
 ```mermaid
 sequenceDiagram
@@ -82,10 +83,11 @@ stateDiagram-v2
     Connected --> Searching: lost
     Connecting --> Blocked: key refused, versions
     Connected --> Blocked: forgotten by the watch
-    Blocked --> Connecting: the user pairs or tries again
-    Searching --> Off: keepConnected(false)
-    Connected --> Off: keepConnected(false)
+    Blocked --> Connecting: the user pairs again
+    Blocked --> Searching: the user tries again
 ```
+
+*Stay connected* off leads from everywhere to *Off*.
 
 - One coroutine owns this machine. Nothing else opens or closes a pipe.
 - *Searching* waits for an advertisement that has the companion service. It never
@@ -96,7 +98,7 @@ stateDiagram-v2
   not get better by trying.
 - After Hello the order is: time, battery, today, settings, events, history.
   What a user looks at comes before what takes long, and the watch gives no
-  history before it knows the time.
+  history before it knows the time. [Messages](protocol.md#messages) has them all.
 - A watch that does not answer within 10 s is stuck. The session is closed, and only
   a new one helps.
 
@@ -166,9 +168,9 @@ background the app asks the watch for rare events (`Attention.RESTING`).
 The service does nothing but keep the process alive. The connection belongs to the
 process and goes on when the service starts again.
 
-When the watch looks for the phone, it rings as an alarm does. The button to stop fills the
-screen of the open app, and is in a notification otherwise. A phone that is set to let no alarms through makes no sound,
-and the watch is told so.
+When the watch looks for the phone, it rings as an alarm does. The open app shows a page for it with one
+large button to stop, and the back gesture does the same. Otherwise the button is in a notification. A phone
+that is set to let no alarms through makes no sound, and the watch is told so.
 
 Disconnecting matters to more than the battery: the watch talks to one client at a
 time, and its web tools cannot reach it while the app does.

@@ -2,22 +2,47 @@
 
 | Level | Where | Needs |
 | --- | --- | --- |
+| Links between documents, an `AGENTS.md` for each module, the copy of the specification | `tools/docs.py`, `tools/spec.py` | Python |
+| What signs, reads and publishes a release | `tools/release/test_release.py` | Python, a JDK, the SDK's build tools |
 | Protocol against the conformance vectors | `core:protocol` | JVM |
 | Connection, sync and adapter against a watch in memory, with virtual time | `core:watch` | JVM |
 | Bluetooth against a system and a watch that are played | `platform:bluetooth` | JVM with Robolectric |
 | Database and preferences | `platform:storage` | JVM with Robolectric |
+| Controls and pages used by a finger, a keyboard and TalkBack | `ui:glass`, `ui:screens` | JVM with Robolectric |
 | Components and screens, as screenshots | `ui:glass`, `ui:screens` | JVM with Robolectric |
+| The tables of the [design](design.md) against the theme, contrast, nothing drawn at rest | `ui:glass` | JVM with Robolectric |
 | The service, permissions and ringing | `app`, `test` | JVM with Robolectric |
 | The app on a device with a play watch | `app`, `androidTest` | Emulator |
 | The app against a watch, over Bluetooth | [End to end](#end-to-end) | Emulator, Bumble or QEMU |
 | The release, signed and shrunk, used by its screens | [`trial.py`](../tools/release/trial.py) | Emulator, Bumble |
 
-`./gradlew check` runs all but the last three, lint, the style, `tools/spec.py check`, the tests of
-the release scripts, and whether the licences page has every library of the release. It needs no
-device. Screenshots are compared with those in `src/test/screenshots` of the
-module. After an intended change, record them with `./gradlew recordRoborazziDebug` and
-look at each one before the commit. They are small, one pixel to a dp;
-`-Pjanus.shots.large` records them in full size to look at, not to commit.
+`./gradlew check` runs all but the last three, lint, the style, the copy of the specification, the links in the
+documents, the tests of the release scripts, and whether the licences page has every library of the
+release. It needs no device. While you work, run only what you need: a module (`./gradlew :core:watch:test`,
+`:ui:glass:check`), or a class with `--tests '*DesignTest*'` after `test` or `testDebugUnitTest`.
+
+`./gradlew ktlintFormat` repairs the style.
+
+## Pictures
+
+Each picture is compared with the one in the repository:
+
+| Made by | Is in | Shows |
+| --- | --- | --- |
+| `ComponentShots`, `SkyShots` in `ui:glass` | `src/test/screenshots` of the module | The material in its three forms, the backgrounds |
+| `ControlShots` in `ui:glass` | The same | Each control in all its states, for the [design](design.md#controls) |
+| `ScreenShots`, `IconShots` in `ui:screens` | `src/test/screenshots` of the module | Every screen in light, dark, Chinese, large text, and the icon |
+| `ReadmeShots` in `ui:screens` | [`docs/images`](images/) | The pictures of the [README](../README.md), larger than the others |
+
+After an intended change, record them with `./gradlew recordRoborazziDebug` and look at each one
+before the commit. One that has changed without a reason you know is a fault. Those of the tests are
+small, one pixel to a dp; `-Pjanus.shots.large` records them in full size to look at, not to commit.
+What differs after a failure is in `build/outputs/roborazzi` of the module. On a computer without
+fontconfig the test of a changed picture still fails, but with `Fontconfig head is null`: the comparison
+could not be drawn.
+
+What is played in them is made up, with no data of a person. The pictures of the README also show only what a
+watch of today measures.
 
 The glass is drawn by the same code and the same shaders in these tests as on a phone.
 What moves is best seen in the gallery, the screens with a played watch and without
@@ -29,8 +54,6 @@ adb shell am start -n io.github.troymitchell.janus.screens.test/io.github.troymi
 ```
 
 The scenes are `home`, `welcome`, `off`, `blocked` and `ring`.
-
-`./gradlew ktlintFormat` repairs the style.
 
 ## Tools
 

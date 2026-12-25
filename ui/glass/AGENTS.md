@@ -1,50 +1,32 @@
 # Developing ui:glass
 
-The design system. It owns the material, colors, type, space, motion, haptics, the
-controls and the figures. It knows nothing of watches: no type of `core:model`, no text
-beyond the few words the controls themselves need. [Design](../../docs/design.md) says
-how things should look and why.
+The design system. It knows nothing of watches: no type of `core:model`, and no text beyond the few words the
+controls themselves need. [Design](../../docs/design.md) says how things look and why, and is changed first.
 
-| Package | Has |
-| --- | --- |
-| `theme` | Tokens: read them through `Janus`, never write a color or a spring elsewhere |
-| `material` | The glass. `GlassSource` is what lies behind, `Modifier.glass` the piece above |
-| `control` | What a finger uses |
-| `figure` | What is only looked at: ring, chart, rolling number, the sky of the day and that of the first steps |
+| Package | Has | May use |
+| --- | --- | --- |
+| [`theme`](src/main/kotlin/io/github/troymitchell/janus/glass/theme/AGENTS.md) | The tokens: color, type, space, springs, haptics | Nothing here but the form and the light of the glass, which `JanusTheme` sets |
+| [`material`](src/main/kotlin/io/github/troymitchell/janus/glass/material/AGENTS.md) | The glass | `theme` |
+| [`control`](src/main/kotlin/io/github/troymitchell/janus/glass/control/AGENTS.md) | What a finger uses | All three |
+| [`figure`](src/main/kotlin/io/github/troymitchell/janus/glass/figure/AGENTS.md) | What is only looked at: ring, chart, rolling number, the skies | `theme` |
 
-## Rules
+Each of them has rules of its own. These hold for all:
 
-- No Material components, and no other library for the glass. Android, Compose and one
-  shader are enough.
-- The shader in `GlassShader.kt` and the Kotlin in `GlassTone.kt` say the same about
-  contrast. Change both or none; `ContrastTest` proves the Kotlin side for any content.
-- Every light that is put on glass goes below the veil and the tint. Above them it takes
-  the contrast away.
-- The material has three forms: `LENS` with the shader, `FROST` for Android 12, `SOLID`
-  for users who want no transparency and for battery saver. A change is looked at in all
-  three.
-- Glass does not lie on glass. In a sheet use `SolidButton`.
-- What has a shadow fades in a `shadowLayer`, not in a `graphicsLayer`, `fadeIn` or `fadeOut`. A layer that is
-  half transparent is cut at its own size, and the shadow ends in a dark box. `ShadowTest` looks for the edge.
-- A gesture is never taken out of the tree while it can move something: its animations run in it and end
-  with it. Give it a condition to ask instead, as `Modifier.pulls` has.
-- `Janus.colors.begin`, `BeginSky` and `ButtonKind.BEGIN` are the colors of the launcher icon and
-  belong to the pages before there is a watch. All other pages have `LivingBackground` and `MAIN`.
-- Words that stand in `BeginSky` without glass between get `Modifier.inSky()`: no star is drawn
-  behind them. `ContrastTest` counts on it and proves the colors of the sky alone.
-- The places of its stars are in `res/raw/stars_*.bin`, as a phone would need half a second to find
-  them. `StarMaker` in the tests makes them. After a change to it `BeginSkyTest` fails, writes the
-  new files and says where they are.
-- Read animated values while drawing or placing, not in the composition. Nothing may ask
-  for a frame at rest.
-- Each control has a role, a state and a value for TalkBack, works with a keyboard, right
-  to left and at 200 % text, and is at least 48 dp large.
-- What is disabled uses `OFF` and quiet ink, not transparency of the whole.
+- No Material components, and no other library for the glass. Android, Compose and one shader are enough.
+- Colors, type and springs come from `theme`, and the numbers of the glass from `GlassStyle`. Outside of them
+  are only the hours of the sky in `figure`, the veil in `material`, and the black and white of shadows and
+  lights. A size of type may be a share of a token, and is then listed in the
+  [design](../../docs/design.md#type-scale).
+- Read animated values while drawing or placing, not in the composition. Nothing may ask for a frame at rest: an
+  open page would cost battery for as long as it is looked at.
+- What a user cannot see, hear or feel in some way has to be there in another: large text, TalkBack, a keyboard,
+  right to left, no animations, no transparency.
+- A test never knows a page of the app. It shows one component on a `Bench`, or a picture in `Shots`. `Picture`
+  in `src/testFixtures` compares pictures for `ui:screens` as well.
 
 ## Verify
 
-`./gradlew :ui:glass:check` runs the behavior tests, compares the pictures and runs lint.
-`RestTest` fails when something is drawn at rest. For a change to the material look at
-the pictures in full size (`recordRoborazziDebug -Pjanus.shots.large`) and at the
-gallery of `ui:screens` on a device, where it moves. The time of a frame can only be
-judged on a real phone.
+`./gradlew :ui:glass:check` runs the behavior tests, compares the pictures and the tables of the design, and
+runs lint. For a change to the material look at the pictures in full size
+(`recordRoborazziDebug -Pjanus.shots.large`) and at the gallery of `ui:screens` on a device, where it moves:
+[testing](../../docs/testing.md). The time of a frame can only be judged on a real phone.

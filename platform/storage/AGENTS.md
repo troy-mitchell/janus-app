@@ -3,6 +3,12 @@
 What outlives the process: the steps of every watch this phone ever had (Room), and
 the one watch it knows now (DataStore).
 
+| File | Owns |
+| --- | --- |
+| `Storage.kt` | Opens both, and hands them out as the stores of `core:model` |
+| `HistoryDatabase.kt`, `RoomHistoryStore.kt` | The steps of all watches, and where the copy of each one stands |
+| `PreferencesKnownWatchStore.kt` | The known watch, and what it said last |
+
 - Everything is `internal` but `Storage`, which `app` opens once.
 - A page of steps and the cursor behind it are one transaction. A cursor that goes back
   within the same history takes the later buckets along: the watch's clock was

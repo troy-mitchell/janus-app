@@ -2,7 +2,8 @@
 
 Janus is the companion app of watches that run JanusOS. Read this file and the
 `AGENTS.md` of each module you change. The [architecture](docs/architecture.md)
-says why the modules are what they are. If a rule and the code disagree, look at
+says why the modules are what they are, and the [index of the documents](docs/README.md) what
+else to read for what. If a rule and the code disagree, look at
 the tests and the history before you change either.
 
 ## Find the owner
@@ -19,22 +20,28 @@ the tests and the history before you change either.
 | [`testing:fakes`](testing/fakes/) | A watch in memory that speaks the real protocol, and a watch center that plays one | `model`, `protocol` |
 | [`app`](app/) | Puts it together: the process, the background service, permissions | All. `testing` only in a debug build |
 
+Some directories have rules of their own as well: the four packages of [`ui:glass`](ui/glass/AGENTS.md),
+[`spec`](spec/AGENTS.md), [`tools`](tools/AGENTS.md), [`tools/e2e`](tools/e2e/AGENTS.md) and
+[`.github`](.github/AGENTS.md).
+
 - `core` is plain Kotlin. An Android import there is a mistake in the design.
 - Only `core:watch` sees both the protocol and the model. A screen never knows a
   service number, and the protocol never knows a screen.
 - A module's public API is what others need. Everything else is `internal`.
 - To support another kind of watch, implement `WatchDriver`. Do not add a
-  condition on a model name anywhere.
+  condition on a model name anywhere. [The guide](docs/guides/supporting-another-watch.md) has the way.
 
 ## The protocol is not ours to change
 
 [`spec/`](spec/) is a copy of the specification, the schemas and the conformance
 vectors. The original is in the JanusOS repository, and a change starts there.
 `tools/spec.py pull <JanusOS>` copies it and records its checksums, and
-`tools/spec.py check` runs in every build. Never edit the copy.
+`tools/spec.py check` is part of `./gradlew check`. Never edit the copy: [`spec`](spec/AGENTS.md).
 
 ## Make the change
 
+- For what comes again there is a [guide](docs/README.md#guides): a setting, a screen, another kind of
+  watch, the colors.
 - Design first. A new module, a new interface in `core:model` or a new kind of
   screen goes into `docs/` before the code.
 - Handle what happens to a watch in daily life: away, out of battery, refused,
@@ -63,7 +70,7 @@ vectors. The original is in the JanusOS repository, and a change starts there.
 Run what [testing](docs/testing.md) says for the modules you changed:
 
 ```sh
-./gradlew check            # unit tests, screenshots, style, lint, the copy of the specification
+./gradlew check            # unit tests, screenshots, style, lint, documents, the copy of the specification
 ./gradlew assembleDebug
 ```
 
@@ -76,4 +83,6 @@ Commits are small and say why. The subject starts with the module, such as
 happens on `main`, which always builds and passes.
 
 Documents are part of a change: this file, the module's `AGENTS.md`,
-`docs/` and the [README](README.md) describe the code as it is after it.
+`docs/` and the [README](README.md) describe the code as it is after it. A new directory with
+rules of its own gets an `AGENTS.md` and a line in `RULES` of [`tools/docs.py`](tools/docs.py), which
+`check` runs.

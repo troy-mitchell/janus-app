@@ -7,7 +7,8 @@ Everything Android knows of Bluetooth LE: looking for watches, pairing, and a
 | --- | --- |
 | `AndroidRadio.kt` | The state of the adapter, the scans, the way from an address to a link |
 | `GattLink.kt` | The order from contact to pipe, one GATT operation at a time, refused keys |
-| `AndroidGatt.kt`, `AndroidBond.kt` | The system's calls and broadcasts, without decisions |
+| `Gatt.kt` | What `GattLink` needs of the system, as interfaces without its types |
+| `AndroidGatt.kt`, `AndroidBond.kt` | The system's calls and broadcasts behind them, without decisions |
 | `CompanionService.kt` | The identifiers of the service, and what `Info` says |
 | `Scanner.kt` | One scan, from its start until it is no longer wanted |
 | `Nearby.kt` | The list for the pairing screen: names, order, who has gone |
