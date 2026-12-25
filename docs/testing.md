@@ -42,8 +42,12 @@ up. `tools/emulator.sh stop [port]` ends it. It needs `/dev/kvm`.
 A debug build shows every state of the interface without a watch:
 
 ```sh
-adb shell am start -n io.github.troymitchell.janus/.MainActivity --ez demo true --es state syncing
+adb shell am start -n io.github.troymitchell.janus.debug/io.github.troymitchell.janus.MainActivity \
+    --ez demo true --es state syncing
 ```
+
+The id of a debug build ends in `.debug`, the names of its classes do not. It is called Janus Debug
+and can be on a phone beside the release.
 
 The names of the states are in `PlayScene.named` in `testing:fakes`: `connected`, which is the
 one without `--es state`, `no-watch`, `bluetooth-off`, `not-allowed`, `no-bluetooth`, `off`,

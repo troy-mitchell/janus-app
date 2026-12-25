@@ -9,4 +9,6 @@ captures/
 /out/
 __pycache__/
 *.keystore
+# Public on purpose: it signs debug builds only
+!/app/debug.keystore
 *.jks

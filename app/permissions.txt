@@ -1,0 +1,12 @@
+# Every permission a package may ask for, in one place: a new one is a decision for the user.
+# ManifestTest compares both builds with this list, and tools/release/verify.py both packages.
+# None is for the network, and both refuse that one even if it stands here.
+android.permission.BLUETOOTH_CONNECT
+android.permission.BLUETOOTH_SCAN
+android.permission.FOREGROUND_SERVICE
+android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE
+android.permission.POST_NOTIFICATIONS
+android.permission.RECEIVE_BOOT_COMPLETED
+android.permission.VIBRATE
+# Of androidx.core, for receivers that no other app may call. Only this app has it
+${applicationId}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION

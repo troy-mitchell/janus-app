@@ -99,7 +99,8 @@ class QuestionsTest {
     }
 
     private companion object {
-        const val WAIT = 10_000L
+        /** No measure of the app: on two busy cores an emulator took more than ten seconds for an answer. */
+        const val WAIT = 60_000L
         val YES: Pattern = Pattern.compile(".*:id/permission_allow_button")
 
         /** From the second time on the button is another one. */

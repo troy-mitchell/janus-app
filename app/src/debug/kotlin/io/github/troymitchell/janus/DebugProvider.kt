@@ -23,8 +23,9 @@ import org.json.JSONObject
 
 /**
  * The watch center for a script on the other end of adb:
- * `content call --uri content://io.github.troymitchell.janus.debug --method state`. A call begins the work and
- * returns at once. What came of it is in the next answer to `state`.
+ * `content call --uri content://io.github.troymitchell.janus.debug --method state`, where the authority is the
+ * id of the debug build. A call begins the work and returns at once. What came of it is in the next answer to
+ * `state`.
  */
 internal class DebugProvider : ContentProvider() {
     private val graph get() = requireNotNull(context).janus.graph

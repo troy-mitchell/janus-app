@@ -4,17 +4,23 @@ package io.github.troymitchell.janus
 import java.io.File
 import javax.xml.parsers.DocumentBuilderFactory
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Test
 import org.w3c.dom.Element
 
 /** The manifests as they go into the packages, with everything that a library has added. */
 class ManifestTest {
-    private val variants = listOf("debug", "release")
+    private val ids = mapOf(
+        "debug" to "io.github.troymitchell.janus.debug",
+        "release" to "io.github.troymitchell.janus",
+    )
+    private val variants = ids.keys
+
+    private fun file(property: String) = File(requireNotNull(System.getProperty(property)))
 
     private fun manifest(variant: String): Element {
         val factory = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
-        val file = File(requireNotNull(System.getProperty("manifest.$variant")))
-        return factory.newDocumentBuilder().parse(file).documentElement
+        return factory.newDocumentBuilder().parse(file("manifest.$variant")).documentElement
     }
 
     private fun Element.all(tag: String): List<Element> =
@@ -24,21 +30,37 @@ class ManifestTest {
 
     @Test
     fun `these are all permissions, and none is for the network`() {
-        val expected = setOf(
-            "android.permission.BLUETOOTH_CONNECT",
-            "android.permission.BLUETOOTH_SCAN",
-            "android.permission.FOREGROUND_SERVICE",
-            "android.permission.FOREGROUND_SERVICE_CONNECTED_DEVICE",
-            "android.permission.POST_NOTIFICATIONS",
-            "android.permission.RECEIVE_BOOT_COMPLETED",
-            "android.permission.VIBRATE",
-            // Of androidx.core, for receivers that no other app may call. Only this app has it
-            "io.github.troymitchell.janus.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION",
-        )
+        val listed = file("permissions").readLines().filterNot { it.isBlank() || it.startsWith("#") }
+        assertFalse(listed.any { it.endsWith(".INTERNET") })
         for (variant in variants) {
             val manifest = manifest(variant)
             val asked = listOf("uses-permission", "uses-permission-sdk-23").flatMap { manifest.all(it) }
+            val expected = listed.map { it.replace("\${applicationId}", ids.getValue(variant)) }.toSet()
             assertEquals(variant, expected, asked.map { it.android("name") }.toSet())
+        }
+    }
+
+    @Test
+    fun `both can be on one phone`() {
+        val (debug, release) = variants.map { variant ->
+            val manifest = manifest(variant)
+            assertEquals(ids[variant], manifest.getAttribute("package"))
+            val doors = manifest.all("provider").flatMap { it.android("authorities").split(';') }
+            // Two apps cannot both have one of these
+            doors + manifest.all("permission").map { it.android("name") }
+        }
+        assertEquals(emptySet<String>(), debug.intersect(release.toSet()))
+    }
+
+    @Test
+    fun `a release updates every build before it`() {
+        val said = Regex("""(\d+)\.(\d+)\.(\d+)(-.+)?""")
+        for (variant in variants) {
+            val name = manifest(variant).android("versionName")
+            val (major, minor, patch, commit) = requireNotNull(said.matchEntire(name)) { name }.destructured
+            val last = if (commit.isEmpty()) 9 else 0
+            val code = "$major${minor.padStart(3, '0')}${patch.padStart(3, '0')}$last".toInt()
+            assertEquals(name, "$code", manifest(variant).android("versionCode"))
         }
     }
 
@@ -70,7 +92,7 @@ class ManifestTest {
     @Test
     fun `the way for scripts is only in a debug build, and only for adb`() {
         fun door(variant: String) = manifest(variant).all("provider")
-            .filter { it.android("authorities") == "io.github.troymitchell.janus.debug" }
+            .filter { it.android("name") == "io.github.troymitchell.janus.DebugProvider" }
             .map { it.android("permission") }
         assertEquals(listOf("android.permission.DUMP"), door("debug"))
         assertEquals(emptyList<String>(), door("release"))

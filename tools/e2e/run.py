@@ -25,13 +25,17 @@ import xml.etree.ElementTree as ElementTree
 from watch import Failed, Watch, check
 
 HERE = pathlib.Path(__file__).resolve().parent
-APP = 'io.github.troymitchell.janus'
+# The id of the debug build, which is also the authority of its DebugProvider. The release has another one, but
+# the classes of both have the same names
+APP = 'io.github.troymitchell.janus.debug'
+CODE = 'io.github.troymitchell.janus'
 
 
 class Phone:
-    """The emulator, over adb."""
+    """The emulator, over adb, and one app on it by its id."""
 
-    def __init__(self, serial):
+    def __init__(self, serial, app=APP):
+        self.app = app
         self.adb = ['adb', '-s', serial]
         self.release = int(self.shell('getprop ro.build.version.sdk') or 0)
 
@@ -46,7 +50,7 @@ class Phone:
     def call(self, method, argument=None):
         """Ask the app: see DebugProvider."""
         extra = f" --arg '{argument}'" if argument is not None else ''
-        said = self.shell(f'content call --uri content://{APP}.debug --method {method}{extra}')
+        said = self.shell(f'content call --uri content://{self.app} --method {method}{extra}')
         found = re.search(r'Bundle\[\{json=(.*)\}\]', said)
         check(found, f'the app does not answer to {method}: {said.strip()[:300]}')
         return json.loads(found.group(1))
@@ -140,11 +144,11 @@ class Phone:
         self.shell(f'wm size {width // 2}x{height // 2}; wm density {density // 2}')
 
     def open_app(self):
-        self.shell(f'am start -W -n {APP}/.MainActivity')
+        self.shell(f'am start -W -n {self.app}/{CODE}.MainActivity')
 
     def service(self):
         """How the service runs, or an empty text."""
-        said = self.shell(f'dumpsys activity services {APP}/.WatchService')
+        said = self.shell(f'dumpsys activity services {self.app}/{CODE}.WatchService')
         found = re.search(r'isForeground=(\w+).*?types=(\w+)', said, re.DOTALL)
         return ' '.join(found.groups()) if found else ''
 
@@ -240,11 +244,11 @@ class Test:
     def step_install(self):
         said = self.phone.run('install', '-r', '-t', str(self.apk), timeout=180)
         check('Success' in said, said)
-        self.phone.shell(f'pm clear {APP}')
+        self.phone.shell(f'pm clear {self.phone.app}')
         if self.watch.known:
             self.phone.lose_keys()
         for permission in ('BLUETOOTH_SCAN', 'BLUETOOTH_CONNECT', 'POST_NOTIFICATIONS'):
-            self.phone.shell(f'pm grant {APP} android.permission.{permission}')
+            self.phone.shell(f'pm grant {self.phone.app} android.permission.{permission}')
         self.phone.open_app()
         state = self.phone.until('Bluetooth', lambda state: state['radio'] == 'READY')
         check('watch' not in state, 'no watch is known')
@@ -386,7 +390,7 @@ class Test:
         self.watch.expect('answered', status='OK')
         self.phone.until('ringing', lambda state: state['ringing'])
         found = self.phone.find('the button in the app', lambda node: node.get('text') == 'Found it')
-        check(found.get('package') == APP, f'the button is of {found.get("package")}')
+        check(found.get('package') == self.phone.app, f'the button is of {found.get("package")}')
         self.phone.tap(found)
         self.phone.until('quiet', lambda state: not state['ringing'], 5)
 
@@ -430,7 +434,7 @@ class Test:
 
     def step_the_app_is_ended(self):
         before = self.phone.steps()
-        self.phone.shell(f'am force-stop {APP}')
+        self.phone.shell(f'am force-stop {self.phone.app}')
         self.watch.expect('disconnected')
         self.phone.open_app()
         self.phone.link('Connected', 40)

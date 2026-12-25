@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- SPDX-License-Identifier: GPL-3.0-only -->
+<resources>
+    <!-- Beside the release on the same phone. The name is the same in every language -->
+    <string name="app_name" translatable="false">Janus Debug</string>
+</resources>

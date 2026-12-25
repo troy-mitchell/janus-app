@@ -18,8 +18,8 @@ and what there is has its own small class.
 
 - No logic of the watch here. If a class needs a watch to be tested, it belongs elsewhere.
 - The service holds no connection. It keeps the process alive for the one in `core:watch`.
-- A permission is a decision for the user: `ManifestTest` has the whole list of
-  both variants. The app has no `INTERNET`, and no full-screen intent.
+- A permission is a decision for the user: `permissions.txt` has the whole list of
+  both variants, and `ManifestTest` compares it. The app has no `INTERNET`, and no full-screen intent.
 - `DebugProvider` is only for who may dump the system, and is in no release.
 - A text of a module overrides one of the same name in a library. Texts here begin with
   `status_` or `phone_ring_`.

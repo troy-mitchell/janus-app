@@ -87,7 +87,11 @@ internal fun statusNotification(context: Context, status: Status): Notification 
         .setContentText(text)
         .setCategory(NotificationCompat.CATEGORY_SERVICE)
         .setContentIntent(openApp(context))
-        .addAction(0, context.getString(R.string.status_disconnect), button(context, ButtonReceiver.DISCONNECT))
+        .addAction(
+            0,
+            context.getString(R.string.status_disconnect),
+            button(context, ButtonReceiver.disconnect(context)),
+        )
         .setOngoing(true)
         .setOnlyAlertOnce(true)
         .setShowWhen(false)
@@ -96,7 +100,7 @@ internal fun statusNotification(context: Context, status: Status): Notification 
 
 /** To swipe it away also says that the phone is found. */
 internal fun ringNotification(context: Context, watch: String?): Notification {
-    val stop = button(context, ButtonReceiver.STOP_RINGING)
+    val stop = button(context, ButtonReceiver.stopRinging(context))
     return NotificationCompat.Builder(context, Notifications.RING_CHANNEL)
         .setSmallIcon(Marks.drawable.janus_mark)
         .setContentTitle(context.getString(R.string.phone_ring_title))

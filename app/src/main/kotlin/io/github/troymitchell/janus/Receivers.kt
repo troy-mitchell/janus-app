@@ -31,13 +31,15 @@ internal class ButtonReceiver : BroadcastReceiver() {
     override fun onReceive(context: Context, intent: Intent) {
         val center = context.janus.graph.center
         when (intent.action) {
-            DISCONNECT -> center.keepConnected(false)
-            STOP_RINGING -> center.stopRinging()
+            disconnect(context) -> center.keepConnected(false)
+            stopRinging(context) -> center.stopRinging()
         }
     }
 
     companion object {
-        const val DISCONNECT = "io.github.troymitchell.janus.DISCONNECT"
-        const val STOP_RINGING = "io.github.troymitchell.janus.STOP_RINGING"
+        // With the id of the app: a debug build beside the release has actions of its own
+        fun disconnect(context: Context) = "${context.packageName}.DISCONNECT"
+
+        fun stopRinging(context: Context) = "${context.packageName}.STOP_RINGING"
     }
 }
