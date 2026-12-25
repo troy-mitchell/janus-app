@@ -5,6 +5,7 @@ import android.Manifest
 import android.app.Activity
 import android.bluetooth.BluetoothAdapter
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
 import android.net.Uri
@@ -14,6 +15,7 @@ import android.provider.Settings
 import androidx.activity.ComponentActivity
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.core.content.ContextCompat
+import androidx.core.content.edit
 import io.github.troymitchell.janus.bluetooth.AndroidRadio
 import io.github.troymitchell.janus.screens.BluetoothAccess
 import io.github.troymitchell.janus.screens.BluetoothAccess.Answer
@@ -44,14 +46,23 @@ internal class BluetoothQuestions(
     private val allowed get() = AndroidRadio.PERMISSIONS.all { has(it) }
     private val explains get() = AndroidRadio.PERMISSIONS.any(activity::shouldShowRequestPermissionRationale)
 
+    private val memory = activity.getSharedPreferences("questions", Context.MODE_PRIVATE)
+
+    /** Whether the user has said no since they last allowed it. It outlives the process, as with Android. */
+    private var refused
+        get() = memory.getBoolean(REFUSED, false)
+        set(value) = memory.edit { putBoolean(REFUSED, value) }
+
     override suspend fun allow(): Answer {
-        if (allowed) return Answer.ALLOWED
+        if (allowed) return Answer.ALLOWED.also { refused = false }
         val explained = explains
         val since = SystemClock.elapsedRealtime()
         answered.tryReceive()
         permissions.launch(AndroidRadio.PERMISSIONS.toTypedArray())
         answered.receive()
-        return answer(allowed, explained || explains, (SystemClock.elapsedRealtime() - since).milliseconds)
+        val after = (SystemClock.elapsedRealtime() - since).milliseconds
+        val no = explained || explains
+        return answer(allowed, no, refused, after).also { refused = !allowed && (refused || no) }
     }
 
     override suspend fun turnOn(): Boolean {
@@ -96,17 +107,21 @@ internal class BluetoothQuestions(
         ContextCompat.checkSelfPermission(activity, permission) == PackageManager.PERMISSION_GRANTED
 
     internal companion object {
+        private const val REFUSED = "refused"
+
         /** Nobody reads a question and answers it in less. */
         private val READ = 1.seconds
 
         /**
          * Android does not say whether it has shown the question. After the first no it wants an
-         * explanation before the next one ([explained]). Without that, and answered at once, it was
-         * not shown: the user had said no for good.
+         * explanation before the next one ([explained]). If it wants none any more, and the user has said
+         * no before ([refused]), it was not shown: they had said no for good. If this app has not seen a no,
+         * because it was said in the system's settings, only an answer that came at once tells. A slow phone
+         * takes seconds even for that, so the time alone is not enough.
          */
-        fun answer(allowed: Boolean, explained: Boolean, after: Duration) = when {
+        fun answer(allowed: Boolean, explained: Boolean, refused: Boolean, after: Duration) = when {
             allowed -> Answer.ALLOWED
-            !explained && after < READ -> Answer.NOT_ASKED
+            !explained && (refused || after < READ) -> Answer.NOT_ASKED
             else -> Answer.DENIED
         }
     }

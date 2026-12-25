@@ -25,6 +25,8 @@ and what there is has its own small class.
   both variants, and `ManifestTest` compares it. The app has no `INTERNET`, and no full-screen intent.
 - `DebugProvider` is only for who may dump the system, and is in no release. `SystemLanguage` never runs in the
   app: the shell runs it out of the package, to give the whole phone another language.
+- Android does not say whether it has shown a question for a permission. `BluetoothQuestions` remembers a no of the
+  user for that. Do not tell it from the time alone: a slow phone takes longer than a fast user.
 - A text of a module overrides one of the same name in a library. Texts here begin with
   `status_` or `phone_ring_`.
 - The release is shrunk but not obfuscated, and nothing of ours is found by reflection. Only
