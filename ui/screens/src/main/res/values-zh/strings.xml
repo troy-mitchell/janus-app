@@ -165,10 +165,10 @@
     <string name="privacy_gone">怎样删除</string>
     <string name="privacy_gone_text">卸载 Janus，这些数据就全部删除。只取消配对，步数会保留。</string>
 
-    <string name="licence_janus_text">自由软件，采用 GNU 通用公共许可证第 3 版。</string>
+    <string name="licence_janus_text">自由软件，采用 GNU 通用公共许可证第 3 版。你可以使用、分享和修改它。不提供任何担保。</string>
     <string name="licence_font_text">数字和标题的字体，采用 SIL 开放字体许可证 1.1 版。</string>
     <string name="licence_libraries">开源库</string>
-    <string name="licence_libraries_text">AndroidX、Kotlin、Wire、Okio 等采用 Apache 许可证 2.0 版，Protocol Buffers 采用 BSD 三条款许可证。</string>
+    <string name="licence_words">许可证原文（英文）</string>
 
     <string name="ring_title">我在这里</string>
     <string name="ring_text">%1$s 正在找这部手机。</string>

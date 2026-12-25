@@ -181,13 +181,12 @@
     <string name="privacy_gone">How to delete it</string>
     <string name="privacy_gone_text">Uninstall Janus, and all of it is gone. Unpairing the watch keeps your steps.</string>
 
-    <!-- Licences. The libraries are those of a release: `:app:dependencies` lists them -->
-    <string name="licence_janus" translatable="false">Janus</string>
-    <string name="licence_janus_text">Free software under the GNU General Public License, version 3.</string>
-    <string name="licence_font" translatable="false">Instrument Sans</string>
+    <!-- Licences. The works and the texts themselves are in assets/licences, in English only -->
+    <string name="licence_janus_text">Free software under the GNU General Public License, version 3. You may use it, share it and change it. There is no warranty.</string>
     <string name="licence_font_text">The typeface of the numbers and titles. SIL Open Font License, version 1.1.</string>
     <string name="licence_libraries">Libraries</string>
-    <string name="licence_libraries_text">AndroidX, Kotlin, Wire, Okio and others under the Apache License, version 2.0. Protocol Buffers under the BSD 3-Clause License.</string>
+    <!-- Above the text of a licence -->
+    <string name="licence_words">Licence, word for word</string>
 
     <!-- The watch looks for the phone -->
     <string name="ring_title">Here I am</string>

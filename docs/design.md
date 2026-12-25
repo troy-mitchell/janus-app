@@ -195,6 +195,12 @@ sets the clock on the watch: the app has nothing for that, and says nothing abou
 not sent. A watch without the switch has no such row and gets the time as ever. The drawn watch
 keeps the time of the phone: it is a picture of the watch, and nobody reads the clock from it.
 
+**Licences.** What the app is made of, a row each: Janus and its typeface with a sentence in the
+user's language, then the libraries with the names of their licences. A row leads to a page that
+says who made it and has every licence in full, word for word and in English, the only form that
+counts. The texts were broken into lines for a terminal. Here they are paragraphs of the body size, so
+that they can be read at 200 % too. The way back leads to the list.
+
 **Ringing.** While the watch looks for the phone, the whole screen is the button that stops it.
 
 The navigation is one floating glass bar with three places at the lower edge, and beside

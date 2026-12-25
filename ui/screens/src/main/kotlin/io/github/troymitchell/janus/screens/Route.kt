@@ -12,9 +12,26 @@ import androidx.compose.animation.togetherWith
 import io.github.troymitchell.janus.glass.theme.Springs
 
 /** Every screen there is. The three places stand in the order of the bar. */
-internal enum class Route { WELCOME, FIND, PAIRING, TODAY, ACTIVITY, WATCH, SETTINGS, ABOUT, PRIVACY, LICENCES }
+internal enum class Route {
+    WELCOME,
+    FIND,
+    PAIRING,
+    TODAY,
+    ACTIVITY,
+    WATCH,
+    SETTINGS,
+    ABOUT,
+    PRIVACY,
+    LICENCES,
+
+    /** The text of one of [LICENCES]. */
+    LICENCE,
+}
 
 internal val Places = listOf(Route.TODAY, Route.ACTIVITY, Route.WATCH)
+
+/** The page one came from, if that was not one of the three places. */
+internal val Route.above: Route? get() = Route.LICENCES.takeIf { this == Route.LICENCE }
 
 /**
  * What lies below what. The way to a watch is in [pairing], which outlives a screen; [place] and
@@ -24,7 +41,7 @@ internal fun routes(pairing: PairingView?, place: Route, detail: Route?): List<R
     is PairingView.Welcome -> listOf(Route.WELCOME)
     PairingView.Find -> listOf(Route.WELCOME, Route.FIND)
     is PairingView.Running -> listOf(Route.WELCOME, Route.FIND, Route.PAIRING)
-    null -> listOfNotNull(Route.TODAY, place.takeIf { it != Route.TODAY }, detail)
+    null -> listOfNotNull(Route.TODAY, place.takeIf { it != Route.TODAY }, detail?.above, detail)
 }
 
 /** Between places one moves sideways, as they lie in the bar. Everything else lies deeper or higher. */

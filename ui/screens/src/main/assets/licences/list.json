@@ -1,0 +1,235 @@
+[
+  {
+    "name": "Janus",
+    "licence": "GNU General Public License 3.0",
+    "notices": [
+      "Copyright (c) 2026 Troy Mitchell",
+      "This program comes with ABSOLUTELY NO WARRANTY. It is free software, and you are welcome to redistribute it under the conditions of its licence."
+    ],
+    "texts": [
+      "GPL-3.0-only"
+    ]
+  },
+  {
+    "name": "Instrument Sans",
+    "licence": "SIL Open Font License 1.1",
+    "texts": [
+      "OFL-1.1"
+    ]
+  },
+  {
+    "name": "AndroidX",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "Copyright (C) The Android Open Source Project"
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "androidx.activity:activity",
+      "androidx.activity:activity-compose",
+      "androidx.activity:activity-ktx",
+      "androidx.annotation:annotation-experimental",
+      "androidx.annotation:annotation-jvm",
+      "androidx.arch.core:core-common",
+      "androidx.arch.core:core-runtime",
+      "androidx.autofill:autofill",
+      "androidx.collection:collection-jvm",
+      "androidx.collection:collection-ktx",
+      "androidx.compose.animation:animation-android",
+      "androidx.compose.animation:animation-core-android",
+      "androidx.compose.foundation:foundation-android",
+      "androidx.compose.foundation:foundation-layout-android",
+      "androidx.compose.runtime:runtime-android",
+      "androidx.compose.runtime:runtime-annotation-android",
+      "androidx.compose.runtime:runtime-retain-android",
+      "androidx.compose.runtime:runtime-saveable-android",
+      "androidx.compose.ui:ui-android",
+      "androidx.compose.ui:ui-geometry-android",
+      "androidx.compose.ui:ui-graphics-android",
+      "androidx.compose.ui:ui-text-android",
+      "androidx.compose.ui:ui-tooling-preview-android",
+      "androidx.compose.ui:ui-unit-android",
+      "androidx.compose.ui:ui-util-android",
+      "androidx.concurrent:concurrent-futures",
+      "androidx.core:core",
+      "androidx.core:core-ktx",
+      "androidx.core:core-viewtree",
+      "androidx.customview:customview-poolingcontainer",
+      "androidx.datastore:datastore-android",
+      "androidx.datastore:datastore-core-android",
+      "androidx.datastore:datastore-core-okio-jvm",
+      "androidx.datastore:datastore-preferences-android",
+      "androidx.datastore:datastore-preferences-core-android",
+      "androidx.datastore:datastore-preferences-proto",
+      "androidx.emoji2:emoji2",
+      "androidx.graphics:graphics-path",
+      "androidx.graphics:graphics-shapes-android",
+      "androidx.interpolator:interpolator",
+      "androidx.lifecycle:lifecycle-common-jvm",
+      "androidx.lifecycle:lifecycle-livedata-core",
+      "androidx.lifecycle:lifecycle-process",
+      "androidx.lifecycle:lifecycle-runtime-android",
+      "androidx.lifecycle:lifecycle-runtime-compose-android",
+      "androidx.lifecycle:lifecycle-runtime-ktx-android",
+      "androidx.lifecycle:lifecycle-service",
+      "androidx.lifecycle:lifecycle-viewmodel-android",
+      "androidx.lifecycle:lifecycle-viewmodel-compose-android",
+      "androidx.lifecycle:lifecycle-viewmodel-ktx",
+      "androidx.lifecycle:lifecycle-viewmodel-savedstate-android",
+      "androidx.navigation3:navigation3-runtime-android",
+      "androidx.navigation3:navigation3-ui-android",
+      "androidx.navigationevent:navigationevent-android",
+      "androidx.navigationevent:navigationevent-compose-android",
+      "androidx.profileinstaller:profileinstaller",
+      "androidx.room:room-common-jvm",
+      "androidx.room:room-ktx",
+      "androidx.room:room-runtime-android",
+      "androidx.savedstate:savedstate-android",
+      "androidx.savedstate:savedstate-compose-android",
+      "androidx.savedstate:savedstate-ktx",
+      "androidx.sqlite:sqlite-android",
+      "androidx.sqlite:sqlite-framework-android",
+      "androidx.startup:startup-runtime",
+      "androidx.tracing:tracing-android",
+      "androidx.versionedparcelable:versionedparcelable",
+      "androidx.window:window",
+      "androidx.window:window-core-android"
+    ]
+  },
+  {
+    "name": "Kotlin",
+    "licence": "Apache License 2.0, in parts BSD 3-Clause and Boost Software License 1.0",
+    "notices": [
+      "Kotlin\nCopyright 2010-2024 JetBrains s.r.o and respective authors and developers",
+      "The standard library has parts derived from\n• GWT, Copyright 2007-08 Google Inc., Apache License 2.0\n• Guava, Copyright 2011 The Guava Authors, Apache License 2.0\n• ThreeTen backport, Copyright (c) 2007-present, Stephen Colebourne & Michael Nascimento Santos, BSD 3-Clause\n• the special math functions of Boost, Copyright Eric Ford & Hubert Holin 2001, Boost Software License 1.0"
+    ],
+    "texts": [
+      "Apache-2.0",
+      "BSD-3-Clause-ThreeTen",
+      "BSL-1.0"
+    ],
+    "libraries": [
+      "org.jetbrains.kotlin:kotlin-stdlib"
+    ]
+  },
+  {
+    "name": "kotlinx.coroutines",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "kotlinx.coroutines library.\nCopyright 2016-2025 JetBrains s.r.o and contributors"
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "org.jetbrains.kotlinx:kotlinx-coroutines-android",
+      "org.jetbrains.kotlinx:kotlinx-coroutines-core-jvm"
+    ]
+  },
+  {
+    "name": "kotlinx.serialization",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "kotlinx.serialization library.\nCopyright 2017-2019 JetBrains s.r.o and respective authors and developers"
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "org.jetbrains.kotlinx:kotlinx-serialization-core-jvm"
+    ]
+  },
+  {
+    "name": "kotlinx.atomicfu",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "Copyright 2017-2018 JetBrains s.r.o."
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "org.jetbrains.kotlinx:atomicfu-jvm"
+    ]
+  },
+  {
+    "name": "Protocol Buffers",
+    "licence": "BSD 3-Clause License",
+    "notices": [
+      "Copyright 2008 Google Inc. All rights reserved."
+    ],
+    "texts": [
+      "BSD-3-Clause-Protobuf"
+    ],
+    "libraries": [
+      "androidx.datastore:datastore-preferences-external-protobuf"
+    ]
+  },
+  {
+    "name": "Wire",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "Copyright (C) 2015 Square, Inc."
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "com.squareup.wire:wire-runtime-jvm"
+    ]
+  },
+  {
+    "name": "Okio",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "Copyright (C) 2019 Square, Inc."
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "com.squareup.okio:okio-jvm"
+    ]
+  },
+  {
+    "name": "Guava",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "Copyright (C) 2007 The Guava Authors"
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "com.google.guava:listenablefuture"
+    ]
+  },
+  {
+    "name": "JetBrains Annotations",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "Copyright 2000-2021 JetBrains s.r.o."
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "org.jetbrains:annotations"
+    ]
+  },
+  {
+    "name": "JSpecify",
+    "licence": "Apache License 2.0",
+    "notices": [
+      "Copyright 2018-2020 The JSpecify Authors."
+    ],
+    "texts": [
+      "Apache-2.0"
+    ],
+    "libraries": [
+      "org.jspecify:jspecify"
+    ]
+  }
+]

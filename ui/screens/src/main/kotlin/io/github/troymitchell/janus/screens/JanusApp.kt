@@ -165,7 +165,7 @@ internal fun JanusContent(
                     }) {
                         when {
                             pairing != null -> model.pairing.back()
-                            detail != null -> detail = null
+                            detail != null -> detail = detail?.above
                             else -> place = Route.TODAY
                         }
                     }
@@ -175,7 +175,7 @@ internal fun JanusContent(
             if (home && shown != null) {
                 Floating(model, shown, radio, place, detail, formats, pull, page, actions, behind, sheets, {
                     place = it
-                }) { detail = null }
+                }) { detail = detail?.above }
             }
             SheetLayer(sheets, page)
             if (ringing) RingScreen(watch?.identity?.name.orEmpty(), time, center::stopRinging)
@@ -218,6 +218,10 @@ private fun Pages(
     // The display keeps an open page as it was first made. A page sees only what it reads as state
     val timeNow by rememberUpdatedState(time)
     val formatsNow by rememberUpdatedState(formats)
+    val assets = LocalContext.current.assets
+    val licences = remember(assets) { Licences(assets) }
+    // By its name, which is still there after the system has ended the process
+    var work by rememberSaveable { mutableStateOf("") }
     NavDisplay(
         backStack = routes,
         modifier = Modifier.fillMaxSize(),
@@ -227,7 +231,16 @@ private fun Pages(
         predictivePopTransitionSpec = { move(route(initialState.key), route(targetState.key), back = true, mirrored) },
         entryProvider = { route ->
             NavEntry(route, contentKey = route.name) {
-                Screen(route, model, access, timeNow, formatsNow, pull, actions, onDetail)
+                when (route) {
+                    Route.LICENCES -> LicencesScreen(licences.works) {
+                        work = it.name
+                        onDetail(Route.LICENCE)
+                    }
+
+                    Route.LICENCE -> licences.works.find { it.name == work }?.let { LicenceScreen(it, licences) }
+
+                    else -> Screen(route, model, access, timeNow, formatsNow, pull, actions, onDetail)
+                }
             }
         },
     )
@@ -267,8 +280,6 @@ private fun Screen(
         }
 
         Route.PRIVACY -> PrivacyScreen()
-
-        Route.LICENCES -> LicencesScreen()
 
         else -> {
             val now by model.center.watch.collectAsStateWithLifecycle()

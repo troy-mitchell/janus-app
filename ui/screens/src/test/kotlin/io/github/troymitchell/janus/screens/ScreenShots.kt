@@ -4,6 +4,7 @@ package io.github.troymitchell.janus.screens
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
+import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.v2.createComposeRule
 import androidx.compose.ui.test.onNodeWithText
@@ -289,6 +290,28 @@ class ScreenShots {
     @Test fun licencesLarge() = licences(Large)
 
     @Test fun licencesSmall() = licences(Small)
+
+    /** One of them in full, with what its authors ask to be named for. */
+    private fun licence(look: Look, work: String = "Kotlin") = shot(
+        if (work == "Kotlin") "licence" else "licence-own",
+        look,
+        PlayCenter(Connected),
+    ) {
+        open(look, R.string.this_app_licences)
+        rule.reach(hasText(work) and hasClickAction()).performClick()
+    }
+
+    @Test fun licenceLight() = licence(Light)
+
+    @Test fun licenceDark() = licence(Dark)
+
+    @Test fun licenceChinese() = licence(Chinese)
+
+    @Test fun licenceLarge() = licence(Large)
+
+    @Test fun licenceSmall() = licence(Small)
+
+    @Test fun licenceOwn() = licence(Chinese, "Janus")
 
     @Test fun unpair() = shot("unpair", Light, PlayCenter(Connected)) {
         open(Light, R.string.watch_unpair)

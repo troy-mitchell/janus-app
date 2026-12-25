@@ -24,6 +24,7 @@ import androidx.compose.ui.test.captureToImage
 import androidx.compose.ui.test.hasAnyAncestor
 import androidx.compose.ui.test.hasClickAction
 import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasScrollToIndexAction
 import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.isHeading
 import androidx.compose.ui.test.junit4.v2.createComposeRule
@@ -32,6 +33,7 @@ import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
 import androidx.compose.ui.test.onRoot
 import androidx.compose.ui.test.performClick
+import androidx.compose.ui.test.performScrollToNode
 import androidx.compose.ui.test.performSemanticsAction
 import androidx.compose.ui.test.performTouchInput
 import androidx.compose.ui.unit.Dp
@@ -185,6 +187,25 @@ class ScreensTest {
         }
         goBack()
         rule.onNodeWithText("Through the day").assertExists()
+    }
+
+    @Test
+    fun `each work has its licence in full, one step below the list`() {
+        start(PlayCenter(Connected))
+        tap("Watch")
+        tap("Licences")
+        val works = Licences(context.assets).works
+        assertEquals(listOf("Janus", "Instrument Sans"), works.filterNot(Work::library).map(Work::name))
+        for (work in works) {
+            tap(work.name)
+            val last = Licences(context.assets).text(work.texts.last()).last()
+            rule.onNode(hasScrollToIndexAction()).performScrollToNode(hasText(last))
+            rule.onNodeWithText(last).assertIsDisplayed()
+            goBack()
+            rule.onNodeWithText("Libraries").assertExists()
+        }
+        goBack()
+        rule.onNodeWithText("Unpair").assertExists()
     }
 
     @Test

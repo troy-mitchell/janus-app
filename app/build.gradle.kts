@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: GPL-3.0-only
 import com.android.build.api.artifact.SingleArtifact
+import groovy.json.JsonSlurper
 import java.io.ByteArrayOutputStream
+import org.gradle.api.artifacts.component.ModuleComponentIdentifier
 
 plugins {
     alias(libs.plugins.android.application)
@@ -123,6 +125,69 @@ androidComponents.onVariants { variant ->
     forTests += ForTest("manifest.${variant.name}", variant.artifacts.get(SingleArtifact.MERGED_MANIFEST))
 }
 tasks.withType<Test>().configureEach { jvmArgumentProviders.addAll(forTests) }
+
+/** Stops at a library without its licence on the licences page, and at an entry for one that is gone. */
+abstract class CheckLicences : DefaultTask() {
+    /** group:module of all that others have made and the release contains. */
+    @get:Input
+    abstract val libraries: SetProperty<String>
+
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val licences: DirectoryProperty
+
+    /** The app's own licence, of which the page shows a copy. */
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val own: RegularFileProperty
+
+    /** Nothing is made, but Gradle then knows that it need not run again. */
+    @get:OutputFile
+    abstract val done: RegularFileProperty
+
+    @TaskAction
+    fun check() {
+        val directory = licences.get().asFile
+
+        @Suppress("UNCHECKED_CAST")
+        val entries = JsonSlurper().parse(directory.resolve("list.json")) as List<Map<String, Any>>
+        val listed = entries.flatMap { it["libraries"] as? List<*> ?: emptyList<Any>() }.map(Any?::toString)
+        val texts = entries.flatMap { it["texts"] as List<*> }.map { "$it.txt" }.toSet()
+        val there = directory.list().orEmpty().toSet() - "list.json"
+        val wrong = (libraries.get() - listed.toSet()).sorted().map { "$it is in the release and not in the list" } +
+            (listed.toSet() - libraries.get()).sorted().map { "$it is in the list and not in the release" } +
+            listed.groupBy { it }.filterValues { it.size > 1 }.keys.map { "$it is in the list twice" } +
+            (texts - there).map { "$it is named in the list and is not there" } +
+            (there - texts).map { "$it is there and nothing in the list names it" } +
+            listOf("GPL-3.0-only.txt is not the same as LICENSE")
+                .filter { directory.resolve("GPL-3.0-only.txt").readText() != own.get().asFile.readText() }
+        if (wrong.isNotEmpty()) {
+            throw GradleException(
+                "The licences page is not that of this release. Look at the library's licence and notices, then " +
+                    "correct ${directory.resolve("list.json")}:\n  " + wrong.joinToString("\n  "),
+            )
+        }
+        done.get().asFile.writeText("")
+    }
+}
+
+val checkLicences = tasks.register<CheckLicences>("checkLicences") {
+    group = "verification"
+    description = "Checks that the licences page has an entry for each library in the release."
+    // Those with a file of their own: a list of versions, or a name for what has another on Android, has none
+    libraries = configurations.named("releaseRuntimeClasspath").flatMap { classpath ->
+        classpath.incoming.artifactView { componentFilter { it is ModuleComponentIdentifier } }.artifacts
+            .resolvedArtifacts.map { artifacts ->
+                artifacts.map { it.id.componentIdentifier }.filterIsInstance<ModuleComponentIdentifier>()
+                    .map { "${it.group}:${it.module}" }.toSet()
+            }
+    }
+    licences = rootProject.layout.projectDirectory.dir("ui/screens/src/main/assets/licences")
+    own = rootProject.layout.projectDirectory.file("LICENSE")
+    done = layout.buildDirectory.file("licences/checked")
+}
+tasks.check { dependsOn(checkLicences) }
+tasks.named { it == "preReleaseBuild" }.configureEach { dependsOn(checkLicences) }
 
 dependencies {
     implementation(projects.core.model)
