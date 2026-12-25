@@ -138,25 +138,54 @@ versions do with a refused key is only played in the unit tests.
 
 ## In continuous integration
 
-[`.github/workflows/ci.yml`](../.github/workflows/ci.yml) has two jobs. `check` runs
-`./gradlew check` and keeps the packages, the release unsigned. `device` then runs the
-tests in the app and end to end in an emulator. Actions are pinned by commit.
+[`ci.yml`](../.github/workflows/ci.yml) runs for each push to `main`, for each pull request, by
+hand, and as a part of a [release](release.md):
 
-[act](https://nektosact.com) runs both on your own machine, with docker and `/dev/kvm`:
+| Job | What it runs |
+| --- | --- |
+| Check and build | `./gradlew check`, then both packages, once |
+| Tests on a device | With these packages, in an emulator: `app/src/androidTest` by `tools/device-tests.sh`, then `tools/e2e/run.py` |
+
+[`release.yml`](../.github/workflows/release.yml) goes on with the same packages:
+[what each of its jobs stops](release.md#what-each-job-stops). The packages, the release unsigned, are kept
+for 14 days in the artifact `packages`, the reports of a failed check in `failed-check`, and the screen and
+the log of a device that failed in `failed-device`.
+
+Actions are pinned by commit. The checksum of the Gradle wrapper is checked before it runs, and the
+wrapper checks that of the Gradle it fetches.
+
+### On your own machine
+
+[act](https://nektosact.com) runs both workflows in containers like GitHub's, with docker, `/dev/kvm` and the
+image `ghcr.io/catthehacker/ubuntu:act-24.04`. [`act.sh`](../.github/act.sh) gives it the options they need.
+Nothing is published, whatever the workflow:
 
 ```sh
-act push --pull=false -P ubuntu-24.04=ghcr.io/catthehacker/ubuntu:act-latest --network bridge \
-  --container-daemon-socket - --container-options "--device /dev/kvm" --rm
+docker pull ghcr.io/catthehacker/ubuntu:act-24.04
+.github/act.sh ci                       # as a push to main
+.github/act.sh ci --job check           # only the first job
+.github/act.sh release                  # a rehearsal, as started by hand
 ```
 
-- `--network bridge` gives the job a network of its own. In act's usual one, that of the machine, its
-  adb and its netsim meet those that run already.
-- `--container-daemon-socket -` keeps docker's socket out of the job.
-- A job fetches a JDK and 1 GB of libraries, `device` also an emulator with a system image: 6 GB
-  on the disk until the container is gone. `--job check` runs only the first.
-- Behind a slow network give Gradle a copy of the libraries you have, `modules-2` of its cache
-  without the `*.lock` files: add `-v <directory>:/gradle-ro:ro,z` to the container's options and
-  `--env GRADLE_RO_DEP_CACHE=/gradle-ro`.
-- act 0.2.99 cannot keep artifacts: its server allows an upload and then refuses it. The steps that
-  keep the packages and the reports are skipped there. Only a run on GitHub proves them.
-- Its image is a newer Ubuntu than GitHub's.
+A release needs a clone with the tag in it. The tag never comes into your repository that way, and `act.sh` makes
+a key for the run:
+
+```sh
+git clone -b main . ../janus-rehearsal
+git -C ../janus-rehearsal tag v0.0.1
+.github/act.sh -C ../janus-rehearsal -w build/act release v0.0.1
+```
+
+act takes the tree as it is, with changes that are not committed. `prepare.py` stops at those, so commit them
+in the clone. A job with an emulator fetches 6 GB, which are gone with its container. `SDK` and `LIBRARIES` in the
+environment save that and the libraries, as the top of `act.sh` says.
+
+What differs from GitHub:
+
+- act 0.2.99 cannot keep artifacts: its server allows an upload and then refuses it. The files go through a
+  directory outside the containers instead, `handover` in act's work directory, where they can be
+  looked at after the run ([`handover`](../.github/actions/handover/action.yml)).
+- The last job of a release lists the files and the text it would publish. The certificate is `***` there: act
+  hides every line of the throw-away key's file.
+- The environment `release`, the rules for branches and tags, and the permissions of the token are GitHub's.
+  Only a run there proves them.

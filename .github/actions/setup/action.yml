@@ -3,7 +3,7 @@ name: Set up
 description: Java, the Android SDK, and what Gradle has fetched before
 inputs:
   sdk:
-    description: What the Android SDK is for, "build" or "emulator" (tools/sdk.sh)
+    description: What the Android SDK is for, as tools/sdk.sh takes it, "build", "device" or "tools"
     default: build
 runs:
   using: composite
@@ -12,8 +12,16 @@ runs:
       with:
         distribution: temurin
         java-version: '21'
+    # The one program in the repository that nobody can read. Gradle publishes the sum of each, and what the
+    # wrapper fetches then has its own in gradle-wrapper.properties
+    - name: The wrapper is Gradle's
+      if: ${{ inputs.sdk == 'build' }}
+      shell: bash
+      working-directory: gradle/wrapper
+      run: sha256sum --check --strict gradle-wrapper.jar.sha256
     # Only what comes from the network. Results of a build are not kept: a check starts from the source
     - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+      if: ${{ inputs.sdk == 'build' }}
       with:
         path: |
           ~/.gradle/caches/modules-2
@@ -23,9 +31,11 @@ runs:
         restore-keys: gradle-
     - name: Android SDK
       shell: bash
+      env:
+        PARTS: ${{ inputs.sdk }}
       run: |
         # GitHub's machines have one, and say where
         export ANDROID_HOME="${ANDROID_HOME:-$HOME/android-sdk}"
         echo "ANDROID_HOME=$ANDROID_HOME" >> "$GITHUB_ENV"
         echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
-        tools/sdk.sh '${{ inputs.sdk }}'
+        tools/sdk.sh "$PARTS"

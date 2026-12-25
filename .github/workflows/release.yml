@@ -1,0 +1,164 @@
+# SPDX-License-Identifier: GPL-3.0-only
+# Copyright (c) 2026 Troy Mitchell <me@troy-y.org>
+#
+# A release: a tag v<major>.<minor>.<patch> pushed goes through all of ci.yml, and the packages built there
+# are signed, verified, tried in an emulator and given out. Started by hand it is a rehearsal of the next
+# release: the same with a key that is thrown away, up to the trial, and nothing is given out.
+# docs/release.md is how to make one and what to do where it stops. The scripts are those of tools/release/.
+name: Release
+
+on:
+  push:
+    tags: ['v*.*.*']
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-${{ github.ref }}
+
+jobs:
+  prepare:
+    name: Prepare
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.prepare.outputs.version }}
+      release: ${{ steps.prepare.outputs.release }}
+    steps:
+      # With all the tags, and main: this one has to be higher than the last, and on main
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - id: prepare
+        name: Whether this can be released
+        env:
+          TAG: ${{ github.ref_type == 'tag' && github.ref_name || '' }}
+        run: python3 -I tools/release/prepare.py ${TAG:+--tag "$TAG"} --github "$GITHUB_OUTPUT"
+
+  ci:
+    name: CI
+    needs: prepare
+    uses: ./.github/workflows/ci.yml
+    with:
+      version: ${{ needs.prepare.outputs.version }}
+
+  sign:
+    name: Sign
+    needs: [prepare, ci]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    # Has the key, for main and the tags of releases alone (docs/release.md)
+    environment: release
+    outputs:
+      certificate: ${{ steps.sign.outputs.certificate }}
+      sums: ${{ steps.sign.outputs.sums }}
+    steps:
+      # With all the tags: the page of the release says what is new since the last one
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: ./.github/actions/setup
+        with:
+          sdk: tools
+      - uses: ./.github/actions/handover
+        with:
+          get: packages
+          path: out/packages
+      - id: sign
+        name: Sign the release
+        # Only a release sees the key
+        env:
+          THROW_AWAY: ${{ needs.prepare.outputs.release != 'true' && 'yes' || '' }}
+          JANUS_ANDROID_KEYSTORE_BASE64: ${{ needs.prepare.outputs.release == 'true' && secrets.JANUS_ANDROID_KEYSTORE_BASE64 || '' }}
+          JANUS_ANDROID_KEYSTORE_PASSWORD: ${{ needs.prepare.outputs.release == 'true' && secrets.JANUS_ANDROID_KEYSTORE_PASSWORD || '' }}
+          JANUS_ANDROID_KEY_ALIAS: ${{ needs.prepare.outputs.release == 'true' && secrets.JANUS_ANDROID_KEY_ALIAS || '' }}
+          JANUS_ANDROID_KEY_PASSWORD: ${{ needs.prepare.outputs.release == 'true' && secrets.JANUS_ANDROID_KEY_PASSWORD || '' }}
+        run: |
+          python3 -I tools/release/sign.py ${THROW_AWAY:+--throw-away} --github "$GITHUB_OUTPUT" \
+            --debug out/packages/app-debug.apk out/packages/app-release-unsigned.apk
+      - name: Verify what goes out
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          RELEASE: ${{ needs.prepare.outputs.release }}
+          USED: ${{ steps.sign.outputs.certificate }}
+          JANUS_ANDROID_CERT_SHA256: ${{ vars.JANUS_ANDROID_CERT_SHA256 }}
+        run: |
+          # Nobody has registered the key of a rehearsal
+          [[ $RELEASE == true ]] || export JANUS_ANDROID_CERT_SHA256=$USED
+          python3 -I tools/release/verify.py --version "$VERSION"
+          python3 -I tools/release/notes.py --version "$VERSION" --certificate "$USED" >> "$GITHUB_STEP_SUMMARY"
+      - uses: ./.github/actions/handover
+        with:
+          put: release
+          path: out/release
+
+  try:
+    name: Try
+    needs: [prepare, sign]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    outputs:
+      sums: ${{ steps.trial.outputs.sums }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/setup
+        with:
+          sdk: device
+      - uses: ./.github/actions/handover
+        with:
+          get: release
+          path: out/release
+      - name: Verify that these are the files that were signed
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          CERTIFICATE: ${{ needs.sign.outputs.certificate }}
+          SUMS: ${{ needs.sign.outputs.sums }}
+        run: >-
+          python3 -I tools/release/verify.py --version "$VERSION" --certificate "$CERTIFICATE" --sums "$SUMS"
+      - uses: ./.github/actions/emulator
+      - id: trial
+        name: Use the release as somebody who has just got it
+        env:
+          VERSION: ${{ needs.prepare.outputs.version }}
+          SUMS: ${{ needs.sign.outputs.sums }}
+        run: |
+          "$E2E_PYTHON" tools/release/trial.py --version "$VERSION"
+          echo "sums=$SUMS" >> "$GITHUB_OUTPUT"
+      - name: Keep the pictures
+        if: ${{ !cancelled() }}
+        uses: ./.github/actions/handover
+        with:
+          put: trial
+          missing: ignore
+          path: out/release/trial
+
+  publish:
+    name: Publish
+    needs: [prepare, try]
+    if: ${{ needs.prepare.outputs.release == 'true' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: ./.github/actions/handover
+        with:
+          get: release
+          path: out/release
+      # act has nowhere to publish: there it says what would go out
+      - name: Give it out
+        env:
+          GH_TOKEN: ${{ !env.ACT && github.token || '' }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+          SUMS: ${{ needs.try.outputs.sums }}
+        run: tools/release/publish.sh ${ACT:+--list} --sums "$SUMS" "$TAG"
