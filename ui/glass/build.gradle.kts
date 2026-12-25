@@ -13,6 +13,10 @@ android {
         isIncludeAndroidResources = true
         all { test ->
             test.systemProperty("robolectric.pixelCopyRenderMode", "hardware")
+            // `DesignTest` compares its tables with the theme
+            val design = rootProject.layout.projectDirectory.file("docs/design.md")
+            test.inputs.file(design).withPathSensitivity(PathSensitivity.RELATIVE)
+            test.systemProperty("design", design.asFile.path)
             // Pictures to look at closely: -Pjanus.shots.large
             providers.gradleProperty("janus.shots.large").orNull?.let { test.systemProperty("janus.shots.large", it) }
         }

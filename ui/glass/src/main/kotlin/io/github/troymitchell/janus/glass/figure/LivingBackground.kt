@@ -17,9 +17,10 @@ import io.github.troymitchell.janus.glass.theme.Janus
 import io.github.troymitchell.janus.glass.theme.Springs
 
 /** The sky at an hour: [high] stands above the screen, [low] comes in from the side of the sun. */
-private class Sky(val hour: Float, val high: Color, val low: Color, val side: Float)
+internal class Sky(val hour: Float, val high: Color, val low: Color, val side: Float)
 
-private val Day = listOf(
+/** docs/design.md has the same table. */
+internal val Day = listOf(
     Sky(0f, Color(0xFF3B4BB0), Color(0xFF6A4FC4), .85f),
     Sky(5f, Color(0xFF5566D0), Color(0xFFE77FA6), 1f),
     Sky(7f, Color(0xFF6F9BF5), Color(0xFFFF9F8A), 1f),

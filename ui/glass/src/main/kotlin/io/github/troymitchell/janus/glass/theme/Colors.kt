@@ -27,7 +27,7 @@ class JanusColors internal constructor(
     val motionQuiet: Color,
     /** Heart rate only. */
     val heart: Color,
-    /** Battery and connection. */
+    /** The ring that shows where the keyboard is. */
     val power: Color,
     /** Something needs the user. */
     val warning: Color,

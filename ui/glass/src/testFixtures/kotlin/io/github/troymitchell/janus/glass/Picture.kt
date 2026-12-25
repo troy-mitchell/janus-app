@@ -29,17 +29,23 @@ private val Tolerance = RoborazziOptions.CompareOptions(
  * that keeps gradients smooth, and it would be most of the file. `-Pjanus.shots.large` stores what
  * was drawn, for a close look; do not commit that.
  */
-fun SemanticsNodeInteraction.picture(name: String) {
+fun SemanticsNodeInteraction.picture(name: String) = drawn { it / 2 }.compare("src/test/screenshots/$name.png")
+
+/** The same for a picture in a document, [width] pixels wide. Its place is [path], as seen from the module. */
+fun SemanticsNodeInteraction.picture(path: String, width: Int) = drawn { width }.compare(path)
+
+/** Record or compare this picture, whose place is [path] as seen from the module. */
+fun Bitmap.compare(path: String) = captureRoboImage(path, RoborazziOptions(compareOptions = Tolerance))
+
+/** What is on the screen, as wide as [width] makes of the width it is drawn in. */
+private fun SemanticsNodeInteraction.drawn(width: (Int) -> Int): Bitmap {
     val drawn = captureToImage().asAndroidBitmap().copy(Bitmap.Config.ARGB_8888, true)
-    val picture = if (System.getProperty("janus.shots.large") != null) {
-        drawn
-    } else {
-        drawn.scale(drawn.width / 2, drawn.height / 2).copy(Bitmap.Config.ARGB_8888, true).apply {
-            val pixels = IntArray(width * height)
-            getPixels(pixels, 0, width, 0, 0, width, height)
-            for (index in pixels.indices) pixels[index] = pixels[index] and 0xFFFEFEFE.toInt()
-            setPixels(pixels, 0, width, 0, 0, width, height)
-        }
+    if (System.getProperty("janus.shots.large") != null) return drawn
+    val wide = width(drawn.width)
+    return drawn.scale(wide, drawn.height * wide / drawn.width).copy(Bitmap.Config.ARGB_8888, true).apply {
+        val pixels = IntArray(this.width * height)
+        getPixels(pixels, 0, this.width, 0, 0, this.width, height)
+        for (index in pixels.indices) pixels[index] = pixels[index] and 0xFFFEFEFE.toInt()
+        setPixels(pixels, 0, this.width, 0, 0, this.width, height)
     }
-    picture.captureRoboImage("src/test/screenshots/$name.png", RoborazziOptions(compareOptions = Tolerance))
 }
