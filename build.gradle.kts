@@ -99,4 +99,22 @@ val specCheck = tasks.register<Exec>("specCheck") {
     commandLine("python3", "-B", "tools/spec.py", "check")
 }
 
-tasks.check { dependsOn(ktlintCheck, specCheck) }
+val releaseCheck = tasks.register<Exec>("releaseCheck") {
+    group = "verification"
+    description = "Tests the scripts that sign, verify and publish a release."
+    commandLine("python3", "-I", "tools/release/test_release.py")
+    // With what they read. It takes half a minute, and makes nothing
+    inputs.files(
+        fileTree("tools/release"),
+        "tools/sdk.sh",
+        "app/permissions.txt",
+        "app/debug.keystore",
+        "gradle.properties",
+    )
+        .withPathSensitivity(PathSensitivity.RELATIVE)
+    val done = layout.buildDirectory.file("release/checked")
+    outputs.file(done)
+    doLast { done.get().asFile.writeText("") }
+}
+
+tasks.check { dependsOn(ktlintCheck, specCheck, releaseCheck) }

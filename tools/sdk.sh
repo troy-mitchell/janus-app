@@ -5,14 +5,18 @@
 #
 #   tools/sdk.sh build       to build and check
 #   tools/sdk.sh emulator    also for the tests on a device
+#   tools/sdk.sh device      only for those, with packages that are built already
+#   tools/sdk.sh tools       only to sign and read packages (tools/release)
 #   tools/sdk.sh image       only say which system image the emulator runs
+#   tools/sdk.sh version     only say which version the build tools have
 #
 # It fetches Google's installer if there is none, and accepts the licences in your name:
 # https://developer.android.com/studio/terms
 set -euo pipefail
 
 # As compileSdk in build.gradle.kts, and what the Android plugin asks for
-packages=('platforms;android-37.2' 'build-tools;36.0.0' platform-tools)
+version=36.0.0
+building=('platforms;android-37.2' "build-tools;$version" platform-tools)
 image='system-images;android-36;google_apis;x86_64'
 # Version 20.0, the last one that does the work itself. Later ones fetch another program for it, which
 # nobody has pinned and which reports to Google how it is used
@@ -20,14 +24,20 @@ installer=commandlinetools-linux-14742923_latest.zip
 installer_sha256=04453066b540409d975c676d781da1477479dde3761310f1a7eb92a1dfb15af7
 
 case ${1:-} in
-build) ;;
-emulator) packages+=(emulator "$image") ;;
+build) packages=("${building[@]}") ;;
+emulator) packages=("${building[@]}" emulator "$image") ;;
+device) packages=("build-tools;$version" platform-tools emulator "$image") ;;
+tools) packages=("build-tools;$version") ;;
 image)
     echo "$image"
     exit 0
     ;;
+version)
+    echo "$version"
+    exit 0
+    ;;
 *)
-    sed -n '4,12s/^# \{0,1\}//p' "$0"
+    sed -n '4,15s/^# \{0,1\}//p' "$0"
     exit 2
     ;;
 esac

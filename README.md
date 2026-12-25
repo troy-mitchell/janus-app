@@ -25,6 +25,11 @@ notifications, music, weather and updates have their place in it and are not bui
 Status: tested end to end in the Android emulator against JanusOS in QEMU. It has not met a
 real watch or a real phone yet.
 
+## Install
+
+Android 12 or newer runs the app. Take `janus-v<version>.apk` from the releases on GitHub. The file
+with `-debug` is for work on the app. [Releases](docs/release.md) says what is in them.
+
 ## Build
 
 JDK 21 and the Android SDK are needed. `tools/sdk.sh build` fetches the parts of the SDK into
@@ -35,13 +40,14 @@ JDK 21 and the Android SDK are needed. `tools/sdk.sh build` fetches the parts of
 ./gradlew check
 ```
 
-Android 12 or newer runs the app. The full glass material needs Android 13.
+The full glass material needs Android 13.
 
 ## Read
 
 - [Architecture](docs/architecture.md): the modules, the life of a connection, the sync
 - [Design](docs/design.md): principles, material, color, type, motion, screens
 - [Testing](docs/testing.md): what runs where, end to end with a simulated watch
+- [Releases](docs/release.md): which file, the version, the key, step by step
 - [Protocol](spec/protocol.md): the Janus Companion Protocol, a copy from JanusOS
 - [AGENTS.md](AGENTS.md): the rules for changes
 

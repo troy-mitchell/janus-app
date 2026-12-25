@@ -10,9 +10,11 @@
 | The service, permissions and ringing | `app`, `test` | JVM with Robolectric |
 | The app on a device with a play watch | `app`, `androidTest` | Emulator |
 | The app against a watch, over Bluetooth | [End to end](#end-to-end) | Emulator, Bumble or QEMU |
+| The release, signed and shrunk, used by its screens | [`trial.py`](../tools/release/trial.py) | Emulator, Bumble |
 
-`./gradlew check` runs all but the last two, lint, the style and `tools/spec.py check`. It
-needs no device. Screenshots are compared with those in `src/test/screenshots` of the
+`./gradlew check` runs all but the last three, lint, the style, `tools/spec.py check`, the tests of
+the release scripts, and whether the licences page has every library of the release. It needs no
+device. Screenshots are compared with those in `src/test/screenshots` of the
 module. After an intended change, record them with `./gradlew recordRoborazziDebug` and
 look at each one before the commit. They are small, one pixel to a dp;
 `-Pjanus.shots.large` records them in full size to look at, not to commit.

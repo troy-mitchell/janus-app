@@ -524,6 +524,32 @@ class Test:
         self.phone.find(steps, lambda node: node.get('content-desc', '').startswith(steps))
 
 
+def steps_of(test):
+    """The methods step_* with their names, in the order they are written in."""
+    return [(name[5:].replace('_', ' '), getattr(test, name)) for name in vars(type(test)) if name.startswith('step_')]
+
+
+def walk(steps, phone, watch):
+    """Take the steps one after the other and say how each went, and whether all went well."""
+    try:
+        phone.halve(True)
+        watch.start()
+        for name, step in steps:
+            begun = time.monotonic()
+            print(f'{name} ...', end=' ', flush=True)
+            step()
+            print(f'ok, {time.monotonic() - begun:.0f} s', flush=True)
+    except (Failed, subprocess.TimeoutExpired) as failure:
+        print(f'FAILED: {failure}\n\nThe watch:', *watch.log[-40:], '\nThe phone:', sep='\n')
+        print(phone.run('logcat', '-d', '-s', 'Janus', 'AndroidRuntime:E')[-3000:])
+        return False
+    finally:
+        watch.stop()
+        phone.halve(False)
+    print(f'{len(steps)} steps, all good')
+    return True
+
+
 def reboot(test):
     """The phone starts, and nobody opens the app."""
     test.phone.run('reboot')
@@ -549,26 +575,10 @@ def main():
         watch = FakeWatch(options.hci)
     phone = Phone(options.serial)
     test = Test(phone, watch, options.apk)
-    steps = [(name[5:].replace('_', ' '), getattr(test, name)) for name in vars(Test) if name.startswith('step_')]
+    steps = steps_of(test)
     if options.reboot:
         steps.append(('the phone restarts', lambda: reboot(test)))
-    try:
-        phone.halve(True)
-        watch.start()
-        for name, step in steps:
-            begun = time.monotonic()
-            print(f'{name} ...', end=' ', flush=True)
-            step()
-            print(f'ok, {time.monotonic() - begun:.0f} s', flush=True)
-    except (Failed, subprocess.TimeoutExpired) as failure:
-        print(f'FAILED: {failure}\n\nThe watch:', *watch.log[-40:], '\nThe phone:', sep='\n')
-        print(phone.run('logcat', '-d', '-s', 'Janus', 'AndroidRuntime:E')[-3000:])
-        return 1
-    finally:
-        watch.stop()
-        phone.halve(False)
-    print(f'{len(steps)} steps, all good')
-    return 0
+    return 0 if walk(steps, phone, watch) else 1
 
 
 if __name__ == '__main__':

@@ -55,6 +55,8 @@ vectors. The original is in the JanusOS repository, and a change starts there.
   line says anyway.
 - Health data, serial numbers and Bluetooth addresses never go into a log, a crash
   report or a test's fixture. The app has no network permission. Keep it so.
+- `app/debug.keystore` is public and protects nothing: it lets each debug build update the last one. No other
+  key ever comes into the repository. [Releases](docs/release.md) says how a version is made and signed.
 
 ## Verify and commit
 

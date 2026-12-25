@@ -515,11 +515,11 @@ class Watch(Connection.Listener):
         await self.do_drop()
 
     async def do_facts(self):
-        """What run.py's Watch.facts() returns."""
+        """What run.py's Watch.facts() returns, and the steps of today, for tools/release/trial.py."""
         state = self.state
         say('facts', steps=sum(state.buckets.values()), battery=state.battery, brightness=state.brightness,
             behind=round(time.time() - state.clock.now()), offset=state.clock.offset, platform=state.platform,
-            automatic=state.automatic, refused=state.refused)
+            automatic=state.automatic, refused=state.refused, today=state.today().steps)
 
 
 async def main():
